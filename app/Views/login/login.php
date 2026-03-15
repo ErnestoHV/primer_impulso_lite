@@ -108,7 +108,7 @@
         
     </div>
     <div class="login-box">
-        <h2>Login</h2>
+         <h2>Inicio de sesión</h2>
         <form class="user" method="POST" onsubmit="return validarLogin()" action="<?php echo base_url(); ?>LoginController/logIn">
             <div class="user-box">
                 <input type="text" name="uEmail" id="uEmail" required="">
