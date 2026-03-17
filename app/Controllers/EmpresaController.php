@@ -1,4 +1,5 @@
-<?php 
+<?php
+
 namespace App\Controllers;
 
 use CodeIgniter\Controller;
@@ -12,7 +13,16 @@ class EmpresaController extends Controller
         // echo "<h1>LoginController</h1>";
         // print_r($this->session);
         // helper(['form']);
-        return view ('empresa/empresaInicio');
+        return view('empresa/empresaInicio');
+    }
+
+    public function aterrizaje()
+    {
+        // echo 'Route= /EgresadoController::index || Controller=EgresadoController';
+        // echo "<h1>LoginController</h1>";
+        // print_r($this->session);
+        // helper(['form']);
+        return view('empresa/aterrizaje');
     }
 }
 ?>

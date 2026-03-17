@@ -37,3 +37,4 @@ $routes->get('/egresado/aterrizaje', 'EgresadoController::aterrizaje');
 
 //Rutas para direccionar al usuario (egresado) a la vista principal
 $routes->get('/empresa/empresaInicio', 'EmpresaController::index');
+$routes->get('/empresa/aterrizaje', 'EmpresaController::aterrizaje');
