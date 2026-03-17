@@ -290,90 +290,22 @@
 <!-- NAVBAR -->
 <nav class="navbar">
   <!-- Logo: triangle/arrow mark -->
-  <div class="logo">
-    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="80" height="80" rx="12" fill="white"/>
-      <!-- Stylized triple-arrow logo -->
-      <!-- <polygon points="10,65 40,15 55,40 40,40 55,65" fill="none" stroke="black" stroke-width="5" stroke-linejoin="round"/>
-      <polyline points="28,65 50,28 62,48" fill="none" stroke="black" stroke-width="4" stroke-linejoin="round"/>
-      <polyline points="38,65 55,38 66,55" fill="none" stroke="black" stroke-width="3" stroke-linejoin="round"/> -->
-    </svg>
-  </div>
 
-  <!-- Search -->
-  <div class="search-bar">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8a200" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-    </svg>
-    <input type="text" placeholder="Buscar ofertas...">
-  </div>
 
-  <!-- Avatar -->
-  <div class="avatar"></div>
+
+
+
 </nav>
 
 <!-- MAIN FEED -->
 <div class="content">
   <div class="feed">
 
-    <!-- CARD 1 -->
-    <div class="card">
-      <div class="card-header">
-        <div class="status-dot dot-red"></div>
-        <button class="info-btn">i</button>
-      </div>
 
-      <h2>Oferta 1 – Técnico en XYZ</h2>
-
-      <p class="card-body">
-        Textotextotextotextotextotextotextotextotextotextotextotextotextotextotextotextotexto.<br>
-        -textotextotextotextotextotexto<br>
-        -textotextotextotextotextotexto<br>
-        textotextotextotextotextotextotextotextotextotextotextotextotextotexto.
-      </p>
-
-      <!-- Office photo placeholder -->
-      <div class="img-placeholder">
-        <!-- Glass building lines -->
-
-      </div>
-
-      <div class="card-actions">
-        <button class="btn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-          Aplicar
-        </button>
-        <button class="btn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-          </svg>
-          Compartir
-        </button>
-      </div>
-    </div>
-
-    <!-- CARD 2 (peek) -->
-    <div class="card-peek">
-      <div class="card-header">
-        <div class="status-dot dot-blue"></div>
-        <button class="info-btn">i</button>
-      </div>
-      <h2>Oferta 2 – Ingeniero en JKL</h2>
-    </div>
 
   </div>
 </div>
 
-<!-- FAB -->
-<button class="fab">
-  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-  </svg>
-</button>
 
 </body>
 </html>
