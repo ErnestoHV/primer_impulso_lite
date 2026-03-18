@@ -136,7 +136,7 @@
 
   .card-body {
     font-size: 13px;
-    color: #555;
+    color: #557;
     line-height: 1.55;
     margin-bottom: 14px;
   }
