@@ -123,7 +123,7 @@
                 <span></span>
                 <span></span>
                 <span></span>
-                Ingresar
+                Ingresar a la plataforma
             </button>
 
             <a>
