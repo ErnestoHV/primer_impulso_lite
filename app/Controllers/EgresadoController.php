@@ -23,5 +23,15 @@ class EgresadoController extends Controller
         // helper(['form']);
         return view ('egresado/aterrizaje');
     }
+    
+    public function detalle() {
+        
+            return view ('egresado/detalle_o');
+    }
+    public function postula() {
+        
+            return view ('egresado/postulacion');
+    }
 }
+
 ?>
