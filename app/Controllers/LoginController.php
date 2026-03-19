@@ -42,13 +42,13 @@ class LoginController extends Controller
                 ];
                 $session->set($ses_data);
 
-                if($data['tipo_usuario'] == 1 || $data['tipo_usuario'] == 1)
+                if($data['tipo_usuario'] == 'Egresado')
                 {
                     return redirect()->to(base_url('egresado/aterrizaje')); //Ya funciona
                 }
                 else
                 {
-                    if($data['tipo_usuario'] == 2)
+                    if($data['tipo_usuario'] == 'Empresa')
                     {
                         return redirect()->to(base_url('empresa/aterrizaje')); //Ya funciona
                     }
