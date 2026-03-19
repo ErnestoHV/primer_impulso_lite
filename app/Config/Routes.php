@@ -5,7 +5,7 @@ use CodeIgniter\Router\RouteCollection;
 /**
  * @var RouteCollection $routes
  */
-$routes->get('/', 'Home::index');
+// $routes->get('/', 'Home::index');
 
 
 ///////////////////////////////////////////////////////////////
@@ -15,10 +15,10 @@ $routes->get('/', 'Home::index');
 //Ruta para direccionar al usuario a la vista por defecto establecida: Login
 $routes->get('/', 'LoginController::index');
 // //Rutas para direccionar al usuario a la vista del Login
-// $routes->match(['get', 'post'], 'LoginController/logIn', 'LoginController::logIn');
-// //Rutas para direccionar al usuario a la vista del Login una vez que cerró la sesión
-// $routes->get('LoginController/logOut', 'LoginController::logOut');
-// $routes->get('login', 'LoginController::index');
+$routes->match(['get', 'post'], 'LoginController/logIn', 'LoginController::logIn');
+//Rutas para direccionar al usuario a la vista del Login una vez que cerró la sesión
+$routes->get('LoginController/logOut', 'LoginController::logOut');
+$routes->get('login', 'LoginController::index');
 
 
 ///////////////////////////////////////////////////////////////
