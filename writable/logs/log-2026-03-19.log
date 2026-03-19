@@ -1,0 +1,18 @@
+DEBUG - 2026-03-19 00:24:08 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-03-19 05:25:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2026-03-19 05:26:14 --> ErrorException: Undefined variable $oferta
+[Method: GET, Route: egresado/detalle_o]
+in APPPATH\Views\egresado\detalle_o.php on line 276.
+ 1 APPPATH\Views\egresado\detalle_o.php(276): CodeIgniter\Debug\Exceptions->errorHandler(2, 'Undefined variable $oferta', 'C:\\xampp\\htdocs\\primer_impulso_lite\\app\\Views\\egresado\\detalle_o.php', 276)
+ 2 SYSTEMPATH\View\View.php(238): include('C:\\xampp\\htdocs\\primer_impulso_lite\\app\\Views\\egresado\\detalle_o.php')
+ 3 SYSTEMPATH\View\View.php(241): CodeIgniter\View\View->CodeIgniter\View\{closure}()
+ 4 SYSTEMPATH\Common.php(1250): CodeIgniter\View\View->render('egresado/detalle_o', [], true)
+ 5 APPPATH\Controllers\EgresadoController.php(29): view('egresado/detalle_o')
+ 6 SYSTEMPATH\CodeIgniter.php(951): App\Controllers\EgresadoController->detalle()
+ 7 SYSTEMPATH\CodeIgniter.php(497): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\EgresadoController))
+ 8 SYSTEMPATH\CodeIgniter.php(340): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+ 9 SYSTEMPATH\Boot.php(417): CodeIgniter\CodeIgniter->run()
+10 SYSTEMPATH\Boot.php(68): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+11 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+DEBUG - 2026-03-19 05:46:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-03-19 16:25:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
