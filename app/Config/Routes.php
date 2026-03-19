@@ -28,7 +28,8 @@ $routes->get('/', 'LoginController::index');
 //Ruta para direccionar al usuario a la vista por defecto establecida: Login
 $routes->get('/egresado/egresadoInicio', 'EgresadoController::index');
 $routes->get('/egresado/aterrizaje', 'EgresadoController::aterrizaje');
-
+$routes->get('/egresado/detalle_o', 'EgresadoController::detalle');
+$routes->get('/egresado/postulacion', 'EgresadoController::postula');
 
 
 ///////////////////////////////////////////////////////////////

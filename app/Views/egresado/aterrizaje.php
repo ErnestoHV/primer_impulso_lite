@@ -136,7 +136,7 @@
 
   .card-body {
     font-size: 13px;
-    color: #557;
+    color: #555;
     line-height: 1.55;
     margin-bottom: 14px;
   }
@@ -222,7 +222,7 @@
   }
 
   /* ACTION BUTTONS */
-  .card-actions {
+  .action-buttons {
     display: flex;
     justify-content: space-between;
     gap: 12px;
@@ -338,13 +338,17 @@
 
       </div>
 
-      <div class="card-actions">
-        <button class="btn">
+
+      <div class="action-buttons">
+        <a href="detalle_o" class="btn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
-          Aplicar
-        </button>
+          Más información
+        </a>
+
+
+
         <button class="btn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
