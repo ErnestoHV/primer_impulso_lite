@@ -1,3 +1,19 @@
+<?php
+$ofertas = [
+  [
+    'id' => 1,
+    'titulo' => 'Auxiliar administrativo',
+    'descripcion' => 'Vacante de medio tiempo con experiencia básica en oficina.',
+    'color' => 'dot-green'
+  ],
+  [
+    'id' => 2,
+    'titulo' => 'Vendedor',
+    'descripcion' => 'Atención al cliente, ventas y apoyo en mostrador.',
+    'color' => 'dot-blue'
+  ]
+];
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -5,307 +21,223 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ofertas de Trabajo</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-  body {
-    font-family: 'Outfit', sans-serif;
-    background-color: #e8e8d8;
-    min-height: 100vh;
-  }
+body {
+  font-family: 'Outfit', sans-serif;
+  background-color: #e8e8d8;
+  min-height: 100vh;
+  color: #000;
+}
 
-  /* TOP NAV */
-  .navbar {
-    background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
-    padding: 14px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
+/* SIDEBAR */
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 220px;
+  height: 100vh;
+  background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
+  color: white;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s ease;
+}
+.sidebar h2 {
+  margin-bottom: 50px;
+}
 
-  .logo {
-    width: 64px;
-    height: 64px;
-    flex-shrink: 0;
-  }
 
-  .logo svg {
-    width: 100%;
-    height: 100%;
-  }
+.sidebar.hidden {
+  transform: translateX(-100%);
+}
 
-  .search-bar {
-    flex: 1;
-    max-width: 700px;
-    background: #b5b5b5;
-    border-radius: 50px;
-    padding: 12px 22px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-  }
+.sidebar a {
+  color: white;
+  text-decoration: none;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
 
-  .search-bar svg {
-    color: #000000;
-    flex-shrink: 0;
-  }
+.sidebar a:hover {
+  background: rgba(255,255,255,0.2);
+}
 
-  .search-bar input {
-    border: none;
-    background: transparent;
-    font-family: 'Outfit', sans-serif;
-    font-size: 16px;
-    width: 100%;
-    outline: none;
-    color: #555;
-  }
+/* NAVBAR */
+.navbar {
+  margin-left: 220px;
+  background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: 0.3s;
+}
 
-  .avatar {
-    width: 52px;
-    height: 52px;
-    background: #ebebeb;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
+.navbar.full { margin-left: 0; }
 
-  /* MAIN CONTENT */
-  .content {
-    display: flex;
-    justify-content: center;
-    padding: 32px 16px 80px;
-  }
+/* BOTÓN MENU */
+.menu-btn {
+  font-size: 24px;
+  cursor: pointer;
+  color: white;
+}
 
-  .feed {
-    width: 100%;
-    max-width: 560px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
+/* SEARCH */
+.search-bar {
+  flex: 1;
+  max-width: 700px;
+  background: #b5b5b5;
+  border-radius: 50px;
+  padding: 12px 22px;
+}
 
-  /* CARD */
-  .card {
-    background: #f0f0e8;
-    border-radius: 12px;
-    padding: 20px;
-    position: relative;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
-  }
+.search-bar input {
+  border: none;
+  background: transparent;
+  width: 100%;
+  outline: none;
+  color: #000;
+}
 
-  .card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 14px;
-  }
+/* CONTENIDO */
+.content {
+  margin-left: 220px;
+  display: flex;
+  justify-content: center;
+  padding: 32px 16px 80px;
+  transition: 0.3s;
+}
 
-  .status-dot {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-  }
+.content.full { margin-left: 0; }
 
-  .dot-red    { background: #c0392b; }
-  .dot-blue   { background: #3b82f6; }
-  .dot-green  { background: #22c55e; }
-  .dot-orange { background: #f97316; }
+/* CARDS */
+.feed {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
 
-  .info-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 2.5px solid #f5d832;
-    background: transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: #f5d832;
-    font-weight: 700;
-    font-size: 15px;
-  }
+.card {
+  background: #f0f0e8;
+  border-radius: 12px;
+  padding: 20px;
+}
 
-  .card h2 {
-    font-size: 22px;
-    font-weight: 600;
-    color: #1a1a1a;
-    margin-bottom: 10px;
-  }
+.status-dot {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
 
-  .card-body {
-    font-size: 13px;
-    color: #555;
-    line-height: 1.55;
-    margin-bottom: 14px;
-  }
+.dot-blue { background: #3b82f6; }
+.dot-green { background: #22c55e; }
 
-  .card-img {
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-    border-radius: 6px;
-    margin-bottom: 16px;
-    background: #ccc;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
+.card h2 { color: #000; }
 
-  .card-img img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+.card-body { color: #000; }
 
-  /* placeholder business image via CSS gradient */
-  .img-placeholder {
-    width: 100%;
-    height: 220px;
-    border-radius: 6px;
-    margin-bottom: 16px;
-    background: linear-gradient(160deg, #b0bec5 0%, #78909c 40%, #546e7a 100%);
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-  }
+.card-actions {
+  display: flex;
+  gap: 12px;
+}
 
-  .img-placeholder::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      repeating-linear-gradient(
-        90deg,
-        rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 1px,
-        transparent 1px, transparent 60px
-      ),
-      repeating-linear-gradient(
-        180deg,
-        rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px,
-        transparent 1px, transparent 60px
-      );
-  }
+/* BOTONES */
+.btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  background: #f5d832;
+  text-align: center;
+  text-decoration: none;
+  color: #000;
+  font-weight: 600;
+}
 
-  /* Silhouette people */
-  .silhouettes {
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
-    padding-bottom: 20px;
-    position: relative;
-    z-index: 1;
-  }
+.btn-secondary { background: #d6d6d6; }
 
-  .person {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-  }
+.btn-danger {
+  background: #ef4444;
+  color: #fff;
+}
 
-  .person-head {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: rgba(0,0,0,0.5);
-  }
-
-  .person-body {
-    width: 18px;
-    background: rgba(0,0,0,0.5);
-    border-radius: 3px 3px 0 0;
-  }
-
-  /* ACTION BUTTONS */
-  .card-actions {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .btn {
-    flex: 1;
-    padding: 10px 16px;
-    border-radius: 8px;
-    border: none;
-    background: #f5d832;
-    color: #1a1a1a;
-    font-family: 'Outfit', sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: background 0.2s, transform 0.1s;
-  }
-
-  .btn:hover { background: #e8cc1a; transform: translateY(-1px); }
-  .btn:active { transform: translateY(0); }
-
-  /* FAB */
-  .fab {
-    position: fixed;
-    bottom: 28px;
-    right: 28px;
-    width: 60px;
-    height: 60px;
-    background: #f5d832;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.2);
-    cursor: pointer;
-    border: none;
-    transition: transform 0.2s;
-  }
-
-  .fab:hover { transform: scale(1.08); }
-
-  /* Partial second card (bottom peek) */
-  .card-peek {
-    background: #f0f0e8;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
-  }
-
-  .card-peek h2 {
-    font-size: 22px;
-    font-weight: 600;
-    color: #1a1a1a;
-    margin-top: 14px;
-  }
+/* FAB */
+.fab {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  width: 60px;
+  height: 60px;
+  background: #f5d832;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  text-decoration: none;
+  color: black;
+}
 </style>
 </head>
+
 <body>
 
+<!-- SIDEBAR -->
+<div id="sidebar" class="sidebar">
+  <h2>Menú</h2>
+
+  <a href="index.php">Inicio</a>
+  <a href="crear.php">Crear oferta</a>
+  <a href="#">Mis ofertas</a>
+</div>
+
 <!-- NAVBAR -->
-<nav class="navbar">
-  <!-- Logo: triangle/arrow mark -->
+<nav id="navbar" class="navbar">
+  <span class="menu-btn" onclick="toggleSidebar()">☰</span>
+  <div style="color:white;font-weight:700;font-size:20px;">Ofertas de Trabajo</div>
 
-
-
-
-
+  <form class="search-bar">
+    <input type="text" placeholder="Buscar oferta...">
+  </form>
 </nav>
 
-<!-- MAIN FEED -->
-<div class="content">
+<!-- CONTENIDO -->
+<div id="content" class="content">
   <div class="feed">
 
+    <?php foreach ($ofertas as $oferta): ?>
+      <div class="card">
+        <div class="status-dot <?= $oferta['color'] ?>"></div>
 
+        <h2><?= $oferta['titulo'] ?></h2>
+        <div class="card-body"><?= $oferta['descripcion'] ?></div>
+
+        <div class="card-actions">
+          <a class="btn btn-secondary">Ver</a>
+          <a class="btn">Editar</a>
+          <a class="btn btn-danger">Eliminar</a>
+        </div>
+      </div>
+    <?php endforeach; ?>
 
   </div>
 </div>
 
+<a class="fab" href="crear.php">+</a>
+
+<script>
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("hidden");
+  document.getElementById("navbar").classList.toggle("full");
+  document.getElementById("content").classList.toggle("full");
+}
+</script>
 
 </body>
 </html>
