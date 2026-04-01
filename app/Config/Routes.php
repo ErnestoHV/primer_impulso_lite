@@ -44,8 +44,11 @@ $routes->get('login', 'LoginController::index');
 $routes->get('/egresado/egresadoInicio', 'EgresadoController::index');
 // $routes->get('/egresado/aterrizaje', 'EgresadoController::aterrizaje');
 $routes->get('egresado/aterrizaje', 'EgresadoController::aterrizaje');
-$routes->get('/egresado/detalle_o', 'EgresadoController::detalle');
+$routes->get('/egresado/detalle_oferta', 'EgresadoController::detalle');
 $routes->get('/egresado/postulacion', 'EgresadoController::postula');
+$routes->get('/egresado/perfil', 'EgresadoController::perfil');
+$routes->get('/egresado/postulaciones', 'EgresadoController::postulaciones');
+$routes->get('/egresado/configuracion', 'EgresadoController::configuracion');
 
 
 ///////////////////////////////////////////////////////////////

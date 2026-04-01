@@ -391,7 +391,7 @@
         Inicio
       </a>
 
-      <a href="#" class="panel-item">
+      <a href="perfil" class="panel-item">
         <div class="panel-item-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -401,7 +401,7 @@
         Mi perfil
       </a>
 
-      <a href="#" class="panel-item">
+      <a href="postulaciones" class="panel-item">
         <div class="panel-item-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -414,7 +414,7 @@
         Mis postulaciones
       </a>
 
-      <a href="#" class="panel-item">
+      <a href="configuracion" class="panel-item">
         <div class="panel-item-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
@@ -492,7 +492,6 @@
     <div class="card">
       <div class="card-header">
         <div class="status-dot dot-red"></div>
-        <button class="info-btn">i</button>
       </div>
 
       <h2>Oferta 1 – Técnico en XYZ</h2>
@@ -507,7 +506,7 @@
       <div class="img-placeholder"></div>
 
       <div class="action-buttons">
-        <a href="detalle_o" class="btn">
+        <a href="detalle_oferta" class="btn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
@@ -527,7 +526,6 @@
     <div class="card-peek">
       <div class="card-header">
         <div class="status-dot dot-blue"></div>
-        <button class="info-btn">i</button>
       </div>
       <h2>Oferta 2 – Ingeniero en JKL</h2>
     </div>
@@ -535,13 +533,6 @@
   </div>
 </div>
 
-<!-- FAB -->
-<button class="fab">
-  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-  </svg>
-</button>
 
 <script>
   function openPanel() {

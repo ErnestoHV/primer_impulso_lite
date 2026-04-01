@@ -26,11 +26,23 @@ class EgresadoController extends Controller
     
     public function detalle() {
         
-            return view ('egresado/detalle_o');
+            return view ('egresado/detalle_oferta');
     }
     public function postula() {
         
             return view ('egresado/postulacion');
+    }
+    public function perfil() {
+        
+            return view ('egresado/perfil');
+    }
+    public function postulaciones() {
+        
+            return view ('egresado/postulaciones');
+    }
+     public function configuracion() {
+        
+            return view ('egresado/configuracion');
     }
 }
 
