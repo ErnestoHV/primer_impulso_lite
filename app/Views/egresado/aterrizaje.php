@@ -14,7 +14,7 @@
     min-height: 100vh;
   }
 
-  /* TOP NAV */
+  /* ───── NAVBAR ───── */
   .navbar {
     background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
     padding: 14px 24px;
@@ -22,18 +22,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    position: relative;
+    z-index: 100;
   }
 
-  .logo {
-    width: 64px;
-    height: 64px;
-    flex-shrink: 0;
-  }
-
-  .logo svg {
-    width: 100%;
-    height: 100%;
-  }
+  .logo { width: 64px; height: 64px; flex-shrink: 0; }
+  .logo svg { width: 100%; height: 100%; }
 
   .search-bar {
     flex: 1;
@@ -47,11 +41,6 @@
     box-shadow: 0 2px 8px rgba(0,0,0,0.15);
   }
 
-  .search-bar svg {
-    color: #000000;
-    flex-shrink: 0;
-  }
-
   .search-bar input {
     border: none;
     background: transparent;
@@ -62,15 +51,202 @@
     color: #555;
   }
 
+  /* Avatar – ahora es clickable */
   .avatar {
     width: 52px;
     height: 52px;
-    background: #ebebeb;
+    background: linear-gradient(135deg, #f5d832, #ffa500);
     border-radius: 50%;
+    flex-shrink: 0;
+    cursor: pointer;
+    border: 3px solid rgba(255,255,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+    color: #1a1a1a;
+    transition: border-color 0.2s, transform 0.2s;
+    user-select: none;
+  }
+
+  .avatar:hover {
+    border-color: #f5d832;
+    transform: scale(1.05);
+  }
+
+  /* ───── OVERLAY ───── */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 200;
+    backdrop-filter: blur(2px);
+  }
+
+  .overlay.active { display: block; }
+
+  /* ───── PANEL LATERAL ───── */
+  .profile-panel {
+    position: fixed;
+    top: 0;
+    right: -360px;          /* empieza fuera de pantalla */
+    width: 320px;
+    height: 100vh;
+    background: #f0f0e8;
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -6px 0 24px rgba(0,0,0,0.18);
+    transition: right 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+  }
+
+  .profile-panel.active { right: 0; }
+
+  /* Cabecera del panel con gradiente igual al navbar */
+  .panel-header {
+    background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
+    padding: 32px 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+  }
+
+  .panel-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+    transition: background 0.2s;
+  }
+
+  .panel-close:hover { background: rgba(255,255,255,0.3); }
+
+  .panel-avatar {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f5d832, #ffa500);
+    border: 3px solid rgba(255,255,255,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a1a1a;
     flex-shrink: 0;
   }
 
-  /* MAIN CONTENT */
+  .panel-user-info { overflow: hidden; }
+
+  .panel-user-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .panel-user-email {
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+
+  .panel-user-badge {
+    display: inline-block;
+    margin-top: 6px;
+    background: #f5d832;
+    color: #1a1a1a;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 50px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Secciones del menú ── */
+  .panel-body { flex: 1; overflow-y: auto; padding: 12px 0; }
+
+  .panel-section {
+    padding: 6px 0;
+  }
+
+  .panel-section + .panel-section {
+    border-top: 1px solid rgba(0,0,0,0.08);
+    margin-top: 6px;
+    padding-top: 10px;
+  }
+
+  .panel-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 24px;
+    text-decoration: none;
+    color: #1a1a1a;
+    font-size: 15px;
+    font-weight: 500;
+    border-radius: 0;
+    transition: background 0.15s;
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    font-family: 'Outfit', sans-serif;
+  }
+
+  .panel-item:hover { background: rgba(0,0,0,0.05); }
+
+  /* Item activo / resaltado */
+  .panel-item.active-item {
+    background: rgba(245, 216, 50, 0.2);
+    border-left: 3px solid #f5d832;
+    padding-left: 21px;
+    color: #1a1a1a;
+    font-weight: 600;
+  }
+
+  .panel-item-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .active-item .panel-item-icon {
+    background: rgba(245, 216, 50, 0.35);
+  }
+
+  /* Icono de cerrar sesión en rojo suave */
+  .item-logout .panel-item-icon { background: rgba(192, 57, 43, 0.1); }
+  .item-logout { color: #c0392b; }
+  .item-logout:hover { background: rgba(192, 57, 43, 0.06); }
+
+  /* ───── CONTENIDO PRINCIPAL ───── */
   .content {
     display: flex;
     justify-content: center;
@@ -85,7 +261,7 @@
     gap: 20px;
   }
 
-  /* CARD */
+  /* ───── CARDS ───── */
   .card {
     background: #f0f0e8;
     border-radius: 12px;
@@ -101,206 +277,195 @@
     margin-bottom: 14px;
   }
 
-  .status-dot {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-  }
-
+  .status-dot { width: 38px; height: 38px; border-radius: 50%; }
   .dot-red    { background: #c0392b; }
   .dot-blue   { background: #3b82f6; }
   .dot-green  { background: #22c55e; }
   .dot-orange { background: #f97316; }
 
   .info-btn {
-    width: 34px;
-    height: 34px;
+    width: 34px; height: 34px;
     border-radius: 50%;
     border: 2.5px solid #f5d832;
     background: transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    color: #f5d832;
-    font-weight: 700;
-    font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: #f5d832; font-weight: 700; font-size: 15px;
   }
 
-  .card h2 {
-    font-size: 22px;
-    font-weight: 600;
-    color: #1a1a1a;
-    margin-bottom: 10px;
-  }
+  .card h2 { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 10px; }
+  .card-body { font-size: 13px; color: #555; line-height: 1.55; margin-bottom: 14px; }
 
-  .card-body {
-    font-size: 13px;
-    color: #555;
-    line-height: 1.55;
-    margin-bottom: 14px;
-  }
-
-  .card-img {
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-    border-radius: 6px;
-    margin-bottom: 16px;
-    background: #ccc;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-
-  .card-img img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* placeholder business image via CSS gradient */
   .img-placeholder {
-    width: 100%;
-    height: 220px;
-    border-radius: 6px;
-    margin-bottom: 16px;
+    width: 100%; height: 220px;
+    border-radius: 6px; margin-bottom: 16px;
     background: linear-gradient(160deg, #b0bec5 0%, #78909c 40%, #546e7a 100%);
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
+    position: relative; overflow: hidden;
   }
 
   .img-placeholder::before {
     content: '';
-    position: absolute;
-    inset: 0;
+    position: absolute; inset: 0;
     background:
-      repeating-linear-gradient(
-        90deg,
-        rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 1px,
-        transparent 1px, transparent 60px
-      ),
-      repeating-linear-gradient(
-        180deg,
-        rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px,
-        transparent 1px, transparent 60px
-      );
+      repeating-linear-gradient(90deg,  rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 1px, transparent 1px, transparent 60px),
+      repeating-linear-gradient(180deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 60px);
   }
 
-  /* Silhouette people */
-  .silhouettes {
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
-    padding-bottom: 20px;
-    position: relative;
-    z-index: 1;
-  }
-
-  .person {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-  }
-
-  .person-head {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: rgba(0,0,0,0.5);
-  }
-
-  .person-body {
-    width: 18px;
-    background: rgba(0,0,0,0.5);
-    border-radius: 3px 3px 0 0;
-  }
-
-  /* ACTION BUTTONS */
-  .action-buttons {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-  }
+  .action-buttons { display: flex; justify-content: space-between; gap: 12px; }
 
   .btn {
-    flex: 1;
-    padding: 10px 16px;
-    border-radius: 8px;
-    border: none;
-    background: #f5d832;
-    color: #1a1a1a;
-    font-family: 'Outfit', sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: background 0.2s, transform 0.1s;
+    flex: 1; padding: 10px 16px; border-radius: 8px; border: none;
+    background: #f5d832; color: #1a1a1a;
+    font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    gap: 8px; transition: background 0.2s, transform 0.1s; text-decoration: none;
   }
-
   .btn:hover { background: #e8cc1a; transform: translateY(-1px); }
-  .btn:active { transform: translateY(0); }
+
+  .card-peek {
+    background: #f0f0e8; border-radius: 12px; padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+  .card-peek h2 { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-top: 14px; }
 
   /* FAB */
   .fab {
-    position: fixed;
-    bottom: 28px;
-    right: 28px;
-    width: 60px;
-    height: 60px;
-    background: #f5d832;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    position: fixed; bottom: 28px; right: 28px;
+    width: 60px; height: 60px;
+    background: #f5d832; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
     box-shadow: 0 4px 14px rgba(0,0,0,0.2);
-    cursor: pointer;
-    border: none;
-    transition: transform 0.2s;
+    cursor: pointer; border: none; transition: transform 0.2s;
   }
-
   .fab:hover { transform: scale(1.08); }
-
-  /* Partial second card (bottom peek) */
-  .card-peek {
-    background: #f0f0e8;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
-  }
-
-  .card-peek h2 {
-    font-size: 22px;
-    font-weight: 600;
-    color: #1a1a1a;
-    margin-top: 14px;
-  }
 </style>
 </head>
 <body>
 
-<!-- NAVBAR -->
+<!-- ═══════════════════════════════════════════
+     OVERLAY (fondo oscuro al abrir el panel)
+════════════════════════════════════════════ -->
+<div class="overlay" id="overlay" onclick="closePannel()"></div>
+
+<!-- ═══════════════════════════════════════════
+     PANEL LATERAL DE PERFIL
+════════════════════════════════════════════ -->
+<aside class="profile-panel" id="profilePanel">
+
+  <!-- Cabecera -->
+  <div class="panel-header">
+    <button class="panel-close" onclick="closePannel()" aria-label="Cerrar">✕</button>
+
+    <div class="panel-avatar">
+      <?php
+        // Muestra la inicial del nombre si hay sesión, si no un ícono genérico
+        $nombre = session()->get('nombre_u') ?? '';
+        echo $nombre ? strtoupper(mb_substr($nombre, 0, 1)) : '?';
+      ?>
+    </div>
+
+    <div class="panel-user-info">
+      <div class="panel-user-name">
+        <?= esc(session()->get('nombre_u') . ' ' . session()->get('apellido_pa')) ?>
+      </div>
+      <div class="panel-user-email">
+        <?= esc(session()->get('correo')) ?>
+      </div>
+      <span class="panel-user-badge">
+        <?= esc(session()->get('tipo_usuario') ?? 'Egresado') ?>
+      </span>
+    </div>
+  </div>
+
+  <!-- Cuerpo del menú -->
+  <div class="panel-body">
+
+    <!-- Sección principal -->
+    <div class="panel-section">
+      <a href="<?= base_url('egresado/aterrizaje') ?>" class="panel-item active-item">
+        <div class="panel-item-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </div>
+        Inicio
+      </a>
+
+      <a href="#" class="panel-item">
+        <div class="panel-item-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        Mi perfil
+      </a>
+
+      <a href="#" class="panel-item">
+        <div class="panel-item-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10 9 9 9 8 9"/>
+          </svg>
+        </div>
+        Mis postulaciones
+      </a>
+
+      <a href="#" class="panel-item">
+        <div class="panel-item-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </div>
+        Configuración
+      </a>
+    </div>
+
+    <!-- Sección de soporte -->
+    <div class="panel-section">
+      <a href="#" class="panel-item">
+        <div class="panel-item-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+        Centro de ayuda
+      </a>
+    </div>
+
+    <!-- Sección cerrar sesión -->
+    <div class="panel-section">
+      <a href="<?= base_url('LoginController/logOut') ?>" class="panel-item item-logout">
+        <div class="panel-item-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </div>
+        Cerrar sesión
+      </a>
+    </div>
+
+  </div><!-- /panel-body -->
+</aside>
+
+<!-- ═══════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════ -->
 <nav class="navbar">
-  <!-- Logo: triangle/arrow mark -->
   <div class="logo">
     <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
       <rect width="80" height="80" rx="12" fill="white"/>
-      <!-- Stylized triple-arrow logo -->
-      <!-- <polygon points="10,65 40,15 55,40 40,40 55,65" fill="none" stroke="black" stroke-width="5" stroke-linejoin="round"/>
-      <polyline points="28,65 50,28 62,48" fill="none" stroke="black" stroke-width="4" stroke-linejoin="round"/>
-      <polyline points="38,65 55,38 66,55" fill="none" stroke="black" stroke-width="3" stroke-linejoin="round"/> -->
     </svg>
   </div>
 
-  <!-- Search -->
   <div class="search-bar">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8a200" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -308,11 +473,18 @@
     <input type="text" placeholder="Buscar ofertas...">
   </div>
 
-  <!-- Avatar -->
-  <div class="avatar"></div>
+  <!-- Avatar clickable -->
+  <div class="avatar" id="avatarBtn" onclick="openPanel()" title="Ver perfil">
+    <?php
+      $nombre = session()->get('nombre_u') ?? '';
+      echo $nombre ? strtoupper(mb_substr($nombre, 0, 1)) : '?';
+    ?>
+  </div>
 </nav>
 
-<!-- MAIN FEED -->
+<!-- ═══════════════════════════════════════════
+     CONTENIDO PRINCIPAL
+════════════════════════════════════════════ -->
 <div class="content">
   <div class="feed">
 
@@ -332,12 +504,7 @@
         textotextotextotextotextotextotextotextotextotextotextotextotextotexto.
       </p>
 
-      <!-- Office photo placeholder -->
-      <div class="img-placeholder">
-        <!-- Glass building lines -->
-
-      </div>
-
+      <div class="img-placeholder"></div>
 
       <div class="action-buttons">
         <a href="detalle_o" class="btn">
@@ -346,9 +513,6 @@
           </svg>
           Más información
         </a>
-
-
-
         <button class="btn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
@@ -378,6 +542,25 @@
     <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
   </svg>
 </button>
+
+<script>
+  function openPanel() {
+    document.getElementById('profilePanel').classList.add('active');
+    document.getElementById('overlay').classList.add('active');
+    document.body.style.overflow = 'hidden'; // evita scroll del fondo
+  }
+
+  function closePannel() {
+    document.getElementById('profilePanel').classList.remove('active');
+    document.getElementById('overlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  // Cierra el panel con la tecla Escape
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePannel();
+  });
+</script>
 
 </body>
 </html>

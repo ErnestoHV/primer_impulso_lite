@@ -26,8 +26,8 @@ class LoginController extends Controller
         
         if($data)
         {
-            $pass = md5($data['passwork']);
-            // $pass = $data['passwork'];
+            // $pass = md5($data['passwork']);
+            $pass = $data['passwork'];
             if($pass == $password)
             {
                 $ses_data = 
