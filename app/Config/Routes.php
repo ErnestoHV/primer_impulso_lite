@@ -7,6 +7,19 @@ use CodeIgniter\Router\RouteCollection;
  */
 // $routes->get('/', 'Home::index');
 
+$routes->set404Override(function()
+    {
+        $override404 = 'App\Errors::show404';
+    });
+
+
+//////////////////////////////////////////////////////////////////
+//////////                  Registro                    //////////
+//////////////////////////////////////////////////////////////////
+
+$routes->get('registro',          'RegistroController::index');
+$routes->post('registro/guardar', 'RegistroController::guardar');
+
 
 ///////////////////////////////////////////////////////////////
 //////////                  LogIn                    //////////

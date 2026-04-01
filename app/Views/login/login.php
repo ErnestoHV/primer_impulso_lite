@@ -126,6 +126,11 @@
                 Ingresar a la plataforma
             </button>
 
+            <p style="text-align:center; margin-top:20px; color:#ccc; font-size:14px;">
+                ¿No tienes cuenta?
+                <a href="<?= base_url('registro') ?>" style="color:#fec503; font-weight:600;">Regístrate aquí</a>
+            </p>
+
             <a>
             <span></span>
             <span></span>
