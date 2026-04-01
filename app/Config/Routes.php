@@ -46,9 +46,15 @@ $routes->get('/egresado/egresadoInicio', 'EgresadoController::index');
 $routes->get('egresado/aterrizaje', 'EgresadoController::aterrizaje');
 $routes->get('/egresado/detalle_oferta', 'EgresadoController::detalle');
 $routes->get('/egresado/postulacion', 'EgresadoController::postula');
-$routes->get('/egresado/perfil', 'EgresadoController::perfil');
+
 $routes->get('/egresado/postulaciones', 'EgresadoController::postulaciones');
 $routes->get('/egresado/configuracion', 'EgresadoController::configuracion');
+
+//Sección de perfil
+
+$routes->get('egresado/perfil',             'EgresadoController::perfil');
+$routes->post('egresado/perfil/actualizar', 'EgresadoController::actualizarPerfil');
+$routes->get('egresado/descargar-cv',       'EgresadoController::descargarCV');
 
 
 ///////////////////////////////////////////////////////////////

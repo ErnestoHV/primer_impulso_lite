@@ -2,10 +2,10 @@
 -- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
--- Servidor: 127.0.0.1
--- Tiempo de generación: 11-03-2026 a las 21:12:07
--- Versión del servidor: 10.4.32-MariaDB
--- Versión de PHP: 8.2.12
+-- Host: 127.0.0.1
+-- Generation Time: Apr 02, 2026 at 01:41 AM
+-- Server version: 10.4.32-MariaDB
+-- PHP Version: 8.2.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,13 +18,13 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Base de datos: `p_impulso`
+-- Database: `primer_impulso`
 --
 
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `carrera`
+-- Table structure for table `carrera`
 --
 
 CREATE TABLE `carrera` (
@@ -35,7 +35,7 @@ CREATE TABLE `carrera` (
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `egresado`
+-- Table structure for table `egresado`
 --
 
 CREATE TABLE `egresado` (
@@ -43,6 +43,7 @@ CREATE TABLE `egresado` (
   `universidad` varchar(250) NOT NULL,
   `anio_egreso` int(11) NOT NULL,
   `cv` varchar(250) NOT NULL,
+  `foto_perfil` varchar(255) DEFAULT NULL,
   `usuario_id_usuario` int(11) NOT NULL,
   `carrera_id_carrera` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -50,7 +51,7 @@ CREATE TABLE `egresado` (
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `empresa`
+-- Table structure for table `empresa`
 --
 
 CREATE TABLE `empresa` (
@@ -65,7 +66,7 @@ CREATE TABLE `empresa` (
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `oferta`
+-- Table structure for table `oferta`
 --
 
 CREATE TABLE `oferta` (
@@ -81,7 +82,7 @@ CREATE TABLE `oferta` (
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `postulaciones`
+-- Table structure for table `postulaciones`
 --
 
 CREATE TABLE `postulaciones` (
@@ -95,7 +96,7 @@ CREATE TABLE `postulaciones` (
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `usuario`
+-- Table structure for table `usuario`
 --
 
 CREATE TABLE `usuario` (
@@ -110,17 +111,17 @@ CREATE TABLE `usuario` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Índices para tablas volcadas
+-- Indexes for dumped tables
 --
 
 --
--- Indices de la tabla `carrera`
+-- Indexes for table `carrera`
 --
 ALTER TABLE `carrera`
   ADD PRIMARY KEY (`id_carrera`);
 
 --
--- Indices de la tabla `egresado`
+-- Indexes for table `egresado`
 --
 ALTER TABLE `egresado`
   ADD PRIMARY KEY (`id_egresado`),
@@ -128,21 +129,21 @@ ALTER TABLE `egresado`
   ADD KEY `usuario_id_usuario` (`usuario_id_usuario`);
 
 --
--- Indices de la tabla `empresa`
+-- Indexes for table `empresa`
 --
 ALTER TABLE `empresa`
   ADD PRIMARY KEY (`id_empresa`),
   ADD KEY `usuario_id_usuario2` (`usuario_id_usuario2`);
 
 --
--- Indices de la tabla `oferta`
+-- Indexes for table `oferta`
 --
 ALTER TABLE `oferta`
   ADD PRIMARY KEY (`id_oferta`),
   ADD KEY `empresa_id_empresa` (`empresa_id_empresa`);
 
 --
--- Indices de la tabla `postulaciones`
+-- Indexes for table `postulaciones`
 --
 ALTER TABLE `postulaciones`
   ADD PRIMARY KEY (`id_postulaciones`),
@@ -150,76 +151,76 @@ ALTER TABLE `postulaciones`
   ADD KEY `oferta_id_oferta` (`oferta_id_oferta`);
 
 --
--- Indices de la tabla `usuario`
+-- Indexes for table `usuario`
 --
 ALTER TABLE `usuario`
   ADD PRIMARY KEY (`id_usuario`);
 
 --
--- AUTO_INCREMENT de las tablas volcadas
+-- AUTO_INCREMENT for dumped tables
 --
 
 --
--- AUTO_INCREMENT de la tabla `carrera`
+-- AUTO_INCREMENT for table `carrera`
 --
 ALTER TABLE `carrera`
   MODIFY `id_carrera` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT de la tabla `egresado`
+-- AUTO_INCREMENT for table `egresado`
 --
 ALTER TABLE `egresado`
   MODIFY `id_egresado` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT de la tabla `empresa`
+-- AUTO_INCREMENT for table `empresa`
 --
 ALTER TABLE `empresa`
   MODIFY `id_empresa` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT de la tabla `oferta`
+-- AUTO_INCREMENT for table `oferta`
 --
 ALTER TABLE `oferta`
   MODIFY `id_oferta` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT de la tabla `postulaciones`
+-- AUTO_INCREMENT for table `postulaciones`
 --
 ALTER TABLE `postulaciones`
   MODIFY `id_postulaciones` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT de la tabla `usuario`
+-- AUTO_INCREMENT for table `usuario`
 --
 ALTER TABLE `usuario`
   MODIFY `id_usuario` int(11) NOT NULL AUTO_INCREMENT;
 
 --
--- Restricciones para tablas volcadas
+-- Constraints for dumped tables
 --
 
 --
--- Filtros para la tabla `egresado`
+-- Constraints for table `egresado`
 --
 ALTER TABLE `egresado`
   ADD CONSTRAINT `carrera_id_carrera` FOREIGN KEY (`carrera_id_carrera`) REFERENCES `carrera` (`id_carrera`),
   ADD CONSTRAINT `usuario_id_usuario` FOREIGN KEY (`usuario_id_usuario`) REFERENCES `usuario` (`id_usuario`);
 
 --
--- Filtros para la tabla `empresa`
+-- Constraints for table `empresa`
 --
 ALTER TABLE `empresa`
   ADD CONSTRAINT `usuario_id_usuario2` FOREIGN KEY (`usuario_id_usuario2`) REFERENCES `usuario` (`id_usuario`);
 
 --
--- Filtros para la tabla `oferta`
+-- Constraints for table `oferta`
 --
 ALTER TABLE `oferta`
   ADD CONSTRAINT `empresa_id_empresa` FOREIGN KEY (`empresa_id_empresa`) REFERENCES `empresa` (`id_empresa`);
 
 --
--- Filtros para la tabla `postulaciones`
+-- Constraints for table `postulaciones`
 --
 ALTER TABLE `postulaciones`
   ADD CONSTRAINT `egresado_id_egresado` FOREIGN KEY (`egresado_id_egresado`) REFERENCES `egresado` (`id_egresado`),
