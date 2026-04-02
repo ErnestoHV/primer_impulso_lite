@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Apr 02, 2026 at 01:41 AM
+-- Generation Time: Apr 02, 2026 at 07:36 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -29,8 +29,17 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `carrera` (
   `id_carrera` int(11) NOT NULL,
-  `nombre` varchar(45) NOT NULL
+  `nombre` varchar(100) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `carrera`
+--
+
+INSERT INTO `carrera` (`id_carrera`, `nombre`) VALUES
+(1, 'Ingeniería en Sistemas y Tecnologías de la Información Industrial'),
+(2, 'Ingeniería en Procesos y Gestión Industrial'),
+(3, 'Ingeniería en Automatización y Autotrónica');
 
 -- --------------------------------------------------------
 
@@ -42,7 +51,7 @@ CREATE TABLE `egresado` (
   `id_egresado` int(11) NOT NULL,
   `universidad` varchar(250) NOT NULL,
   `anio_egreso` int(11) NOT NULL,
-  `cv` varchar(250) NOT NULL,
+  `cv` varchar(255) DEFAULT NULL,
   `foto_perfil` varchar(255) DEFAULT NULL,
   `usuario_id_usuario` int(11) NOT NULL,
   `carrera_id_carrera` int(11) NOT NULL
@@ -164,7 +173,7 @@ ALTER TABLE `usuario`
 -- AUTO_INCREMENT for table `carrera`
 --
 ALTER TABLE `carrera`
-  MODIFY `id_carrera` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id_carrera` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `egresado`

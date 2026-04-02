@@ -355,12 +355,17 @@
   <div class="panel-header">
     <button class="panel-close" onclick="closePannel()" aria-label="Cerrar">✕</button>
 
-    <div class="panel-avatar">
-      <?php
-        // Muestra la inicial del nombre si hay sesión, si no un ícono genérico
-        $nombre = session()->get('nombre_u') ?? '';
-        echo $nombre ? strtoupper(mb_substr($nombre, 0, 1)) : '?';
-      ?>
+    <div class="panel-avatar" style="<?= !empty($egresado['foto_perfil']) ? 'padding:0; overflow:hidden;' : '' ?>">
+      <?php if (!empty($egresado['foto_perfil'])): ?>
+        <img src="<?= base_url('uploads/fotos/' . esc($egresado['foto_perfil'])) ?>"
+         alt="Foto de perfil"
+         style="width:100%; height:100%; object-fit:cover;">
+      <?php else: ?>
+        <?php
+          $nombre = session()->get('nombre_u') ?? '';
+          echo $nombre ? strtoupper(mb_substr($nombre, 0, 1)) : '?';
+        ?>
+      <?php endif; ?>
     </div>
 
     <div class="panel-user-info">
@@ -475,10 +480,16 @@
 
   <!-- Avatar clickable -->
   <div class="avatar" id="avatarBtn" onclick="openPanel()" title="Ver perfil">
-    <?php
-      $nombre = session()->get('nombre_u') ?? '';
-      echo $nombre ? strtoupper(mb_substr($nombre, 0, 1)) : '?';
-    ?>
+    <?php if (!empty($egresado['foto_perfil'])): ?>
+      <img src="<?= base_url('uploads/fotos/' . esc($egresado['foto_perfil'])) ?>"
+          alt="Foto de perfil"
+          style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
+    <?php else: ?>
+      <?php
+        $nombre = session()->get('nombre_u') ?? '';
+        echo $nombre ? strtoupper(mb_substr($nombre, 0, 1)) : '?';
+      ?>
+    <?php endif; ?>
   </div>
 </nav>
 

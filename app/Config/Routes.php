@@ -55,6 +55,9 @@ $routes->get('/egresado/configuracion', 'EgresadoController::configuracion');
 $routes->get('egresado/perfil',             'EgresadoController::perfil');
 $routes->post('egresado/perfil/actualizar', 'EgresadoController::actualizarPerfil');
 $routes->get('egresado/descargar-cv',       'EgresadoController::descargarCV');
+$routes->get('egresado/postulaciones', 'EgresadoController::postulaciones');
+$routes->get('egresado/configuracion', 'EgresadoController::configuracion');
+
 
 
 ///////////////////////////////////////////////////////////////

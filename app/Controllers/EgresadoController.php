@@ -3,6 +3,7 @@ namespace App\Controllers;
 
 use CodeIgniter\Controller;
 // use App\Models\UserModel;
+use App\Models\EgresadoModel;
 
 class EgresadoController extends Controller
 {
@@ -17,11 +18,19 @@ class EgresadoController extends Controller
 
     public function aterrizaje()
     {
-        // echo 'Route= /EgresadoController::index || Controller=EgresadoController';
-        // echo "<h1>LoginController</h1>";
-        // print_r($this->session);
-        // helper(['form']);
-        return view ('egresado/aterrizaje');
+        if (!session()->get('isLoggedIn')) {
+            return redirect()->to(base_url('login'));
+        }
+
+        $idUsuario = session()->get('id_usuario');
+
+        $egresado = (new \App\Models\EgresadoModel())
+                        ->where('usuario_id_usuario', $idUsuario)
+                        ->first();
+
+        return view('egresado/aterrizaje', [
+            'egresado' => $egresado,
+        ]);
     }
     
     public function detalle() {
@@ -32,109 +41,203 @@ class EgresadoController extends Controller
         
             return view ('egresado/postulacion');
     }
-    public function perfil() {
-        
-            return view ('egresado/perfil');
+
+    public function postulaciones()
+    {
+        if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
+        return view('egresado/postulaciones');
     }
-    public function postulaciones() {
-        
-            return view ('egresado/postulaciones');
+
+    public function configuracion()
+    {
+        if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
+        return view('egresado/configuracion');
     }
-     public function configuracion() {
-        
-            return view ('egresado/configuracion');
+
+    public function perfil()
+    {
+        // Verificar sesión activa
+        if (!session()->get('isLoggedIn')) {
+            return redirect()->to(base_url('login'));
+        }
+
+        $idUsuario = session()->get('id_usuario');
+
+        // Traer datos actuales de ambas tablas
+        $usuario  = (new \App\Models\UserModel())->find($idUsuario);
+        $egresado = (new \App\Models\EgresadoModel())
+                        ->where('usuario_id_usuario', $idUsuario)
+                        ->first();
+
+        return view('egresado/perfil', [
+            'usuario'  => $usuario,
+            'egresado' => $egresado,
+        ]);
     }
 
     public function actualizarPerfil()
-{
-    $session   = session();
-    $idUsuario = $session->get('id_usuario');
-    $accion    = $this->request->getPost('accion');
+    {
+        if (!session()->get('isLoggedIn')) {
+            return redirect()->to(base_url('login'));
+        }
 
-    if ($accion === 'borrar') {
-        (new \App\Models\UserModel())->delete($idUsuario);
-        $session->destroy();
-        return redirect()->to(base_url('login'));
-    }
+        $session   = session();
+        $idUsuario = $session->get('id_usuario');
+        $accion    = $this->request->getPost('accion');
 
-    // ── Foto: va a public/uploads/fotos/ (URL pública) ──
-    $fotoNombre = null;
-    $foto = $this->request->getFile('foto_perfil');
-    if ($foto && $foto->isValid() && !$foto->hasMoved()) {
-        $fotoNombre = $foto->getRandomName();
-        $foto->move(FCPATH . 'uploads/fotos/', $fotoNombre);
-    }
+        // ── BORRAR CUENTA ────────────────────────────────────────────
+        if ($accion === 'borrar') {
+            $egresado = (new \App\Models\EgresadoModel())
+                            ->where('usuario_id_usuario', $idUsuario)
+                            ->first();
 
-    // ── CV: va a writable/uploads/cvs/ (fuera de public/) ──
-    $cvNombre = null;
-    $cv = $this->request->getFile('cv');
-    if ($cv && $cv->isValid() && !$cv->hasMoved()) {
-        $ext = strtolower($cv->getClientExtension());
-        if (!in_array($ext, ['pdf', 'doc', 'docx'])) {
-            $session->setFlashdata('error', 'El CV debe ser PDF, DOC o DOCX.');
+            // Eliminar archivos físicos antes de borrar el registro
+            if (!empty($egresado['foto_perfil'])) {
+                $rutaFoto = FCPATH . 'uploads/fotos/' . $egresado['foto_perfil'];
+                if (file_exists($rutaFoto)) unlink($rutaFoto);
+            }
+            if (!empty($egresado['cv'])) {
+                $rutaCV = WRITEPATH . 'uploads/cvs/' . $egresado['cv'];
+                if (file_exists($rutaCV)) unlink($rutaCV);
+            }
+
+            (new \App\Models\UserModel())->delete($idUsuario);
+            $session->destroy();
+            return redirect()->to(base_url('login'));
+        }
+
+        // ── DATOS ACTUALES EN BD (para comparar) ─────────────────────
+        $usuarioActual  = (new \App\Models\UserModel())->find($idUsuario);
+        $egresadoModel  = new \App\Models\EgresadoModel();
+        $egresadoActual = $egresadoModel
+                            ->where('usuario_id_usuario', $idUsuario)
+                            ->first();
+
+        // ── ACTUALIZACIÓN PARCIAL DE DATOS DE TEXTO ──────────────────
+        // Solo se incluyen en el UPDATE los campos que realmente cambiaron.
+        $apellidos   = explode(' ', trim($this->request->getPost('apellidos')), 2);
+        $apellido_pa = $apellidos[0] ?? '';
+        $apellido_ma = $apellidos[1] ?? '';
+
+        $camposUsuario = [];
+
+        if ($this->request->getPost('nombre_u') !== $usuarioActual['nombre_u'])
+            $camposUsuario['nombre_u']    = $this->request->getPost('nombre_u');
+
+        if ($apellido_pa !== $usuarioActual['apellido_pa'])
+            $camposUsuario['apellido_pa'] = $apellido_pa;
+
+        if ($apellido_ma !== $usuarioActual['apellido_ma'])
+            $camposUsuario['apellido_ma'] = $apellido_ma;
+
+        if ($this->request->getPost('telefono_u') !== $usuarioActual['telefono_u'])
+            $camposUsuario['telefono_u']  = $this->request->getPost('telefono_u');
+
+        if ($this->request->getPost('correo') !== $usuarioActual['correo'])
+            $camposUsuario['correo']      = $this->request->getPost('correo');
+
+        if (!empty($camposUsuario)) {
+            (new \App\Models\UserModel())->update($idUsuario, $camposUsuario);
+
+            // Refrescar nombre en sesión si cambió
+            if (isset($camposUsuario['nombre_u'])) {
+                $session->set('nombre_u', $camposUsuario['nombre_u']);
+            }
+        }
+
+        // ── FOTO DE PERFIL ────────────────────────────────────────────
+        // Si se subió una nueva foto: eliminar la anterior y guardar la nueva.
+        $camposEgresado = [];
+
+        $foto = $this->request->getFile('foto_perfil');
+        if ($foto && $foto->isValid() && !$foto->hasMoved()) {
+
+            // Eliminar foto anterior del disco
+            if (!empty($egresadoActual['foto_perfil'])) {
+                $rutaAnterior = FCPATH . 'uploads/fotos/' . $egresadoActual['foto_perfil'];
+                if (file_exists($rutaAnterior)) unlink($rutaAnterior);
+            }
+
+            $nuevoNombre = $foto->getRandomName();
+            $foto->move(FCPATH . 'uploads/fotos/', $nuevoNombre);
+            $camposEgresado['foto_perfil'] = $nuevoNombre;
+        }
+
+        // ── CV ────────────────────────────────────────────────────────
+        // Si se subió un nuevo CV: eliminar el anterior y guardar el nuevo.
+        $cv = $this->request->getFile('cv');
+        if ($cv && $cv->isValid() && !$cv->hasMoved()) {
+
+            $ext = strtolower($cv->getClientExtension());
+            if (!in_array($ext, ['pdf', 'doc', 'docx'])) {
+                $session->setFlashdata('error', 'El CV debe ser PDF, DOC o DOCX.');
+                return redirect()->back();
+            }
+
+            // Eliminar CV anterior del disco
+            if (!empty($egresadoActual['cv'])) {
+                $rutaAnterior = WRITEPATH . 'uploads/cvs/' . $egresadoActual['cv'];
+                if (file_exists($rutaAnterior)) unlink($rutaAnterior);
+            }
+
+            $nuevoNombre = $cv->getRandomName();
+            $cv->move(WRITEPATH . 'uploads/cvs/', $nuevoNombre);
+            $camposEgresado['cv'] = $nuevoNombre;
+        }
+
+        // Solo hace UPDATE a egresado si hay algo que cambiar
+        if (!empty($camposEgresado)) {
+            $egresadoModel->update($egresadoActual['id_egresado'], $camposEgresado);
+        }
+
+        // Si no cambió absolutamente nada, informar al usuario
+        if (empty($camposUsuario) && empty($camposEgresado)) {
+            $session->setFlashdata('error', 'No se detectaron cambios.');
             return redirect()->back();
         }
-        $cvNombre = $cv->getRandomName();
-        $cv->move(WRITEPATH . 'uploads/cvs/', $cvNombre); // ← WRITEPATH, no FCPATH
+
+        $session->setFlashdata('success', 'Perfil actualizado correctamente.');
+        return redirect()->to(base_url('egresado/perfil'));
     }
 
-    $apellidos   = explode(' ', trim($this->request->getPost('apellidos')), 2);
-    $apellido_pa = $apellidos[0] ?? '';
-    $apellido_ma = $apellidos[1] ?? '';
+// ─────────────────────────────────────────────────────────────────
+    public function descargarCV()
+    {
+        if (!session()->get('isLoggedIn')) {
+            return redirect()->to(base_url('login'));
+        }
 
-    (new \App\Models\UserModel())->update($idUsuario, [
-        'nombre_u'    => $this->request->getPost('nombre_u'),
-        'apellido_pa' => $apellido_pa,
-        'apellido_ma' => $apellido_ma,
-        'telefono_u'  => $this->request->getPost('telefono_u'),
-        'correo'      => $this->request->getPost('correo'),
-    ]);
+        $idUsuario = session()->get('id_usuario');
+        $egresado  = (new \App\Models\EgresadoModel())
+                        ->where('usuario_id_usuario', $idUsuario)
+                        ->first();
 
-    $dataEgresado = [];
-    if ($fotoNombre) $dataEgresado['foto_perfil'] = $fotoNombre;
-    if ($cvNombre)   $dataEgresado['cv']          = $cvNombre;
+        if (empty($egresado['cv'])) {
+            session()->setFlashdata('error', 'No tienes un CV cargado.');
+            return redirect()->back();
+        }
 
-    if (!empty($dataEgresado)) {
-        $egresadoModel = new \App\Models\EgresadoModel();
-        $egresado = $egresadoModel->where('usuario_id_usuario', $idUsuario)->first();
-        $egresadoModel->update($egresado['id_egresado'], $dataEgresado);
+        $ruta = WRITEPATH . 'uploads/cvs/' . $egresado['cv'];
+
+        if (!file_exists($ruta)) {
+            session()->setFlashdata('error', 'El archivo no fue encontrado en el servidor.');
+            return redirect()->back();
+        }
+
+        // Detectar extensión real para el Content-Type correcto
+        $ext = pathinfo($egresado['cv'], PATHINFO_EXTENSION);
+        $tipos = [
+            'pdf'  => 'application/pdf',
+            'doc'  => 'application/msword',
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        ];
+        $contentType = $tipos[$ext] ?? 'application/octet-stream';
+
+        return $this->response
+            ->setHeader('Content-Disposition', 'attachment; filename="cv_' . $idUsuario . '.' . $ext . '"')
+            ->setContentType($contentType)
+            ->setBody(file_get_contents($ruta));
     }
-
-    $session->set('nombre_u', $this->request->getPost('nombre_u'));
-    $session->setFlashdata('success', 'Perfil actualizado correctamente.');
-    return redirect()->to(base_url('egresado/perfil'));
-}
-
-// ── Descarga segura del CV ──────────────────────────────────────
-// El archivo está en writable/, sin URL pública.
-// Este método verifica la sesión antes de servirlo.
-public function descargarCV()
-{
-    if (!session()->get('isLoggedIn')) {
-        return redirect()->to(base_url('login'));
-    }
-
-    $idUsuario = session()->get('id_usuario');
-    $egresado  = (new \App\Models\EgresadoModel())
-                    ->where('usuario_id_usuario', $idUsuario)
-                    ->first();
-
-    if (empty($egresado['cv'])) {
-        return redirect()->back();
-    }
-
-    $ruta = WRITEPATH . 'uploads/cvs/' . $egresado['cv'];
-
-    if (!file_exists($ruta)) {
-        session()->setFlashdata('error', 'El archivo no fue encontrado.');
-        return redirect()->back();
-    }
-
-    return $this->response
-        ->setHeader('Content-Disposition', 'attachment; filename="cv_' . $idUsuario . '.pdf"')
-        ->setContentType('application/octet-stream')
-        ->setBody(file_get_contents($ruta));
-}
 }
 
 ?>
