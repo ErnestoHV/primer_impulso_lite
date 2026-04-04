@@ -14,48 +14,139 @@
     min-height: 100vh;
   }
 
+  /* ══════════════════════════════════════
+     MODAL
+  ══════════════════════════════════════ */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(3px);
+    z-index: 9000;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-backdrop.active {
+    display: flex;
+    animation: backdropIn 0.25s ease;
+  }
+
+  @keyframes backdropIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .modal {
+    background: #f0f0e8;
+    border-radius: 16px;
+    padding: 40px 36px 32px;
+    width: 100%;
+    max-width: 400px;
+    margin: 16px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    animation: modalIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.85) translateY(20px); }
+    to   { opacity: 1; transform: scale(1)    translateY(0); }
+  }
+
+  /* Ícono circular en la parte superior */
+  .modal-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+  }
+
+  .modal-icon.success { background: rgba(19, 189, 146, 0.12); }
+  .modal-icon.error   { background: rgba(192, 57, 43, 0.10); }
+
+  .modal-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 10px;
+  }
+
+  .modal-message {
+    font-size: 15px;
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  /* Línea de color debajo del título según tipo */
+  .modal-title-line {
+    width: 48px;
+    height: 3px;
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+
+  .modal-title-line.success { background: #13BD92; }
+  .modal-title-line.error   { background: #c0392b; }
+
+  .modal-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .modal-btn:hover  { transform: translateY(-2px); }
+  .modal-btn:active { transform: translateY(0); }
+
+  .modal-btn.success {
+    background: linear-gradient(135deg, #13BD92, #2a5bd4);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(19, 189, 146, 0.3);
+  }
+  .modal-btn.success:hover { box-shadow: 0 6px 20px rgba(19, 189, 146, 0.4); }
+
+  .modal-btn.error {
+    background: #c0392b;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(192, 57, 43, 0.25);
+  }
+  .modal-btn.error:hover { box-shadow: 0 6px 20px rgba(192, 57, 43, 0.35); }
+
   /* ── NAVBAR ── */
   .navbar {
     background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
     padding: 14px 24px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
+    display: flex; align-items: center; gap: 16px;
   }
 
   .nav-back {
     background: rgba(255,255,255,0.15);
-    border: none;
-    border-radius: 50px;
-    padding: 8px 16px;
-    color: white;
+    border: none; border-radius: 50px;
+    padding: 8px 16px; color: white;
     font-family: 'Outfit', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    text-decoration: none;
-    transition: background 0.2s;
-    flex-shrink: 0;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+    text-decoration: none; transition: background 0.2s; flex-shrink: 0;
   }
   .nav-back:hover { background: rgba(255,255,255,0.28); }
 
-  .nav-title-pill {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-  }
-
+  .nav-title-pill { flex: 1; display: flex; justify-content: center; }
   .nav-title-pill span {
-    background: #f5d832;
-    color: #1a1a1a;
-    font-size: 18px;
-    font-weight: 700;
-    padding: 10px 60px;
-    border-radius: 50px;
-    letter-spacing: 0.5px;
+    background: #f5d832; color: #1a1a1a;
+    font-size: 18px; font-weight: 700;
+    padding: 10px 60px; border-radius: 50px; letter-spacing: 0.5px;
   }
 
   .nav-spacer { width: 110px; flex-shrink: 0; }
@@ -70,245 +161,162 @@
   /* ── CARD PRINCIPAL ── */
   .profile-card {
     background: #f0f0e8;
-    border-radius: 16px;
-    padding: 36px;
+    border-radius: 16px; padding: 36px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.09);
-    display: flex;
-    gap: 40px;
-    flex-wrap: wrap;
+    display: flex; gap: 40px; flex-wrap: wrap;
   }
 
   /* ── COLUMNA IZQUIERDA: foto ── */
   .photo-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    flex-shrink: 0;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 16px; flex-shrink: 0;
   }
 
   .avatar-circle {
-    width: 200px;
-    height: 200px;
-    border-radius: 50%;
+    width: 200px; height: 200px; border-radius: 50%;
     background: linear-gradient(135deg, #13BD92, #2a5bd4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 72px;
-    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 72px; font-weight: 700;
     color: rgba(255,255,255,0.85);
-    overflow: hidden;
-    border: 4px solid #f5d832;
+    overflow: hidden; border: 4px solid #f5d832;
   }
-
-  .avatar-circle img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+  .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
 
   .btn-change-photo {
-    background: #f0f0e8;
-    border: 2px solid #1a1a1a;
-    border-radius: 8px;
-    padding: 9px 22px;
-    font-family: 'Outfit', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
+    background: #f0f0e8; border: 2px solid #1a1a1a;
+    border-radius: 8px; padding: 9px 22px;
+    font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: background 0.2s, border-color 0.2s;
   }
   .btn-change-photo:hover { background: #f5d832; border-color: #f5d832; }
-
   #fotoInput { display: none; }
 
   /* ── COLUMNA DERECHA: formulario ── */
   .form-col { flex: 1; min-width: 280px; }
 
-  .form-row {
-    display: flex;
-    gap: 20px;
-    margin-bottom: 22px;
-    flex-wrap: wrap;
+  /* ── Separador de sección ── */
+  .section-divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 8px 0 20px;
+  }
+  .section-divider span {
+    font-size: 11px; font-weight: 700; color: #888;
+    text-transform: uppercase; letter-spacing: 1px; white-space: nowrap;
+  }
+  .section-divider::before,
+  .section-divider::after {
+    content: ''; flex: 1; height: 1px; background: rgba(0,0,0,0.1);
   }
 
+  .form-row { display: flex; gap: 20px; margin-bottom: 22px; flex-wrap: wrap; }
+
   .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    flex: 1;
-    min-width: 180px;
+    display: flex; flex-direction: column; gap: 6px;
+    flex: 1; min-width: 180px;
   }
 
   .form-group label {
-    font-size: 13px;
-    font-weight: 600;
-    color: #444;
-    letter-spacing: 0.3px;
+    font-size: 13px; font-weight: 600; color: #444; letter-spacing: 0.3px;
   }
 
-  .form-group input {
+  .form-group input,
+  .form-group select {
     padding: 11px 14px;
-    border: 2px solid #ddd;
-    border-radius: 8px;
-    font-family: 'Outfit', sans-serif;
-    font-size: 15px;
-    color: #1a1a1a;
-    background: #fff;
-    outline: none;
+    border: 2px solid #ddd; border-radius: 8px;
+    font-family: 'Outfit', sans-serif; font-size: 15px;
+    color: #1a1a1a; background: #fff; outline: none;
     transition: border-color 0.2s;
   }
-
-  .form-group input:focus {
+  .form-group input:focus,
+  .form-group select:focus {
     border-color: #f5d832;
     box-shadow: 0 0 0 3px rgba(245,216,50,0.2);
   }
 
+  /* Campo de solo lectura */
+  .form-group input[readonly] {
+    background: rgba(0,0,0,0.04); color: #666;
+    cursor: not-allowed; border-color: #e0e0e0;
+  }
+  .form-group input[readonly]:focus { border-color: #e0e0e0; box-shadow: none; }
+
+  .label-row { display: flex; align-items: center; justify-content: space-between; }
+  .readonly-badge {
+    font-size: 10px; font-weight: 600; color: #aaa;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    background: rgba(0,0,0,0.06); padding: 2px 6px; border-radius: 4px;
+  }
+
   /* ── CV ── */
   .cv-section-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: #444;
-    margin-bottom: 8px;
-    display: block;
+    font-size: 13px; font-weight: 600; color: #444;
+    margin-bottom: 8px; display: block;
   }
 
-  /* CV ya subido */
   .cv-current {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    display: flex; align-items: center; gap: 12px;
     padding: 12px 16px;
     background: rgba(19,189,146,0.08);
-    border: 1.5px solid #13BD92;
-    border-radius: 8px;
-    margin-bottom: 12px;
+    border: 1.5px solid #13BD92; border-radius: 8px; margin-bottom: 12px;
   }
-
   .cv-current-name {
-    flex: 1;
-    font-size: 14px;
-    font-weight: 500;
-    color: #0e8a6a;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    flex: 1; font-size: 14px; font-weight: 500; color: #0e8a6a;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-
-  /* Botón de descarga — pasa por el controlador */
   .cv-download-btn {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    background: #13BD92;
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    font-family: 'Outfit', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background 0.2s;
-    flex-shrink: 0;
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 14px; background: #13BD92; color: #fff;
+    border: none; border-radius: 6px;
+    font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600;
+    text-decoration: none; transition: background 0.2s; flex-shrink: 0;
   }
   .cv-download-btn:hover { background: #0fa57e; }
 
-  /* Zona drag & drop */
   .cv-drop {
-    border: 2px dashed #bbb;
-    border-radius: 8px;
-    padding: 20px;
-    text-align: center;
-    cursor: pointer;
-    background: #fff;
+    border: 2px dashed #bbb; border-radius: 8px; padding: 20px;
+    text-align: center; cursor: pointer; background: #fff;
     transition: border-color 0.2s, background 0.2s;
-    font-size: 14px;
-    color: #777;
+    font-size: 14px; color: #777;
   }
   .cv-drop:hover, .cv-drop.dragover {
-    border-color: #f5d832;
-    background: rgba(245,216,50,0.06);
-    color: #555;
+    border-color: #f5d832; background: rgba(245,216,50,0.06); color: #555;
   }
   .cv-drop svg { margin-bottom: 6px; }
-
-  .cv-selected {
-    margin-top: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #13BD92;
-  }
-
+  .cv-selected { margin-top: 8px; font-size: 13px; font-weight: 600; color: #13BD92; }
   #cvInput { display: none; }
 
-  /* Nota de privacidad */
   .privacy-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
+    display: flex; align-items: flex-start; gap: 8px;
     background: rgba(42,91,212,0.07);
     border-left: 3px solid #2a5bd4;
     border-radius: 0 6px 6px 0;
-    padding: 10px 14px;
-    margin-top: 10px;
-    font-size: 12px;
-    color: #2a5bd4;
-    line-height: 1.5;
+    padding: 10px 14px; margin-top: 10px;
+    font-size: 12px; color: #2a5bd4; line-height: 1.5;
   }
 
   /* ── BOTONES ── */
-  .action-row {
-    display: flex;
-    gap: 14px;
-    margin-top: 28px;
-    flex-wrap: wrap;
-  }
+  .action-row { display: flex; gap: 14px; margin-top: 28px; flex-wrap: wrap; }
 
   .btn {
-    flex: 1;
-    min-width: 120px;
-    padding: 13px 20px;
-    border-radius: 8px;
-    border: none;
-    font-family: 'Outfit', sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: transform 0.15s, box-shadow 0.15s;
+    flex: 1; min-width: 120px; padding: 13px 20px;
+    border-radius: 8px; border: none;
+    font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    gap: 8px; transition: transform 0.15s, box-shadow 0.15s;
   }
   .btn:hover  { transform: translateY(-2px); }
   .btn:active { transform: translateY(0); }
 
   .btn-primary {
     background: linear-gradient(135deg, #13BD92, #2a5bd4);
-    color: #fff;
-    box-shadow: 0 3px 10px rgba(19,189,146,0.25);
+    color: #fff; box-shadow: 0 3px 10px rgba(19,189,146,0.25);
   }
   .btn-primary:hover { box-shadow: 0 6px 16px rgba(19,189,146,0.35); }
 
   .btn-danger {
-    background: #fff;
-    color: #c0392b;
-    border: 2px solid #c0392b;
+    background: #fff; color: #c0392b; border: 2px solid #c0392b;
   }
   .btn-danger:hover { background: #c0392b; color: #fff; }
-
-  /* ── FLASH ── */
-  .flash {
-    padding: 12px 18px;
-    border-radius: 8px;
-    margin-bottom: 24px;
-    font-size: 14px;
-    font-weight: 500;
-  }
-  .flash-success { background: rgba(19,189,146,0.12); border: 1.5px solid #13BD92; color: #0e8a6a; }
-  .flash-error   { background: rgba(192,57,43,0.10);  border: 1.5px solid #c0392b; color: #922b21; }
 
   /* ── RESPONSIVE ── */
   @media (max-width: 640px) {
@@ -321,7 +329,59 @@
 </head>
 <body>
 
-<!-- ══════════════ NAVBAR ══════════════ -->
+<?php
+  $flashSuccess = session()->getFlashdata('success');
+  $flashError   = session()->getFlashdata('error');
+  $hayModal     = $flashSuccess || $flashError;
+  $tipo         = $flashSuccess ? 'success' : 'error';
+  $mensaje      = $flashSuccess ?? $flashError;
+?>
+
+<!-- ══════════════════════════════════════
+     MODAL DE NOTIFICACIÓN
+══════════════════════════════════════ -->
+<?php if ($hayModal): ?>
+<div class="modal-backdrop <?= $hayModal ? 'active' : '' ?>" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+
+    <!-- Ícono -->
+    <div class="modal-icon <?= $tipo ?>">
+      <?php if ($tipo === 'success'): ?>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
+             stroke="#13BD92" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      <?php else: ?>
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"
+             stroke="#c0392b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8"  x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      <?php endif; ?>
+    </div>
+
+    <!-- Título -->
+    <div class="modal-title">
+      <?= $tipo === 'success' ? '¡Listo!' : 'Aviso' ?>
+    </div>
+    <div class="modal-title-line <?= $tipo ?>"></div>
+
+    <!-- Mensaje -->
+    <div class="modal-message">
+      <?= esc($mensaje) ?>
+    </div>
+
+    <!-- Botón de cierre -->
+    <button class="modal-btn <?= $tipo ?>" onclick="cerrarModal()">
+      Aceptar
+    </button>
+
+  </div>
+</div>
+<?php endif; ?>
+
+<!-- ── NAVBAR ── -->
 <nav class="navbar">
   <a href="<?= base_url('egresado/aterrizaje') ?>" class="nav-back">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -334,22 +394,11 @@
   <div class="nav-spacer"></div>
 </nav>
 
-<!-- ══════════════ CONTENIDO ══════════════ -->
+<!-- ── CONTENIDO ── -->
 <div class="page-content">
-
-  <?php if (session()->getFlashdata('success')): ?>
-    <div class="flash flash-success"><?= session()->getFlashdata('success') ?></div>
-  <?php endif; ?>
-  <?php if (session()->getFlashdata('error')): ?>
-    <div class="flash flash-error"><?= session()->getFlashdata('error') ?></div>
-  <?php endif; ?>
-
   <div class="profile-card">
 
-    <!-- ── FOTO ─────────────────────────────────────────────────
-         Las fotos SÍ viven en public/uploads/fotos/
-         porque son recursos que pueden ser públicos.
-    ─────────────────────────────────────────────────────────── -->
+    <!-- ── FOTO ── -->
     <div class="photo-col">
       <div class="avatar-circle">
         <?php if (!empty($egresado['foto_perfil'])): ?>
@@ -379,16 +428,12 @@
             id="profileForm">
         <?= csrf_field() ?>
 
-        <!--
-          fotoHidden y cvHidden son los inputs que realmente
-          envían los archivos al servidor. Los inputs visibles
-          (fotoInput / cvInput) solo sirven para la vista previa
-          y el nombre mostrado; su contenido se copia aquí via JS.
-        -->
         <input type="file" name="foto_perfil" id="fotoHidden" style="display:none">
         <input type="file" name="cv"           id="cvHidden"   style="display:none">
 
-        <!-- Nombre y apellidos -->
+        <!-- ── Datos personales ── -->
+        <div class="section-divider"><span>Datos personales</span></div>
+
         <div class="form-row">
           <div class="form-group">
             <label>Nombre(s)</label>
@@ -403,7 +448,6 @@
           </div>
         </div>
 
-        <!-- Teléfono y correo -->
         <div class="form-row">
           <div class="form-group">
             <label>Teléfono</label>
@@ -418,17 +462,51 @@
           </div>
         </div>
 
-        <!-- CV ─────────────────────────────────────────────────
-             El CV vive en writable/uploads/cvs/ (fuera de public/)
-             y se descarga a través del controlador, no por URL directa.
-        ─────────────────────────────────────────────────────── -->
+        <!-- ── Datos académicos ── -->
+        <div class="section-divider"><span>Datos académicos</span></div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <div class="label-row">
+              <label>Universidad</label>
+              <span class="readonly-badge">Solo lectura</span>
+            </div>
+            <input type="text"
+                   value="<?= esc($egresado['universidad'] ?? '—') ?>"
+                   readonly>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Año de egreso</label>
+            <input type="number" name="anio_egreso"
+                   min="1970" max="<?= date('Y') ?>"
+                   value="<?= esc($egresado['anio_egreso'] ?? '') ?>">
+          </div>
+          <div class="form-group">
+            <label>Carrera</label>
+            <select name="carrera_id_carrera">
+              <option value="">-- Selecciona --</option>
+              <?php foreach ($carreras as $carrera): ?>
+                <option value="<?= $carrera['id_carrera'] ?>"
+                  <?= ($egresado['carrera_id_carrera'] ?? '') == $carrera['id_carrera']
+                        ? 'selected' : '' ?>>
+                  <?= esc($carrera['nombre']) ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+        </div>
+
+        <!-- ── CV ── -->
+        <div class="section-divider"><span>Currículum vitae</span></div>
+
         <div>
           <span class="cv-section-label">
-            CV
-            <span style="font-weight:400; color:#888;">(PDF, DOC, DOCX)</span>
+            CV <span style="font-weight:400; color:#888;">(PDF, DOC, DOCX)</span>
           </span>
 
-          <!-- CV ya guardado -->
           <?php if (!empty($egresado['cv'])): ?>
             <div class="cv-current">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -437,14 +515,7 @@
                 <polyline points="14 2 14 8 20 8"/>
               </svg>
               <span class="cv-current-name"><?= esc($egresado['cv']) ?></span>
-
-              <!--
-                La descarga pasa por EgresadoController::descargarCV(),
-                que verifica la sesión antes de servir el archivo.
-                El archivo NO tiene una URL pública directa.
-              -->
-              <a href="<?= base_url('egresado/descargar-cv') ?>"
-                 class="cv-download-btn">
+              <a href="<?= base_url('egresado/descargar-cv') ?>" class="cv-download-btn">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -456,7 +527,6 @@
             </div>
           <?php endif; ?>
 
-          <!-- Zona de carga de nuevo CV -->
           <div class="cv-drop" id="cvDrop"
                onclick="document.getElementById('cvInput').click()"
                ondragover="event.preventDefault(); this.classList.add('dragover')"
@@ -475,7 +545,6 @@
             </div>
             <div class="cv-selected" id="cvSelected"></div>
           </div>
-
           <input type="file" id="cvInput" accept=".pdf,.doc,.docx">
 
           <div class="privacy-note">
@@ -491,7 +560,7 @@
           </div>
         </div>
 
-        <!-- Botones de acción -->
+        <!-- Botones -->
         <div class="action-row">
           <button type="submit" name="accion" value="actualizar" class="btn btn-primary">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -516,35 +585,60 @@
         </div>
 
       </form>
-    </div><!-- /form-col -->
-  </div><!-- /profile-card -->
+    </div>
+  </div>
 </div>
 
 <script>
-  // ── Vista previa de foto ─────────────────────────────────
+  // ══════════════════════════════════════
+  //  MODAL
+  // ══════════════════════════════════════
+  function cerrarModal() {
+    const backdrop = document.getElementById('modalBackdrop');
+    if (!backdrop) return;
+    backdrop.style.animation = 'backdropIn 0.2s ease reverse forwards';
+    setTimeout(function () { backdrop.remove(); }, 200);
+  }
+
+  // Cerrar con Escape
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') cerrarModal();
+  });
+
+  // Cerrar al hacer clic en el fondo oscuro
+  const backdrop = document.getElementById('modalBackdrop');
+  if (backdrop) {
+    backdrop.addEventListener('click', function (e) {
+      if (e.target === backdrop) cerrarModal();
+    });
+  }
+
+  // ══════════════════════════════════════
+  //  FOTO
+  // ══════════════════════════════════════
   document.getElementById('fotoInput').addEventListener('change', function () {
     const file = this.files[0];
     if (!file) return;
     transferFile(this, document.getElementById('fotoHidden'));
-
     const reader = new FileReader();
     reader.onload = function (e) {
       const img     = document.getElementById('avatarImg');
       const initial = document.getElementById('avatarInitial');
-      img.src           = e.target.result;
+      img.src = e.target.result;
       img.style.display = 'block';
       if (initial) initial.style.display = 'none';
     };
     reader.readAsDataURL(file);
   });
 
-  // ── Selección manual de CV ───────────────────────────────
+  // ══════════════════════════════════════
+  //  CV
+  // ══════════════════════════════════════
   document.getElementById('cvInput').addEventListener('change', function () {
     mostrarCV(this.files[0]);
     transferFile(this, document.getElementById('cvHidden'));
   });
 
-  // ── CV por drag & drop ───────────────────────────────────
   function handleCvDrop(e) {
     e.preventDefault();
     document.getElementById('cvDrop').classList.remove('dragover');
@@ -561,7 +655,6 @@
     document.getElementById('cvSelected').textContent = '✔ ' + file.name;
   }
 
-  // Copia el archivo de un input a otro
   function transferFile(origen, destino) {
     if (!origen.files[0]) return;
     const dt = new DataTransfer();

@@ -9,30 +9,11 @@ class EgresadoController extends Controller
 {
     public function index()
     {
-        // echo 'Route= /EgresadoController::index || Controller=EgresadoController';
-        // echo "<h1>LoginController</h1>";
-        // print_r($this->session);
-        // helper(['form']);
         return view ('egresado/egresadoInicio');
     }
 
     public function aterrizaje()
     {
-        // if (!session()->get('isLoggedIn')) {
-        //     return redirect()->to(base_url('login'));
-        // }
-
-        // $idUsuario = session()->get('id_usuario');
-
-        // $egresado = (new \App\Models\EgresadoModel())
-        //                 ->where('usuario_id_usuario', $idUsuario)
-        //                 ->first();
-
-        // return view('egresado/aterrizaje', [
-        //     'egresado' => $egresado,
-        // ]);
-
-
         if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
 
         $egresado = (new \App\Models\EgresadoModel())
@@ -75,22 +56,24 @@ class EgresadoController extends Controller
 
     public function perfil()
     {
-        // Verificar sesión activa
         if (!session()->get('isLoggedIn')) {
             return redirect()->to(base_url('login'));
         }
 
         $idUsuario = session()->get('id_usuario');
 
-        // Traer datos actuales de ambas tablas
         $usuario  = (new \App\Models\UserModel())->find($idUsuario);
         $egresado = (new \App\Models\EgresadoModel())
                         ->where('usuario_id_usuario', $idUsuario)
                         ->first();
 
+        // Pasar las carreras para el select
+        $carreras = (new \App\Models\CarreraModel())->findAll();
+
         return view('egresado/perfil', [
             'usuario'  => $usuario,
             'egresado' => $egresado,
+            'carreras' => $carreras,
         ]);
     }
 
@@ -110,7 +93,6 @@ class EgresadoController extends Controller
                             ->where('usuario_id_usuario', $idUsuario)
                             ->first();
 
-            // Eliminar archivos físicos antes de borrar el registro
             if (!empty($egresado['foto_perfil'])) {
                 $rutaFoto = FCPATH . 'uploads/fotos/' . $egresado['foto_perfil'];
                 if (file_exists($rutaFoto)) unlink($rutaFoto);
@@ -125,15 +107,28 @@ class EgresadoController extends Controller
             return redirect()->to(base_url('login'));
         }
 
-        // ── DATOS ACTUALES EN BD (para comparar) ─────────────────────
+        // ── DATOS ACTUALES EN BD ─────────────────────────────────────
         $usuarioActual  = (new \App\Models\UserModel())->find($idUsuario);
         $egresadoModel  = new \App\Models\EgresadoModel();
         $egresadoActual = $egresadoModel
                             ->where('usuario_id_usuario', $idUsuario)
                             ->first();
 
-        // ── ACTUALIZACIÓN PARCIAL DE DATOS DE TEXTO ──────────────────
-        // Solo se incluyen en el UPDATE los campos que realmente cambiaron.
+        if ($egresadoActual === null) {
+            $egresadoModel->insert([
+                'universidad'        => '',
+                'anio_egreso'        => date('Y'),
+                'cv'                 => null,
+                'foto_perfil'        => null,
+                'usuario_id_usuario' => $idUsuario,
+                'carrera_id_carrera' => 1,
+            ]);
+            $egresadoActual = $egresadoModel
+                                ->where('usuario_id_usuario', $idUsuario)
+                                ->first();
+        }
+
+        // ── ACTUALIZACIÓN PARCIAL: tabla usuario ─────────────────────
         $apellidos   = explode(' ', trim($this->request->getPost('apellidos')), 2);
         $apellido_pa = $apellidos[0] ?? '';
         $apellido_ma = $apellidos[1] ?? '';
@@ -157,59 +152,59 @@ class EgresadoController extends Controller
 
         if (!empty($camposUsuario)) {
             (new \App\Models\UserModel())->update($idUsuario, $camposUsuario);
-
-            // Refrescar nombre en sesión si cambió
             if (isset($camposUsuario['nombre_u'])) {
                 $session->set('nombre_u', $camposUsuario['nombre_u']);
             }
         }
 
-        // ── FOTO DE PERFIL ────────────────────────────────────────────
-        // Si se subió una nueva foto: eliminar la anterior y guardar la nueva.
+        // ── ACTUALIZACIÓN PARCIAL: tabla egresado ────────────────────
+        // Los campos de texto editables van aquí, JUNTO a los archivos,
+        // todos dentro del mismo array $camposEgresado.
         $camposEgresado = [];
 
+        // Año de egreso
+        if ($this->request->getPost('anio_egreso') != $egresadoActual['anio_egreso'])
+            $camposEgresado['anio_egreso'] = $this->request->getPost('anio_egreso');
+
+        // Carrera — se compara con != (no ===) porque uno viene como string y el otro como int
+        if ($this->request->getPost('carrera_id_carrera') != $egresadoActual['carrera_id_carrera'])
+            $camposEgresado['carrera_id_carrera'] = $this->request->getPost('carrera_id_carrera');
+
+        // Foto de perfil
         $foto = $this->request->getFile('foto_perfil');
         if ($foto && $foto->isValid() && !$foto->hasMoved()) {
-
-            // Eliminar foto anterior del disco
             if (!empty($egresadoActual['foto_perfil'])) {
                 $rutaAnterior = FCPATH . 'uploads/fotos/' . $egresadoActual['foto_perfil'];
                 if (file_exists($rutaAnterior)) unlink($rutaAnterior);
             }
-
             $nuevoNombre = $foto->getRandomName();
             $foto->move(FCPATH . 'uploads/fotos/', $nuevoNombre);
             $camposEgresado['foto_perfil'] = $nuevoNombre;
         }
 
-        // ── CV ────────────────────────────────────────────────────────
-        // Si se subió un nuevo CV: eliminar el anterior y guardar el nuevo.
+        // CV
         $cv = $this->request->getFile('cv');
         if ($cv && $cv->isValid() && !$cv->hasMoved()) {
-
             $ext = strtolower($cv->getClientExtension());
             if (!in_array($ext, ['pdf', 'doc', 'docx'])) {
                 $session->setFlashdata('error', 'El CV debe ser PDF, DOC o DOCX.');
                 return redirect()->back();
             }
-
-            // Eliminar CV anterior del disco
             if (!empty($egresadoActual['cv'])) {
                 $rutaAnterior = WRITEPATH . 'uploads/cvs/' . $egresadoActual['cv'];
                 if (file_exists($rutaAnterior)) unlink($rutaAnterior);
             }
-
             $nuevoNombre = $cv->getRandomName();
             $cv->move(WRITEPATH . 'uploads/cvs/', $nuevoNombre);
             $camposEgresado['cv'] = $nuevoNombre;
         }
 
-        // Solo hace UPDATE a egresado si hay algo que cambiar
+        // Ejecutar UPDATE de egresado solo si hay algo que cambiar
         if (!empty($camposEgresado)) {
             $egresadoModel->update($egresadoActual['id_egresado'], $camposEgresado);
         }
 
-        // Si no cambió absolutamente nada, informar al usuario
+        // Si no cambió absolutamente nada en ninguna tabla
         if (empty($camposUsuario) && empty($camposEgresado)) {
             $session->setFlashdata('error', 'No se detectaron cambios.');
             return redirect()->back();
