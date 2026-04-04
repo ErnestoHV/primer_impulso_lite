@@ -18,19 +18,28 @@ class EgresadoController extends Controller
 
     public function aterrizaje()
     {
-        if (!session()->get('isLoggedIn')) {
-            return redirect()->to(base_url('login'));
-        }
+        // if (!session()->get('isLoggedIn')) {
+        //     return redirect()->to(base_url('login'));
+        // }
 
-        $idUsuario = session()->get('id_usuario');
+        // $idUsuario = session()->get('id_usuario');
+
+        // $egresado = (new \App\Models\EgresadoModel())
+        //                 ->where('usuario_id_usuario', $idUsuario)
+        //                 ->first();
+
+        // return view('egresado/aterrizaje', [
+        //     'egresado' => $egresado,
+        // ]);
+
+
+        if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
 
         $egresado = (new \App\Models\EgresadoModel())
-                        ->where('usuario_id_usuario', $idUsuario)
+                        ->where('usuario_id_usuario', session()->get('id_usuario'))
                         ->first();
 
-        return view('egresado/aterrizaje', [
-            'egresado' => $egresado,
-        ]);
+        return view('egresado/aterrizaje', ['egresado' => $egresado]);
     }
     
     public function detalle() {
@@ -45,13 +54,23 @@ class EgresadoController extends Controller
     public function postulaciones()
     {
         if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
-        return view('egresado/postulaciones');
+
+        $egresado = (new \App\Models\EgresadoModel())
+                        ->where('usuario_id_usuario', session()->get('id_usuario'))
+                        ->first();
+
+        return view('egresado/postulaciones', ['egresado' => $egresado]);
     }
 
     public function configuracion()
     {
         if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
-        return view('egresado/configuracion');
+
+        $egresado = (new \App\Models\EgresadoModel())
+                        ->where('usuario_id_usuario', session()->get('id_usuario'))
+                        ->first();
+
+        return view('egresado/configuracion', ['egresado' => $egresado]);
     }
 
     public function perfil()
