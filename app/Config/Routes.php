@@ -67,3 +67,7 @@ $routes->get('egresado/configuracion', 'EgresadoController::configuracion');
 //Rutas para direccionar al usuario (egresado) a la vista principal
 $routes->get('/empresa/empresaInicio', 'EmpresaController::index');
 $routes->get('/empresa/aterrizaje', 'EmpresaController::aterrizaje');
+
+
+$routes->get('empresa/perfil',             'EmpresaController::perfil');
+$routes->post('empresa/perfil/actualizar', 'EmpresaController::actualizarPerfil');

@@ -405,25 +405,6 @@
 
     <div class="nav-separator"></div>
 
-    <!-- Configuración -->
-    <a href="#"
-       class="nav-item"
-       data-tooltip="Configuración">
-      <div class="nav-icon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33
-                   1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33
-                   l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4
-                   h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06
-                   A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51
-                   1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9
-                   a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-      </div>
-      <span class="nav-label">Configuración</span>
-    </a>
 
     <!-- Cerrar sesión -->
     <a href="<?= base_url('LoginController/logOut') ?>"
@@ -443,16 +424,21 @@
 
   </nav>
 
-  <!-- Pie: info de la empresa -->
+  <!-- Pie: enlace al perfil -->
   <div class="sidebar-footer">
-    <div class="company-info">
+    <a href="<?= base_url('empresa/perfil') ?>" class="company-info">
       <div class="company-avatar">
-        <?= strtoupper(mb_substr(session()->get('nombre_u') ?? 'E', 0, 1)) ?>
+        <?php if (!empty($empresa['foto_perfil'])): ?>
+          <img src="<?= base_url('uploads/fotos/' . esc($empresa['foto_perfil'])) ?>"
+               alt="Logo empresa">
+        <?php else: ?>
+          <?= strtoupper(mb_substr($empresa['nombre_e'] ?? session()->get('nombre_u') ?? 'E', 0, 1)) ?>
+        <?php endif; ?>
       </div>
       <span class="company-name">
-        <?= esc(session()->get('nombre_u') ?? 'Empresa') ?>
+        <?= esc($empresa['nombre_e'] ?? session()->get('nombre_u') ?? 'Empresa') ?>
       </span>
-    </div>
+    </a>
   </div>
 
 </aside>

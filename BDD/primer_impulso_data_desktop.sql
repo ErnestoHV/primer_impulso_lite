@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Apr 02, 2026 at 07:36 AM
+-- Generation Time: Apr 05, 2026 at 09:07 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -57,6 +57,13 @@ CREATE TABLE `egresado` (
   `carrera_id_carrera` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `egresado`
+--
+
+INSERT INTO `egresado` (`id_egresado`, `universidad`, `anio_egreso`, `cv`, `foto_perfil`, `usuario_id_usuario`, `carrera_id_carrera`) VALUES
+(1, 'Benemérita Universidad Autónoma de Puebla', 2026, '1775111295_804ec36210e34f428205.docx', '1775109370_817fb5ab9aa11396b371.jpg', 1, 1);
+
 -- --------------------------------------------------------
 
 --
@@ -69,8 +76,16 @@ CREATE TABLE `empresa` (
   `descripcion` text NOT NULL,
   `sitio_web` varchar(250) NOT NULL,
   `telefono` varchar(25) NOT NULL,
+  `foto_perfil` varchar(255) DEFAULT NULL,
   `usuario_id_usuario2` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `empresa`
+--
+
+INSERT INTO `empresa` (`id_empresa`, `nombre_e`, `descripcion`, `sitio_web`, `telefono`, `foto_perfil`, `usuario_id_usuario2`) VALUES
+(1, 'JC Industrial', 'Empresa manufacturera 100% mexicana', 'https://www.google.com/', '1122334455', NULL, 2);
 
 -- --------------------------------------------------------
 
@@ -118,6 +133,14 @@ CREATE TABLE `usuario` (
   `passwork` varchar(255) NOT NULL,
   `tipo_usuario` enum('Egresado','Empresa','Admin') NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `usuario`
+--
+
+INSERT INTO `usuario` (`id_usuario`, `nombre_u`, `apellido_pa`, `apellido_ma`, `telefono_u`, `correo`, `passwork`, `tipo_usuario`) VALUES
+(1, 'Ernesto', 'Hernández', 'Velázquez', '2761571819', 'e@gmail.com', 'e10adc3949ba59abbe56e057f20f883e', 'Egresado'),
+(2, 'Juan', 'Pérez', 'López', '1234567890', 'j@gmail.com', 'c33367701511b4f6020ec61ded352059', 'Empresa');
 
 --
 -- Indexes for dumped tables
@@ -179,13 +202,13 @@ ALTER TABLE `carrera`
 -- AUTO_INCREMENT for table `egresado`
 --
 ALTER TABLE `egresado`
-  MODIFY `id_egresado` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id_egresado` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `empresa`
 --
 ALTER TABLE `empresa`
-  MODIFY `id_empresa` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id_empresa` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `oferta`
@@ -203,7 +226,7 @@ ALTER TABLE `postulaciones`
 -- AUTO_INCREMENT for table `usuario`
 --
 ALTER TABLE `usuario`
-  MODIFY `id_usuario` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id_usuario` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- Constraints for dumped tables
