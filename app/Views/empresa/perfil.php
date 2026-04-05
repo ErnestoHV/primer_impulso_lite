@@ -115,29 +115,59 @@
 
   /* Pie con foto — clickable para ir al perfil */
   .company-info {
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 10px; border-radius: 8px; overflow: hidden;
-    transition: background 0.15s; cursor: pointer; text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    overflow: hidden;
+    transition: background 0.15s;
+    cursor: pointer;
   }
   .company-info:hover { background: rgba(255,255,255,0.15); }
 
   .company-avatar {
-    width: 32px; height: 32px; border-radius: 8px;
-    background: rgba(255,255,255,0.2);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 700; color: #fff;
-    flex-shrink: 0; overflow: hidden;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f5d832, #ffa500);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a1a1a;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 2px solid #f5d832;
   }
   .company-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
+  .company-text { overflow: hidden; flex: 1; }
+
   .company-name {
-    font-size: 13px; font-weight: 600; color: #fff;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    opacity: 1; transition: opacity 0.2s;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    opacity: 1;
+    transition: opacity 0.2s;
   }
+
+  .company-type {
+  font-size: 11px;  color: rgba(255,255,255,0.6);
+  white-space: nowrap;  display: block;
+  opacity: 1;  transition: opacity 0.2s;
+  }
+
   .sidebar.collapsed .company-name { opacity: 0; }
   .sidebar.collapsed .company-info { justify-content: center; }
-
+  .sidebar.collapsed .company-text { width: 0; overflow: hidden; }
+  .sidebar.collapsed .company-type { opacity: 0; width: 0; }
   /* ══════════════════════════════════════
      ÁREA PRINCIPAL
   ══════════════════════════════════════ */
@@ -188,7 +218,7 @@
   }
 
   .avatar-circle {
-    width: 200px; height: 200px; border-radius: 16px;
+    width: 200px; height: 200px; border-radius: 50%; 
     background: linear-gradient(135deg, #13BD92, #2a5bd4);
     display: flex; align-items: center; justify-content: center;
     font-size: 72px; font-weight: 700; color: rgba(255,255,255,0.85);
@@ -450,15 +480,19 @@
     <a href="<?= base_url('empresa/perfil') ?>" class="company-info">
       <div class="company-avatar">
         <?php if (!empty($empresa['foto_perfil'])): ?>
-          <img src="<?= base_url('uploads/fotos/' . esc($empresa['foto_perfil'])) ?>"
-               alt="Logo empresa">
+            <img src="<?= base_url('uploads/fotos/' . esc($empresa['foto_perfil'])) ?>"
+                alt="Logo empresa">
         <?php else: ?>
-          <?= strtoupper(mb_substr($empresa['nombre_e'] ?? session()->get('nombre_u') ?? 'E', 0, 1)) ?>
+            <?= strtoupper(mb_substr($empresa['nombre_e'] ?? session()->get('nombre_u') ?? 'E', 0, 1)) ?>
         <?php endif; ?>
-      </div>
-      <span class="company-name">
-        <?= esc($empresa['nombre_e'] ?? session()->get('nombre_u') ?? 'Empresa') ?>
-      </span>
+        </div>
+
+        <div class="company-text">
+            <span class="company-name">
+                <?= esc($empresa['nombre_e'] ?? session()->get('nombre_u') ?? 'Empresa') ?>
+            </span>
+            <span class="company-type">Empresa</span>
+        </div>
     </a>
   </div>
 </aside>

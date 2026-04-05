@@ -6,9 +6,6 @@
 <title>Ofertas de Trabajo</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* ══════════════════════════════════════
-     RESET Y BASE
-  ══════════════════════════════════════ */
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
@@ -34,155 +31,96 @@
     top: 0;
     height: 100vh;
   }
-
-  /* Estado contraído */
   .sidebar.collapsed { width: 64px; }
 
-  /* ── Cabecera de la sidebar ── */
+  /* ── Cabecera ── */
   .sidebar-header {
     padding: 18px 16px 14px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    display: flex; align-items: center; gap: 12px;
     border-bottom: 1px solid rgba(255,255,255,0.12);
-    min-height: 72px;
-    flex-shrink: 0;
+    min-height: 72px; flex-shrink: 0;
   }
 
-  /* Botón toggle (siempre visible) */
   .toggle-btn {
     width: 32px; height: 32px;
     border: none; background: rgba(255,255,255,0.15);
     border-radius: 8px; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-    transition: background 0.2s;
-    color: white;
+    flex-shrink: 0; transition: background 0.2s; color: white;
   }
   .toggle-btn:hover { background: rgba(255,255,255,0.28); }
 
   .sidebar-title {
     font-size: 17px; font-weight: 700; color: #fff;
     white-space: nowrap; overflow: hidden;
-    transition: opacity 0.2s, width 0.2s;
-    opacity: 1;
+    opacity: 1; transition: opacity 0.2s, width 0.2s;
   }
-
-  .sidebar.collapsed .sidebar-title {
-    opacity: 0; width: 0;
-  }
+  .sidebar.collapsed .sidebar-title { opacity: 0; width: 0; }
 
   /* ── Navegación ── */
   .sidebar-nav {
-    flex: 1;
-    padding: 12px 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    overflow-y: auto;
-    overflow-x: hidden;
+    flex: 1; padding: 12px 8px;
+    display: flex; flex-direction: column; gap: 2px;
+    overflow-y: auto; overflow-x: hidden;
   }
 
   .nav-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 10px;
-    border-radius: 8px;
-    text-decoration: none;
-    color: rgba(255,255,255,0.8);
-    font-size: 15px;
-    font-weight: 500;
-    white-space: nowrap;
-    transition: background 0.15s, color 0.15s;
-    cursor: pointer;
-    border: none;
-    background: none;
-    width: 100%;
-    text-align: left;
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 10px; border-radius: 8px;
+    text-decoration: none; color: rgba(255,255,255,0.8);
+    font-size: 15px; font-weight: 500; white-space: nowrap;
+    cursor: pointer; border: none; background: none;
+    width: 100%; text-align: left;
     font-family: 'Outfit', sans-serif;
-    position: relative;
+    position: relative; transition: background 0.15s, color 0.15s;
   }
-
-  .nav-item:hover {
-    background: rgba(255,255,255,0.15);
-    color: #fff;
-  }
+  .nav-item:hover { background: rgba(255,255,255,0.15); color: #fff; }
 
   .nav-item.active {
-    background: rgba(255,255,255,0.2);
-    color: #fff;
-    font-weight: 600;
+    background: rgba(255,255,255,0.2); color: #fff; font-weight: 600;
   }
-
   .nav-item.active::before {
-    content: '';
-    position: absolute;
+    content: ''; position: absolute;
     left: 0; top: 6px; bottom: 6px;
-    width: 3px;
-    background: #f5d832;
-    border-radius: 0 2px 2px 0;
+    width: 3px; background: #f5d832; border-radius: 0 2px 2px 0;
   }
 
-  /* Ícono del ítem */
   .nav-icon {
     width: 32px; height: 32px;
     display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-    border-radius: 6px;
-    transition: background 0.15s;
+    flex-shrink: 0; border-radius: 6px; transition: background 0.15s;
   }
-
   .nav-item:hover .nav-icon,
-  .nav-item.active .nav-icon {
-    background: rgba(255,255,255,0.15);
-  }
+  .nav-item.active .nav-icon { background: rgba(255,255,255,0.15); }
 
-  /* Texto del ítem */
-  .nav-label {
-    overflow: hidden;
-    opacity: 1;
-    transition: opacity 0.2s;
-    white-space: nowrap;
-  }
+  .nav-label { overflow: hidden; opacity: 1; transition: opacity 0.2s; white-space: nowrap; }
 
-  .sidebar.collapsed .nav-label { opacity: 0; }
-
-  /* Tooltip al contraer */
-  .sidebar.collapsed .nav-item {
-    justify-content: center;
-    padding: 10px;
-  }
+  /* Al contraer: ocultar etiquetas, centrar íconos, mostrar tooltips */
+  .sidebar.collapsed .nav-label  { opacity: 0; }
+  .sidebar.collapsed .nav-item   { justify-content: center; padding: 10px; }
 
   .sidebar.collapsed .nav-item::after {
     content: attr(data-tooltip);
-    position: absolute;
-    left: calc(100% + 12px);
+    position: absolute; left: calc(100% + 12px);
     top: 50%; transform: translateY(-50%);
-    background: rgba(30,30,30,0.92);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 500;
-    padding: 6px 10px;
-    border-radius: 6px;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.15s;
-    z-index: 999;
+    background: rgba(30,30,30,0.92); color: #fff;
+    font-size: 13px; font-weight: 500;
+    padding: 6px 10px; border-radius: 6px;
+    white-space: nowrap; pointer-events: none;
+    opacity: 0; transition: opacity 0.15s; z-index: 999;
   }
-
   .sidebar.collapsed .nav-item:hover::after { opacity: 1; }
 
-  /* Separador */
   .nav-separator {
-    height: 1px;
-    background: rgba(255,255,255,0.12);
-    margin: 8px 8px;
-    flex-shrink: 0;
+    height: 1px; background: rgba(255,255,255,0.12); margin: 8px 8px;
   }
 
-  /* ── Sección de empresa (pie de sidebar) ── */
+  /* ══════════════════════════════════════
+     PIE DE SIDEBAR — corregido
+     Mismo comportamiento que perfil.php:
+     • Expandido: avatar + nombre empresa
+     • Contraído: solo avatar centrado
+  ══════════════════════════════════════ */
   .sidebar-footer {
     padding: 12px 8px;
     border-top: 1px solid rgba(255,255,255,0.12);
@@ -195,55 +133,93 @@
     gap: 10px;
     padding: 8px 10px;
     border-radius: 8px;
+    text-decoration: none;
     overflow: hidden;
     transition: background 0.15s;
-    cursor: default;
+    cursor: pointer;
+  }
+  .company-info:hover { background: rgba(255,255,255,0.15); }
+
+  /* Avatar: cuadrado redondeado con overflow:hidden para mostrar foto */
+  .company-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f5d832, #ffa500);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a1a1a;
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 2px solid #f5d832;
   }
 
-  .company-avatar {
-    width: 32px; height: 32px;
-    border-radius: 8px;
-    background: rgba(255,255,255,0.2);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 700; color: #fff;
-    flex-shrink: 0;
+  /* La foto ocupa todo el avatar */
+  .company-avatar img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
   }
+
+  .company-text { overflow: hidden; flex: 1; }
 
   .company-name {
-    font-size: 13px; font-weight: 600; color: #fff;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    opacity: 1;
+    transition: opacity 0.2s;
+  }
+  .company-type {
+    font-size: 11px; color: rgba(255,255,255,0.6);
+    white-space: nowrap; display: block;
     opacity: 1; transition: opacity 0.2s;
   }
 
-  .sidebar.collapsed .company-name { opacity: 0; }
-  .sidebar.collapsed .company-info { justify-content: center; }
+  /* Al contraer: ocultar texto, centrar avatar, tooltip */
+  .sidebar.collapsed .company-name,
+  .sidebar.collapsed .company-type { opacity: 0; width: 0; }
+
+  .sidebar.collapsed .company-info {
+    justify-content: center;
+    padding: 8px;
+    position: relative;
+  }
+
+  .sidebar.collapsed .company-text { width: 0; overflow: hidden; }
+
+  /* Tooltip del footer al contraer */
+  .sidebar.collapsed .company-info::after {
+    content: attr(data-tooltip);
+    position: absolute; left: calc(100% + 12px);
+    top: 50%; transform: translateY(-50%);
+    background: rgba(30,30,30,0.92); color: #fff;
+    font-size: 13px; font-weight: 500;
+    padding: 6px 10px; border-radius: 6px;
+    white-space: nowrap; pointer-events: none;
+    opacity: 0; transition: opacity 0.15s; z-index: 999;
+  }
+  .sidebar.collapsed .company-info:hover::after { opacity: 1; }
 
   /* ══════════════════════════════════════
      ÁREA PRINCIPAL
   ══════════════════════════════════════ */
-  .main-area {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
+  .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 
   /* ── NAVBAR ── */
   .navbar {
     background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
     padding: 14px 24px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
+    display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 100;
   }
 
-  .navbar-title {
-    font-size: 20px; font-weight: 700; color: #fff;
-    white-space: nowrap;
-  }
+  .navbar-title { font-size: 20px; font-weight: 700; color: #fff; white-space: nowrap; }
 
   .search-bar {
     flex: 1; max-width: 700px;
@@ -259,36 +235,17 @@
   }
 
   /* ── CONTENIDO ── */
-  .content {
-    flex: 1;
-    padding: 32px 24px 80px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
+  .content { flex: 1; padding: 32px 24px 80px; display: flex; flex-direction: column; align-items: center; }
 
-  .feed {
-    width: 100%;
-    max-width: 680px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
+  .feed { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 20px; }
 
   /* ── CARDS ── */
   .card {
-    background: #f0f0e8;
-    border-radius: 12px;
-    padding: 22px 24px;
+    background: #f0f0e8; border-radius: 12px; padding: 22px 24px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.07);
   }
 
-  .card-top {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 10px;
-  }
+  .card-top { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
 
   .status-dot { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; }
   .dot-green  { background: #22c55e; }
@@ -296,31 +253,26 @@
   .dot-orange { background: #f97316; }
   .dot-red    { background: #c0392b; }
 
-  .card h2 { font-size: 20px; font-weight: 700; color: #1a1a1a; }
-  .card-desc { font-size: 14px; color: #555; line-height: 1.55; margin-bottom: 16px; }
-
+  .card h2    { font-size: 20px; font-weight: 700; color: #1a1a1a; }
+  .card-desc  { font-size: 14px; color: #555; line-height: 1.55; margin-bottom: 16px; }
   .card-actions { display: flex; gap: 12px; }
 
   .btn {
-    flex: 1; padding: 10px 16px;
-    border-radius: 8px; border: none;
-    font-family: 'Outfit', sans-serif;
-    font-size: 14px; font-weight: 700;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    gap: 8px;
-    transition: transform 0.15s, box-shadow 0.15s;
+    flex: 1; padding: 10px 16px; border-radius: 8px; border: none;
+    font-family: 'Outfit', sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    gap: 8px; transition: transform 0.15s, box-shadow 0.15s;
   }
   .btn:hover  { transform: translateY(-2px); }
   .btn:active { transform: translateY(0); }
 
-  .btn-view    { background: #dcdccc; color: #1a1a1a; }
+  .btn-view   { background: #dcdccc; color: #1a1a1a; }
   .btn-view:hover { background: #ccccc0; }
 
-  .btn-edit    { background: #f5d832; color: #1a1a1a; box-shadow: 0 2px 8px rgba(245,216,50,0.3); }
+  .btn-edit   { background: #f5d832; color: #1a1a1a; box-shadow: 0 2px 8px rgba(245,216,50,0.3); }
   .btn-edit:hover { box-shadow: 0 4px 14px rgba(245,216,50,0.45); }
 
-  .btn-delete  { background: #ef4444; color: #fff; box-shadow: 0 2px 8px rgba(239,68,68,0.25); }
+  .btn-delete { background: #ef4444; color: #fff; box-shadow: 0 2px 8px rgba(239,68,68,0.25); }
   .btn-delete:hover { box-shadow: 0 4px 14px rgba(239,68,68,0.4); }
 
   /* ── FAB ── */
@@ -347,7 +299,7 @@
 
   <!-- Cabecera -->
   <div class="sidebar-header">
-    <button class="toggle-btn" id="toggleBtn" onclick="toggleSidebar()" aria-label="Contraer menú">
+    <button class="toggle-btn" onclick="toggleSidebar()" aria-label="Contraer menú">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
         <line x1="3" y1="6"  x2="21" y2="6"/>
@@ -362,11 +314,10 @@
   <nav class="sidebar-nav">
 
     <a href="<?= base_url('empresa/aterrizaje') ?>"
-       class="nav-item active"
-       data-tooltip="Inicio">
+       class="nav-item active" data-tooltip="Inicio">
       <div class="nav-icon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
           <polyline points="9 22 9 12 15 12 15 22"/>
         </svg>
@@ -374,12 +325,10 @@
       <span class="nav-label">Inicio</span>
     </a>
 
-    <a href="#"
-       class="nav-item"
-       data-tooltip="Crear oferta">
+    <a href="#" class="nav-item" data-tooltip="Crear oferta">
       <div class="nav-icon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"/>
           <line x1="12" y1="8" x2="12" y2="16"/>
           <line x1="8"  y1="12" x2="16" y2="12"/>
@@ -388,12 +337,10 @@
       <span class="nav-label">Crear oferta</span>
     </a>
 
-    <a href="#"
-       class="nav-item"
-       data-tooltip="Mis ofertas">
+    <a href="#" class="nav-item" data-tooltip="Mis ofertas">
       <div class="nav-icon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
           <polyline points="14 2 14 8 20 8"/>
           <line x1="16" y1="13" x2="8" y2="13"/>
@@ -405,15 +352,22 @@
 
     <div class="nav-separator"></div>
 
-
-    <!-- Cerrar sesión -->
-    <a href="<?= base_url('LoginController/logOut') ?>"
-       class="nav-item"
-       style="color: rgba(255,200,200,0.85);"
-       data-tooltip="Cerrar sesión">
+    <a href="<?= base_url('empresa/perfil') ?>" class="nav-item" data-tooltip="Perfil">
       <div class="nav-icon">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <span class="nav-label">Perfil</span>
+    </a>
+
+    <a href="<?= base_url('LoginController/logOut') ?>"
+       class="nav-item" style="color:rgba(255,200,200,0.85);" data-tooltip="Cerrar sesión">
+      <div class="nav-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
           <polyline points="16 17 21 12 16 7"/>
           <line x1="21" y1="12" x2="9" y2="12"/>
@@ -424,9 +378,16 @@
 
   </nav>
 
-  <!-- Pie: enlace al perfil -->
+  <!-- ══════════════════════════════════════
+       PIE DE SIDEBAR — foto + nombre empresa
+       Redirige a /empresa/perfil al hacer clic
+  ══════════════════════════════════════ -->
   <div class="sidebar-footer">
-    <a href="<?= base_url('empresa/perfil') ?>" class="company-info">
+    <a href="<?= base_url('empresa/perfil') ?>"
+       class="company-info"
+       data-tooltip="<?= esc($empresa['nombre_e'] ?? session()->get('nombre_u') ?? 'Empresa') ?>">
+
+      <!-- Avatar: muestra foto si existe, si no la inicial -->
       <div class="company-avatar">
         <?php if (!empty($empresa['foto_perfil'])): ?>
           <img src="<?= base_url('uploads/fotos/' . esc($empresa['foto_perfil'])) ?>"
@@ -435,9 +396,15 @@
           <?= strtoupper(mb_substr($empresa['nombre_e'] ?? session()->get('nombre_u') ?? 'E', 0, 1)) ?>
         <?php endif; ?>
       </div>
-      <span class="company-name">
-        <?= esc($empresa['nombre_e'] ?? session()->get('nombre_u') ?? 'Empresa') ?>
-      </span>
+
+      <!-- Texto: nombre y tipo (se oculta al contraer) -->
+      <div class="company-text">
+        <span class="company-name">
+          <?= esc($empresa['nombre_e'] ?? session()->get('nombre_u') ?? 'Empresa') ?>
+        </span>
+        <span class="company-type">Empresa</span>
+      </div>
+
     </a>
   </div>
 
@@ -451,7 +418,6 @@
   <!-- NAVBAR -->
   <nav class="navbar">
     <span class="navbar-title">Ofertas de Trabajo</span>
-
     <div class="search-bar">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
            stroke="#888" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -467,21 +433,15 @@
     <div class="feed">
 
       <?php
-      // Datos de ejemplo — reemplaza con consulta real a la BD
-      $ofertas = [
-        [
-          'id'          => 1,
-          'titulo'      => 'Auxiliar administrativo',
-          'descripcion' => 'Vacante de medio tiempo con experiencia básica en oficina.',
-          'color'       => 'dot-green',
-        ],
-        [
-          'id'          => 2,
-          'titulo'      => 'Vendedor',
-          'descripcion' => 'Atención al cliente, ventas y apoyo en mostrador.',
-          'color'       => 'dot-blue',
-        ],
-      ];
+        // Datos de ejemplo — reemplaza con consulta real a la BD
+        $ofertas = [
+          ['id' => 1, 'titulo' => 'Auxiliar administrativo',
+           'descripcion' => 'Vacante de medio tiempo con experiencia básica en oficina.',
+           'color' => 'dot-green'],
+          ['id' => 2, 'titulo' => 'Vendedor',
+           'descripcion' => 'Atención al cliente, ventas y apoyo en mostrador.',
+           'color' => 'dot-blue'],
+        ];
       ?>
 
       <?php foreach ($ofertas as $oferta): ?>
@@ -527,21 +487,20 @@
   </div>
 </div>
 
-<!-- FAB: crear nueva oferta -->
+<!-- FAB -->
 <a href="#" class="fab" title="Nueva oferta">+</a>
 
 <script>
-  const sidebar   = document.getElementById('sidebar');
-  const CLAVE     = 'sidebar_collapsed';
+  const sidebar = document.getElementById('sidebar');
 
-  // Restaurar estado guardado en localStorage
-  if (localStorage.getItem(CLAVE) === 'true') {
+  // Restaurar estado guardado
+  if (localStorage.getItem('sidebar_collapsed') === 'true') {
     sidebar.classList.add('collapsed');
   }
 
   function toggleSidebar() {
     sidebar.classList.toggle('collapsed');
-    localStorage.setItem(CLAVE, sidebar.classList.contains('collapsed'));
+    localStorage.setItem('sidebar_collapsed', sidebar.classList.contains('collapsed'));
   }
 </script>
 
