@@ -1,19 +1,3 @@
-<?php
-$ofertas = [
-  [
-    'id' => 1,
-    'titulo' => 'Auxiliar administrativo',
-    'descripcion' => 'Vacante de medio tiempo con experiencia básica en oficina.',
-    'color' => 'dot-green'
-  ],
-  [
-    'id' => 2,
-    'titulo' => 'Vendedor',
-    'descripcion' => 'Atención al cliente, ventas y apoyo en mostrador.',
-    'color' => 'dot-blue'
-  ]
-];
-?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -21,222 +5,558 @@ $ofertas = [
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ofertas de Trabajo</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
+  /* ══════════════════════════════════════
+     RESET Y BASE
+  ══════════════════════════════════════ */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
-body {
-  font-family: 'Outfit', sans-serif;
-  background-color: #e8e8d8;
-  min-height: 100vh;
-  color: #000;
-}
+  body {
+    font-family: 'Outfit', sans-serif;
+    background-color: #e8e8d8;
+    min-height: 100vh;
+    display: flex;
+  }
 
-/* SIDEBAR */
-.sidebar {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 220px;
-  height: 100vh;
-  background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
-  color: white;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.3s ease;
-}
-.sidebar h2 {
-  margin-bottom: 50px;
-}
+  /* ══════════════════════════════════════
+     SIDEBAR
+  ══════════════════════════════════════ */
+  .sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #13BD92 0%, #2a5bd4 55%, #361e85 100%);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
 
+  /* Estado contraído */
+  .sidebar.collapsed { width: 64px; }
 
-.sidebar.hidden {
-  transform: translateX(-100%);
-}
+  /* ── Cabecera de la sidebar ── */
+  .sidebar-header {
+    padding: 18px 16px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    min-height: 72px;
+    flex-shrink: 0;
+  }
 
-.sidebar a {
-  color: white;
-  text-decoration: none;
-  padding: 10px;
-  border-radius: 6px;
-  margin-bottom: 8px;
-}
+  /* Botón toggle (siempre visible) */
+  .toggle-btn {
+    width: 32px; height: 32px;
+    border: none; background: rgba(255,255,255,0.15);
+    border-radius: 8px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.2s;
+    color: white;
+  }
+  .toggle-btn:hover { background: rgba(255,255,255,0.28); }
 
-.sidebar a:hover {
-  background: rgba(255,255,255,0.2);
-}
+  .sidebar-title {
+    font-size: 17px; font-weight: 700; color: #fff;
+    white-space: nowrap; overflow: hidden;
+    transition: opacity 0.2s, width 0.2s;
+    opacity: 1;
+  }
 
-/* NAVBAR */
-.navbar {
-  margin-left: 220px;
-  background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
-  padding: 14px 24px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  transition: 0.3s;
-}
+  .sidebar.collapsed .sidebar-title {
+    opacity: 0; width: 0;
+  }
 
-.navbar.full { margin-left: 0; }
+  /* ── Navegación ── */
+  .sidebar-nav {
+    flex: 1;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
 
-/* BOTÓN MENU */
-.menu-btn {
-  font-size: 24px;
-  cursor: pointer;
-  color: white;
-}
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: rgba(255,255,255,0.8);
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    font-family: 'Outfit', sans-serif;
+    position: relative;
+  }
 
-/* SEARCH */
-.search-bar {
-  flex: 1;
-  max-width: 700px;
-  background: #b5b5b5;
-  border-radius: 50px;
-  padding: 12px 22px;
-}
+  .nav-item:hover {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+  }
 
-.search-bar input {
-  border: none;
-  background: transparent;
-  width: 100%;
-  outline: none;
-  color: #000;
-}
+  .nav-item.active {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    font-weight: 600;
+  }
 
-/* CONTENIDO */
-.content {
-  margin-left: 220px;
-  display: flex;
-  justify-content: center;
-  padding: 32px 16px 80px;
-  transition: 0.3s;
-}
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 6px; bottom: 6px;
+    width: 3px;
+    background: #f5d832;
+    border-radius: 0 2px 2px 0;
+  }
 
-.content.full { margin-left: 0; }
+  /* Ícono del ítem */
+  .nav-icon {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
 
-/* CARDS */
-.feed {
-  width: 100%;
-  max-width: 560px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
+  .nav-item:hover .nav-icon,
+  .nav-item.active .nav-icon {
+    background: rgba(255,255,255,0.15);
+  }
 
-.card {
-  background: #f0f0e8;
-  border-radius: 12px;
-  padding: 20px;
-}
+  /* Texto del ítem */
+  .nav-label {
+    overflow: hidden;
+    opacity: 1;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
 
-.status-dot {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-}
+  .sidebar.collapsed .nav-label { opacity: 0; }
 
-.dot-blue { background: #3b82f6; }
-.dot-green { background: #22c55e; }
+  /* Tooltip al contraer */
+  .sidebar.collapsed .nav-item {
+    justify-content: center;
+    padding: 10px;
+  }
 
-.card h2 { color: #000; }
+  .sidebar.collapsed .nav-item::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 12px);
+    top: 50%; transform: translateY(-50%);
+    background: rgba(30,30,30,0.92);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: 999;
+  }
 
-.card-body { color: #000; }
+  .sidebar.collapsed .nav-item:hover::after { opacity: 1; }
 
-.card-actions {
-  display: flex;
-  gap: 12px;
-}
+  /* Separador */
+  .nav-separator {
+    height: 1px;
+    background: rgba(255,255,255,0.12);
+    margin: 8px 8px;
+    flex-shrink: 0;
+  }
 
-/* BOTONES */
-.btn {
-  flex: 1;
-  padding: 10px;
-  border-radius: 8px;
-  background: #f5d832;
-  text-align: center;
-  text-decoration: none;
-  color: #000;
-  font-weight: 600;
-}
+  /* ── Sección de empresa (pie de sidebar) ── */
+  .sidebar-footer {
+    padding: 12px 8px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    flex-shrink: 0;
+  }
 
-.btn-secondary { background: #d6d6d6; }
+  .company-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: background 0.15s;
+    cursor: default;
+  }
 
-.btn-danger {
-  background: #ef4444;
-  color: #fff;
-}
+  .company-avatar {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+  }
 
-/* FAB */
-.fab {
-  position: fixed;
-  bottom: 28px;
-  right: 28px;
-  width: 60px;
-  height: 60px;
-  background: #f5d832;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  text-decoration: none;
-  color: black;
-}
+  .company-name {
+    font-size: 13px; font-weight: 600; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    opacity: 1; transition: opacity 0.2s;
+  }
+
+  .sidebar.collapsed .company-name { opacity: 0; }
+  .sidebar.collapsed .company-info { justify-content: center; }
+
+  /* ══════════════════════════════════════
+     ÁREA PRINCIPAL
+  ══════════════════════════════════════ */
+  .main-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* ── NAVBAR ── */
+  .navbar {
+    background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .navbar-title {
+    font-size: 20px; font-weight: 700; color: #fff;
+    white-space: nowrap;
+  }
+
+  .search-bar {
+    flex: 1; max-width: 700px;
+    background: #b5b5b5; border-radius: 50px;
+    padding: 12px 22px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .search-bar input {
+    border: none; background: transparent;
+    font-family: 'Outfit', sans-serif;
+    font-size: 16px; width: 100%; outline: none; color: #555;
+  }
+
+  /* ── CONTENIDO ── */
+  .content {
+    flex: 1;
+    padding: 32px 24px 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .feed {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: #f0f0e8;
+    border-radius: 12px;
+    padding: 22px 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+
+  .status-dot { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; }
+  .dot-green  { background: #22c55e; }
+  .dot-blue   { background: #3b82f6; }
+  .dot-orange { background: #f97316; }
+  .dot-red    { background: #c0392b; }
+
+  .card h2 { font-size: 20px; font-weight: 700; color: #1a1a1a; }
+  .card-desc { font-size: 14px; color: #555; line-height: 1.55; margin-bottom: 16px; }
+
+  .card-actions { display: flex; gap: 12px; }
+
+  .btn {
+    flex: 1; padding: 10px 16px;
+    border-radius: 8px; border: none;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn:hover  { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+
+  .btn-view    { background: #dcdccc; color: #1a1a1a; }
+  .btn-view:hover { background: #ccccc0; }
+
+  .btn-edit    { background: #f5d832; color: #1a1a1a; box-shadow: 0 2px 8px rgba(245,216,50,0.3); }
+  .btn-edit:hover { box-shadow: 0 4px 14px rgba(245,216,50,0.45); }
+
+  .btn-delete  { background: #ef4444; color: #fff; box-shadow: 0 2px 8px rgba(239,68,68,0.25); }
+  .btn-delete:hover { box-shadow: 0 4px 14px rgba(239,68,68,0.4); }
+
+  /* ── FAB ── */
+  .fab {
+    position: fixed; bottom: 28px; right: 28px;
+    width: 56px; height: 56px;
+    background: #f5d832; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+    cursor: pointer; border: none;
+    font-size: 28px; color: #1a1a1a;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+  }
+  .fab:hover { transform: scale(1.08); box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
 </style>
 </head>
-
 <body>
 
-<!-- SIDEBAR -->
-<div id="sidebar" class="sidebar">
-  <h2>Menú</h2>
+<!-- ══════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
 
-  <a href="index.php">Inicio</a>
-  <a href="crear.php">Crear oferta</a>
-  <a href="#">Mis ofertas</a>
-</div>
+  <!-- Cabecera -->
+  <div class="sidebar-header">
+    <button class="toggle-btn" id="toggleBtn" onclick="toggleSidebar()" aria-label="Contraer menú">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6"  x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <span class="sidebar-title">Menú</span>
+  </div>
 
-<!-- NAVBAR -->
-<nav id="navbar" class="navbar">
-  <span class="menu-btn" onclick="toggleSidebar()">☰</span>
-  <div style="color:white;font-weight:700;font-size:20px;">Ofertas de Trabajo</div>
+  <!-- Navegación -->
+  <nav class="sidebar-nav">
 
-  <form class="search-bar">
-    <input type="text" placeholder="Buscar oferta...">
-  </form>
-</nav>
-
-<!-- CONTENIDO -->
-<div id="content" class="content">
-  <div class="feed">
-
-    <?php foreach ($ofertas as $oferta): ?>
-      <div class="card">
-        <div class="status-dot <?= $oferta['color'] ?>"></div>
-
-        <h2><?= $oferta['titulo'] ?></h2>
-        <div class="card-body"><?= $oferta['descripcion'] ?></div>
-
-        <div class="card-actions">
-          <a class="btn btn-secondary">Ver</a>
-          <a class="btn">Editar</a>
-          <a class="btn btn-danger">Eliminar</a>
-        </div>
+    <a href="<?= base_url('empresa/aterrizaje') ?>"
+       class="nav-item active"
+       data-tooltip="Inicio">
+      <div class="nav-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
       </div>
-    <?php endforeach; ?>
+      <span class="nav-label">Inicio</span>
+    </a>
 
+    <a href="#"
+       class="nav-item"
+       data-tooltip="Crear oferta">
+      <div class="nav-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="16"/>
+          <line x1="8"  y1="12" x2="16" y2="12"/>
+        </svg>
+      </div>
+      <span class="nav-label">Crear oferta</span>
+    </a>
+
+    <a href="#"
+       class="nav-item"
+       data-tooltip="Mis ofertas">
+      <div class="nav-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+        </svg>
+      </div>
+      <span class="nav-label">Mis ofertas</span>
+    </a>
+
+    <div class="nav-separator"></div>
+
+    <!-- Configuración -->
+    <a href="#"
+       class="nav-item"
+       data-tooltip="Configuración">
+      <div class="nav-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33
+                   1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33
+                   l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4
+                   h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06
+                   A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51
+                   1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9
+                   a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </div>
+      <span class="nav-label">Configuración</span>
+    </a>
+
+    <!-- Cerrar sesión -->
+    <a href="<?= base_url('LoginController/logOut') ?>"
+       class="nav-item"
+       style="color: rgba(255,200,200,0.85);"
+       data-tooltip="Cerrar sesión">
+      <div class="nav-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </div>
+      <span class="nav-label">Cerrar sesión</span>
+    </a>
+
+  </nav>
+
+  <!-- Pie: info de la empresa -->
+  <div class="sidebar-footer">
+    <div class="company-info">
+      <div class="company-avatar">
+        <?= strtoupper(mb_substr(session()->get('nombre_u') ?? 'E', 0, 1)) ?>
+      </div>
+      <span class="company-name">
+        <?= esc(session()->get('nombre_u') ?? 'Empresa') ?>
+      </span>
+    </div>
+  </div>
+
+</aside>
+
+<!-- ══════════════════════════════════════
+     ÁREA PRINCIPAL
+══════════════════════════════════════ -->
+<div class="main-area">
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <span class="navbar-title">Ofertas de Trabajo</span>
+
+    <div class="search-bar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+           stroke="#888" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" placeholder="Buscar oferta...">
+    </div>
+  </nav>
+
+  <!-- CONTENIDO -->
+  <div class="content">
+    <div class="feed">
+
+      <?php
+      // Datos de ejemplo — reemplaza con consulta real a la BD
+      $ofertas = [
+        [
+          'id'          => 1,
+          'titulo'      => 'Auxiliar administrativo',
+          'descripcion' => 'Vacante de medio tiempo con experiencia básica en oficina.',
+          'color'       => 'dot-green',
+        ],
+        [
+          'id'          => 2,
+          'titulo'      => 'Vendedor',
+          'descripcion' => 'Atención al cliente, ventas y apoyo en mostrador.',
+          'color'       => 'dot-blue',
+        ],
+      ];
+      ?>
+
+      <?php foreach ($ofertas as $oferta): ?>
+        <div class="card">
+          <div class="card-top">
+            <div class="status-dot <?= $oferta['color'] ?>"></div>
+            <h2><?= esc($oferta['titulo']) ?></h2>
+          </div>
+          <p class="card-desc"><?= esc($oferta['descripcion']) ?></p>
+          <div class="card-actions">
+            <button class="btn btn-view">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              Ver
+            </button>
+            <button class="btn btn-edit">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+              Editar
+            </button>
+            <button class="btn btn-delete"
+                    onclick="return confirm('¿Eliminar esta oferta?')">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6"/><path d="M14 11v6"/>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+              </svg>
+              Eliminar
+            </button>
+          </div>
+        </div>
+      <?php endforeach; ?>
+
+    </div>
   </div>
 </div>
 
-<a class="fab" href="crear.php">+</a>
+<!-- FAB: crear nueva oferta -->
+<a href="#" class="fab" title="Nueva oferta">+</a>
 
 <script>
-function toggleSidebar() {
-  document.getElementById("sidebar").classList.toggle("hidden");
-  document.getElementById("navbar").classList.toggle("full");
-  document.getElementById("content").classList.toggle("full");
-}
+  const sidebar   = document.getElementById('sidebar');
+  const CLAVE     = 'sidebar_collapsed';
+
+  // Restaurar estado guardado en localStorage
+  if (localStorage.getItem(CLAVE) === 'true') {
+    sidebar.classList.add('collapsed');
+  }
+
+  function toggleSidebar() {
+    sidebar.classList.toggle('collapsed');
+    localStorage.setItem(CLAVE, sidebar.classList.contains('collapsed'));
+  }
 </script>
 
 </body>
