@@ -78,3 +78,11 @@ $routes->get('/empresa/aterrizaje', 'EmpresaController::aterrizaje');
 
 $routes->get('empresa/perfil',             'EmpresaController::perfil');
 $routes->post('empresa/perfil/actualizar', 'EmpresaController::actualizarPerfil');
+
+// Modulo de gestion de ofertas
+$routes->get('empresa/oferta/crear', 'EmpresaController::crearOferta');
+$routes->post('empresa/oferta/guardar', 'EmpresaController::guardarOferta');
+$routes->get('empresa/oferta/editar/(:num)', 'EmpresaController::editarOferta/$1');
+$routes->post('empresa/oferta/actualizar/(:num)', 'EmpresaController::actualizarOferta/$1');
+$routes->get('empresa/oferta/eliminar/(:num)', 'EmpresaController::eliminarOferta/$1');
+$routes->get('empresa/oferta/ver/(:num)', 'EmpresaController::verOferta/$1');
