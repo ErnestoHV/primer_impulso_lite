@@ -486,50 +486,37 @@
 <div class="content">
   <div class="feed">
 
-    <!-- CARD 1 -->
-    <div class="card">
-      <div class="card-header">
-        <div class="status-dot dot-red"></div>
-      </div>
+<?php foreach($ofertas as $oferta): ?>
 
-      <h2>Oferta 1 – Técnico en XYZ</h2>
+<div class="card">
+  <div class="card-header">
+    <div class="status-dot dot-green"></div>
+  </div>
 
-      <p class="card-body">
-        Textotextotextotextotextotextotextotextotextotextotextotextotextotextotextotextotexto.<br>
-        -textotextotextotextotextotexto<br>
-        -textotextotextotextotextotexto<br>
-        textotextotextotextotextotextotextotextotextotextotextotextotextotexto.
-      </p>
+  <h2><?= esc($oferta['titulo']) ?></h2>
 
-      <div class="img-placeholder"></div>
+  <p class="card-body">
+    <?= esc(substr($oferta['descripcion'], 0, 120)) ?>...
+  </p>
 
-      <div class="action-buttons">
-        <a href="detalle_oferta" class="btn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-          Más información
-        </a>
-        <button class="btn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
-          </svg>
-          Compartir
-        </button>
-      </div>
-    </div>
+  <div class="img-placeholder"></div>
 
-    <!-- CARD 2 (peek) -->
-    <div class="card-peek">
-      <div class="card-header">
-        <div class="status-dot dot-blue"></div>
-      </div>
-      <h2>Oferta 2 – Ingeniero en JKL</h2>
-    </div>
+  <div class="action-buttons">
+    <a href="<?= base_url('egresado/detalle_oferta/'.$oferta['id_oferta']) ?>" class="btn">
+      <svg width="18" height="18" viewBox="0 0 24 24">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      Más información
+    </a>
 
+    <button class="btn">
+      Compartir
+    </button>
   </div>
 </div>
+
+<?php endforeach; ?>
+
 
 
 <script>

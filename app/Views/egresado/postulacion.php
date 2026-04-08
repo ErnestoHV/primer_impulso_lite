@@ -4,189 +4,147 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aplicar a Oferta</title>
+
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-  body {
-    font-family: 'Outfit', sans-serif;
-    background-color: #e8e8d8;
-    min-height: 100vh;
-  }
+body {
+  font-family: 'Outfit', sans-serif;
+  background-color: #e8e8d8;
+}
 
-  .navbar {
-    background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
-    padding: 14px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
+.navbar {
+  background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
+  padding: 14px 24px;
+}
 
-  .content {
-    max-width: 600px;
-    margin: 32px auto;
-    padding: 0 16px;
-  }
+.content {
+  max-width: 600px;
+  margin: 32px auto;
+}
 
-  .apply-card {
-    background: #f0f0e8;
-    border-radius: 12px;
-    padding: 32px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
-  }
+.apply-card {
+  background: #f0f0e8;
+  border-radius: 12px;
+  padding: 32px;
+}
 
-  .apply-title {
-    font-size: 28px;
-    font-weight: 700;
-    color: #1a1a1a;
-    margin-bottom: 24px;
-  }
+.apply-title {
+  font-size: 28px;
+  margin-bottom: 24px;
+}
 
-  .form-group {
-    margin-bottom: 20px;
-  }
+.form-group { margin-bottom: 20px; }
 
-  .form-label {
-    display: block;
-    font-weight: 600;
-    margin-bottom: 8px;
-    color: #333;
-  }
+.form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
 
-  .form-input, .form-textarea, .form-select {
-    width: 100%;
-    padding: 12px;
-    border: 2px solid #ddd;
-    border-radius: 8px;
-    font-family: 'Outfit', sans-serif;
-    font-size: 16px;
-    transition: border-color 0.2s;
-  }
+.form-input, .form-textarea, .form-select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 2px solid #ddd;
+}
 
-  .form-input:focus, .form-textarea:focus, .form-select:focus {
-    outline: none;
-    border-color: #f5d832;
-  }
+.form-textarea { min-height: 120px; }
 
-  .form-textarea {
-    min-height: 120px;
-    resize: vertical;
-  }
+.file-upload {
+  border: 2px dashed #ddd;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+}
 
-  .file-upload {
-    border: 2px dashed #ddd;
-    border-radius: 8px;
-    padding: 32px;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color 0.2s;
-  }
-
-  .file-upload:hover {
-    border-color: #f5d832;
-  }
-
-  .file-upload svg {
-    margin-bottom: 8px;
-  }
-
-  .submit-btn {
-    width: 100%;
-    padding: 16px;
-    background: linear-gradient(135deg, #13BD92, #2a5bd4);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-family: 'Outfit', sans-serif;
-    font-size: 18px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.2s;
-  }
-
-  .submit-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(19, 189, 146, 0.3);
-  }
-
-  .back-link {
-    display: inline-block;
-    margin-top: 16px;
-    color: #666;
-    text-decoration: none;
-  }
-
-  .back-link:hover {
-    color: #13BD92;
-  }
+.submit-btn {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #13BD92, #2a5bd4);
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
 </style>
 </head>
+
 <body>
 
 <nav class="navbar">
-  <a href="aterrizaje" style="color: white; text-decoration: none; font-weight: 600;">
-    ← Volver a ofertas
-  </a>
-  <div class="avatar"></div>
+  <a href="<?= base_url('egresado/aterrizaje') ?>" style="color:white;">← Volver</a>
 </nav>
 
 <div class="content">
   <div class="apply-card">
-    <h1 class="apply-title">Aplicar a: Técnico en XYZ</h1>
 
-    <form action="index.php?controller=Ofertas&action=enviarAplicacion" method="POST" enctype="multipart/form-data">
-      <input type="hidden" name="oferta_id" value="1">
+    <!-- TÍTULO -->
+    <h1 class="apply-title">
+      Aplicar a: <?= esc($oferta['titulo'] ?? 'Oferta') ?>
+    </h1>
 
+    <form action="<?= base_url('egresado/guardar_postulacion') ?>" method="POST" enctype="multipart/form-data">
+
+      <!-- ID -->
+      <input type="hidden" name="oferta_id_oferta" value="<?= esc($oferta['id_oferta'] ?? '') ?>">
+
+      <!-- NOMBRE -->
       <div class="form-group">
         <label class="form-label">Nombre completo *</label>
-        <input type="text" name="nombre" class="form-input" required>
+        <input type="text" name="nombre" class="form-input"
+          value="<?= esc(($egresado['nombre_e'] ?? '') . ' ' . ($egresado['apellido_pa'] ?? '')) ?>">
       </div>
 
+      <!-- EMAIL -->
       <div class="form-group">
         <label class="form-label">Email *</label>
-        <input type="email" name="email" class="form-input" required>
+        <input type="email" name="email" class="form-input"
+          value="<?= esc($egresado['correo'] ?? '') ?>">
       </div>
 
+      <!-- TELÉFONO -->
       <div class="form-group">
         <label class="form-label">Teléfono</label>
-        <input type="tel" name="telefono" class="form-input">
+        <input type="text" name="telefono" class="form-input"
+          value="<?= esc($egresado['telefono'] ?? '') ?>">
       </div>
 
+      <!-- CV ACTUAL -->
+      <?php if (!empty($egresado['cv'])): ?>
+        <p>
+          CV actual:
+          <a href="<?= base_url('uploads/cv/'.$egresado['cv']) ?>" target="_blank">
+            Ver CV
+          </a>
+        </p>
+      <?php endif; ?>
+
+      <!-- SUBIR CV -->
       <div class="form-group">
-        <label class="form-label">CV (PDF, DOC, DOCX) *</label>
+        <label class="form-label">Subir nuevo CV</label>
+
         <div class="file-upload" onclick="document.getElementById('cv').click()">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="17 8 12 3 7 8"/>
-            <line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
           <p>Haz clic para subir tu CV</p>
         </div>
-        <input type="file" name="cv" id="cv" style="display: none;" accept=".pdf,.doc,.docx" required>
+
+        <input type="file" name="cv" id="cv" style="display:none;" accept=".pdf,.doc,.docx">
       </div>
 
+      <!-- CARTA -->
       <div class="form-group">
-        <label class="form-label">Carta de presentación</label>
-        <textarea name="carta_presentacion" class="form-textarea" placeholder="Cuéntanos por qué eres el candidato ideal..."></textarea>
+        <label class="form-label">Carta</label>
+        <textarea name="carta_presentacion" class="form-textarea"></textarea>
       </div>
 
-      <div class="form-group">
-        <label class="form-label">¿Cómo te enteraste de esta oferta?</label>
-        <select name="fuente" class="form-select">
-          <option value="linkedin">LinkedIn</option>
-          <option value="infojobs">InfoJobs</option>
-          <option value="recomendacion">Recomendación</option>
-          <option value="web">Web de la empresa</option>
-          <option value="otro">Otro</option>
-        </select>
-      </div>
-
+      <!-- BOTÓN -->
       <button type="submit" class="submit-btn">
         Enviar aplicación
       </button>
+
     </form>
 
-    <a href="javascript:history.back()" class="back-link">← Cancelar y volver</a>
   </div>
 </div>
 
