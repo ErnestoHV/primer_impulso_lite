@@ -44,7 +44,9 @@ $routes->get('login', 'LoginController::index');
 $routes->get('/egresado/egresadoInicio', 'EgresadoController::index');
 // $routes->get('/egresado/aterrizaje', 'EgresadoController::aterrizaje');
 $routes->get('egresado/aterrizaje', 'EgresadoController::aterrizaje');
-$routes->get('/egresado/detalle_oferta', 'EgresadoController::detalle');
+
+$routes->get('egresado/aterrizaje', 'EgresadoController::aterrizajes');
+
 $routes->get('/egresado/postulacion', 'EgresadoController::postula');
 
 $routes->get('/egresado/postulaciones', 'EgresadoController::postulaciones');
@@ -58,7 +60,12 @@ $routes->get('egresado/descargar-cv',       'EgresadoController::descargarCV');
 $routes->get('egresado/postulaciones', 'EgresadoController::postulaciones');
 $routes->get('egresado/configuracion', 'EgresadoController::configuracion');
 
+//oferta
 
+$routes->get('egresado/detalle_oferta/(:num)', 'EgresadoController::detalle/$1');
+
+//postulacion
+$routes->get('egresado/postulacion/(:num)', 'EgresadoController::postulacion/$1');
 
 ///////////////////////////////////////////////////////////////
 //////////                  Empresa                  //////////
@@ -78,4 +85,4 @@ $routes->post('empresa/oferta/guardar', 'EmpresaController::guardarOferta');
 $routes->get('empresa/oferta/editar/(:num)', 'EmpresaController::editarOferta/$1');
 $routes->post('empresa/oferta/actualizar/(:num)', 'EmpresaController::actualizarOferta/$1');
 $routes->get('empresa/oferta/eliminar/(:num)', 'EmpresaController::eliminarOferta/$1');
-$routes->get('empresa/oferta/ver/(:num)', 'EmpresaController::verOferta/$1');
+$routes->get('empresa/oferta/ver/(:num)', 'EmpresaController::verOferta/$1');

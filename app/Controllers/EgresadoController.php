@@ -4,6 +4,9 @@ namespace App\Controllers;
 use CodeIgniter\Controller;
 // use App\Models\UserModel;
 use App\Models\EgresadoModel;
+use App\Models\OfertaModel;
+use App\Models\RequisitoModel;
+use App\Models\BeneficioModel;
 
 class EgresadoController extends Controller
 {
@@ -12,26 +15,83 @@ class EgresadoController extends Controller
         return view ('egresado/egresadoInicio');
     }
 
+
     public function aterrizaje()
     {
-        if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
+        if (!session()->get('isLoggedIn')) 
+            return redirect()->to(base_url('login'));
 
+        // 🔹 Modelo de ofertas
+        $ofertaModel = new \App\Models\OfertaModel();
+
+        // 🔹 Obtener ofertas
+        $ofertas = $ofertaModel->findAll();
+
+        // 🔹 Tu código original (egresado)
         $egresado = (new \App\Models\EgresadoModel())
                         ->where('usuario_id_usuario', session()->get('id_usuario'))
                         ->first();
 
-        return view('egresado/aterrizaje', ['egresado' => $egresado]);
+        // 🔹 Enviar TODO a la vista
+        return view('egresado/aterrizaje', [
+            'egresado' => $egresado,
+            'ofertas' => $ofertas   // 👈 ESTA LÍNEA ES LA CLAVE
+        ]);
     }
     
-    public function detalle() {
-        
-            return view ('egresado/detalle_oferta');
-    }
-    public function postula() {
-        
-            return view ('egresado/postulacion');
-    }
+    public function detalle($id)
+    {
+        $ofertaModel = new OfertaModel();
+        $requisitoModel = new RequisitoModel();
+        $beneficioModel = new BeneficioModel();
 
+        // Obtener oferta + empresa
+        $oferta = $ofertaModel
+            ->select('oferta.*, empresa.nombre_e, empresa.foto_perfil')
+            ->join('empresa', 'empresa.id_empresa = oferta.empresa_id_empresa')
+            ->where('id_oferta', $id)
+            ->first();
+
+        if (!$oferta) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
+
+        // Requisitos
+        $requisitos = $requisitoModel
+            ->where('oferta_id_oferta2', $id)
+            ->findAll();
+
+        // Beneficios
+        $beneficios = $beneficioModel
+            ->where('oferta_id_oferta1', $id)
+            ->findAll();
+
+        return view('egresado/detalle_oferta', [
+            'oferta' => $oferta,
+            'requisitos' => $requisitos,
+            'beneficios' => $beneficios
+        ]);
+    }
+    public function postulacion($id)
+    {
+        $ofertaModel = new \App\Models\OfertaModel();
+        $egresadoModel = new \App\Models\EgresadoModel();
+
+        // Obtener oferta
+        $oferta = $ofertaModel->where('id_oferta', $id)->first();
+
+        // Obtener egresado + correo (JOIN)
+        $egresado = $egresadoModel
+            ->select('egresado.*, usuario.correo')
+            ->join('usuario', 'usuario.id_usuario = egresado.usuario_id_usuario')
+            ->where('egresado.usuario_id_usuario', session()->get('id_usuario'))
+            ->first();
+
+        return view('egresado/postulacion', [
+            'oferta' => $oferta,
+            'egresado' => $egresado
+        ]);
+    }
     public function postulaciones()
     {
         if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
