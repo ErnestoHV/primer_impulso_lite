@@ -325,7 +325,7 @@
       <span class="nav-label">Inicio</span>
     </a>
 
-    <a href="#" class="nav-item" data-tooltip="Crear oferta">
+    <a href="<?= base_url('empresa/oferta/crear') ?>" class="nav-item" data-tooltip="Crear oferta">
       <div class="nav-icon">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -337,7 +337,7 @@
       <span class="nav-label">Crear oferta</span>
     </a>
 
-    <a href="#" class="nav-item" data-tooltip="Mis ofertas">
+    <a href="<?= base_url('empresa/aterrizaje') ?>" class="nav-item" data-tooltip="Mis ofertas">
       <div class="nav-icon">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -432,63 +432,70 @@
   <div class="content">
     <div class="feed">
 
-      <?php
-        // Datos de ejemplo — reemplaza con consulta real a la BD
-        $ofertas = [
-          ['id' => 1, 'titulo' => 'Auxiliar administrativo',
-           'descripcion' => 'Vacante de medio tiempo con experiencia básica en oficina.',
-           'color' => 'dot-green'],
-          ['id' => 2, 'titulo' => 'Vendedor',
-           'descripcion' => 'Atención al cliente, ventas y apoyo en mostrador.',
-           'color' => 'dot-blue'],
-        ];
-      ?>
+      <?php if(session()->getFlashdata('success')): ?>
+          <div style="background:#d1fae5; color:#065f46; padding:12px; border-radius:8px; margin-bottom:16px;">
+              <?= session()->getFlashdata('success') ?>
+          </div>
+      <?php endif; ?>
+      <?php if(session()->getFlashdata('error')): ?>
+          <div style="background:#fee2e2; color:#b91c1c; padding:12px; border-radius:8px; margin-bottom:16px;">
+              <?= session()->getFlashdata('error') ?>
+          </div>
+      <?php endif; ?>
 
-      <?php foreach ($ofertas as $oferta): ?>
-        <div class="card">
-          <div class="card-top">
-            <div class="status-dot <?= $oferta['color'] ?>"></div>
-            <h2><?= esc($oferta['titulo']) ?></h2>
+      <?php if (empty($ofertas)): ?>
+          <div class="card">
+             <p style="text-align:center; padding:20px; color:#555;">No has publicado ninguna oferta aún.</p>
           </div>
-          <p class="card-desc"><?= esc($oferta['descripcion']) ?></p>
-          <div class="card-actions">
-            <button class="btn btn-view">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                   stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
-              Ver
-            </button>
-            <button class="btn btn-edit">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                   stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-              </svg>
-              Editar
-            </button>
-            <button class="btn btn-delete"
-                    onclick="return confirm('¿Eliminar esta oferta?')">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                   stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="3 6 5 6 21 6"/>
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                <path d="M10 11v6"/><path d="M14 11v6"/>
-                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-              </svg>
-              Eliminar
-            </button>
-          </div>
-        </div>
-      <?php endforeach; ?>
+      <?php else: ?>
+          <?php foreach ($ofertas as $oferta): ?>
+            <div class="card">
+              <div class="card-top">
+                <div class="status-dot dot-blue"></div>
+                <h2><?= esc($oferta['titulo']) ?></h2>
+              </div>
+              <p class="card-desc"><?= esc($oferta['descripcion']) ?></p>
+              <div class="card-actions">
+                <a href="<?= base_url('empresa/oferta/ver/' . $oferta['id_oferta']) ?>" style="text-decoration:none;" class="btn btn-view">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  Ver
+                </a>
+                <a href="<?= base_url('empresa/oferta/editar/' . $oferta['id_oferta']) ?>" style="text-decoration:none;" class="btn btn-edit">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                  </svg>
+                  Editar
+                </a>
+                <a href="<?= base_url('empresa/oferta/eliminar/' . $oferta['id_oferta']) ?>"
+                        style="text-decoration:none;"
+                        class="btn btn-delete"
+                        onclick="return confirm('¿Eliminar esta oferta?')">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                    <path d="M10 11v6"/><path d="M14 11v6"/>
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                  </svg>
+                  Eliminar
+                </a>
+              </div>
+            </div>
+          <?php endforeach; ?>
+      <?php endif; ?>
 
     </div>
   </div>
 </div>
 
 <!-- FAB -->
-<a href="#" class="fab" title="Nueva oferta">+</a>
+<a href="<?= base_url('empresa/oferta/crear') ?>" class="fab" title="Nueva oferta">+</a>
 
 <script>
   const sidebar = document.getElementById('sidebar');
