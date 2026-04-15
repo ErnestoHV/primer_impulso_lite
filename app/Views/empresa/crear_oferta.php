@@ -207,6 +207,14 @@
   }
   .form-group textarea { resize: vertical; min-height: 120px; }
 
+  .form-group select {
+    width: 100%; padding: 12px 14px; border: 1px solid #ccc;
+    border-radius: 8px; background: #fff; font-family: 'Outfit', sans-serif;
+    font-size: 15px; color: #333; outline: none; transition: border-color 0.2s;
+    appearance: none;
+  }
+  .form-group select:focus { border-color: #f5d832; }
+
   .btn-submit {
     width: 100%; padding: 14px; border-radius: 8px; border: none;
     font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 700;
@@ -347,6 +355,33 @@
           <div class="form-group">
             <label for="descripcion">Descripción de la Oferta</label>
             <textarea id="descripcion" name="descripcion" required placeholder="Describe las responsabilidades, requisitos, beneficios..."></textarea>
+          </div>
+
+          <div class="form-group">
+              <label for="estado_oferta">Estado de la oferta</label>
+              <select id="estado_oferta" name="estado_oferta" required>
+                  <option value="Activa">Activa</option>
+                  <option value="Cerrada">Cerrada</option>
+                  <option value="Pausada">Pausada</option>
+              </select>
+          </div>
+
+          <div class="form-group">
+              <label for="jornada">Jornada</label>
+              <select id="jornada" name="jornada" required>
+                  <option value="Tiempo completo">Tiempo completo</option>
+                  <option value="Medio tiempo">Medio tiempo</option>
+                  <option value="Por proyecto">Por proyecto</option>
+              </select>
+          </div>
+
+          <div class="form-group">
+              <label for="modalidad">Modalidad</label>
+              <select id="modalidad" name="modalidad" required>
+                  <option value="Presencial">Presencial</option>
+                  <option value="Remoto">Remoto</option>
+                  <option value="Híbrido">Híbrido</option>
+              </select>
           </div>
 
           <button type="submit" class="btn-submit">
