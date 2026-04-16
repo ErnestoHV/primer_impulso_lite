@@ -356,6 +356,28 @@
 
         <div class="offer-desc"><?= esc($oferta['descripcion']) ?></div>
 
+        <?php if (!empty($requisitos)): ?>
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 18px; margin-bottom: 12px; color: #1a1a1a;">Requisitos</h3>
+            <ul style="padding-left: 20px; color: #555;">
+              <?php foreach ($requisitos as $r): ?>
+                <li style="margin-bottom: 6px;"><?= esc($r['descripcion_r']) ?></li>
+              <?php endforeach; ?>
+            </ul>
+          </div>
+        <?php endif; ?>
+
+        <?php if (!empty($beneficios)): ?>
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 18px; margin-bottom: 12px; color: #1a1a1a;">Beneficios</h3>
+            <ul style="padding-left: 20px; color: #555;">
+              <?php foreach ($beneficios as $b): ?>
+                <li style="margin-bottom: 6px;"><?= esc($b['descripcion_b']) ?></li>
+              <?php endforeach; ?>
+            </ul>
+          </div>
+        <?php endif; ?>
+
         <div class="btn-container">
           <a href="<?= base_url('empresa/oferta/editar/' . $oferta['id_oferta']) ?>" class="btn btn-edit">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
