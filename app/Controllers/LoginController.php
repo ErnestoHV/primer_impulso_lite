@@ -82,9 +82,8 @@ class LoginController extends Controller
         $pass = $data['passwork'];
         if ($pass == $password) {
 
-            // ── NUEVO: limpiar sesión previa antes de grabar la nueva ──
-            $session->destroy();
-            $session = session(); // re-inicializar después del destroy
+            // ── NUEVO: regenerar sesión antes de grabar la nueva ──
+            $session->regenerate();
 
             $ses_data = [
                 'id_usuario'   => $data['id_usuario'],

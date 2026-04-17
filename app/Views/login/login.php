@@ -109,6 +109,11 @@
     </div>
     <div class="login-box">
          <h2>Inicio de sesión</h2>
+        <?php if(session()->getFlashdata('msg')): ?>
+            <div style="background: rgba(255,0,0,0.2); color: #ff6b6b; padding: 10px; border-radius: 5px; margin-bottom: 20px; text-align: center; border: 1px solid #ff6b6b;">
+                <?= session()->getFlashdata('msg') ?>
+            </div>
+        <?php endif; ?>
         <form class="user" method="POST" onsubmit="return validarLogin()" action="<?= base_url('LoginController/logIn') ?>">
             <div class="user-box">
                 <input type="text" name="uEmail" id="uEmail" required="">

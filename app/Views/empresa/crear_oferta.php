@@ -354,7 +354,17 @@
 
           <div class="form-group">
             <label for="descripcion">Descripción de la Oferta</label>
-            <textarea id="descripcion" name="descripcion" required placeholder="Describe las responsabilidades, requisitos, beneficios..."></textarea>
+            <textarea id="descripcion" name="descripcion" required placeholder="Describe las responsabilidades, tareas diarias..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="requisitos">Requisitos (Uno por línea)</label>
+            <textarea id="requisitos" name="requisitos" placeholder="Escribe un requisito en cada línea para que aparezcan como una lista..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="beneficios">Beneficios (Uno por línea)</label>
+            <textarea id="beneficios" name="beneficios" placeholder="Escribe un beneficio en cada línea (ej: Seguro médico, Home Office...)"></textarea>
           </div>
 
           <div class="form-group">

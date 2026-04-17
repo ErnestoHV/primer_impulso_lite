@@ -6,6 +6,8 @@ use CodeIgniter\Controller;
 use App\Models\UserModel;
 use App\Models\EmpresaModel;
 use App\Models\OfertaModel;
+use App\Models\BeneficioModel;
+use App\Models\RequisitoModel;
  
 class EmpresaController extends Controller
 {
@@ -86,18 +88,9 @@ class EmpresaController extends Controller
     // ─────────────────────────────────────────────────────────────
     public function perfil()
     {
-        // if (!session()->get('isLoggedIn')) {
-        //     return redirect()->to(base_url('login'));
-        // }
- 
-        // $idUsuario = session()->get('id_usuario');
- 
-        // $usuario = (new UserModel())->find($idUsuario);
-        // $empresa = (new EmpresaModel())
-        //                 ->where('usuario_id_usuario2', $idUsuario)
-        //                 ->first();
- 
-        $empresa = $this->getEmpresaActual();
+        $idUsuario = session()->get('id_usuario');
+        $usuario   = (new UserModel())->find($idUsuario);
+        $empresa   = $this->getEmpresaActual();
 
         if (!$empresa) {
             session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como empresa.');
@@ -275,7 +268,41 @@ class EmpresaController extends Controller
             'empresa_id_empresa' => $empresa['id_empresa']
         ];
 
-        (new OfertaModel())->insert($datosOf);
+        $ofertaModel = new OfertaModel();
+        $ofertaModel->insert($datosOf);
+        $idOferta = $ofertaModel->getInsertID();
+
+        // ── Guardar Requisitos (se procesan por saltos de línea) ──
+        $requisitosRaw = $this->request->getPost('requisitos');
+        if (!empty($requisitosRaw)) {
+            $modeloReq = new RequisitoModel();
+            $lineasReq = explode("\n", $requisitosRaw);
+            foreach ($lineasReq as $linea) {
+                $linea = trim($linea);
+                if ($linea !== '') {
+                    $modeloReq->insert([
+                        'descripcion_r' => $linea,
+                        'oferta_id_oferta2' => $idOferta
+                    ]);
+                }
+            }
+        }
+
+        // ── Guardar Beneficios (se procesan por saltos de línea) ──
+        $beneficiosRaw = $this->request->getPost('beneficios');
+        if (!empty($beneficiosRaw)) {
+            $modeloBen = new BeneficioModel();
+            $lineasBen = explode("\n", $beneficiosRaw);
+            foreach ($lineasBen as $linea) {
+                $linea = trim($linea);
+                if ($linea !== '') {
+                    $modeloBen->insert([
+                        'descripcion_b' => $linea,
+                        'oferta_id_oferta1' => $idOferta
+                    ]);
+                }
+            }
+        }
 
         session()->setFlashdata('success', 'Oferta creada correctamente.');
         return redirect()->to(base_url('empresa/aterrizaje'));
@@ -305,9 +332,15 @@ class EmpresaController extends Controller
             return redirect()->to(base_url('empresa/aterrizaje'));
         }
 
+        // ── Cargar Beneficios y Requisitos asociados ──
+        $requisitos = (new RequisitoModel())->where('oferta_id_oferta2', $idOferta)->findAll();
+        $beneficios = (new BeneficioModel())->where('oferta_id_oferta1', $idOferta)->findAll();
+
         return view('empresa/editar_oferta', [
-            'empresa' => $empresa,
-            'oferta'  => $oferta
+            'empresa'    => $empresa,
+            'oferta'     => $oferta,
+            'requisitos' => $requisitos,
+            'beneficios' => $beneficios
         ]);
     }
 
@@ -346,6 +379,30 @@ class EmpresaController extends Controller
         ];
 
         $ofertaModel->update($idOferta, $datosOf);
+ 
+        // ── Actualizar Requisitos (Borrar viejos, insertar nuevos) ──
+        $modeloReq = new RequisitoModel();
+        $modeloReq->where('oferta_id_oferta2', $idOferta)->delete();
+        $requisitosRaw = $this->request->getPost('requisitos');
+        if (!empty($requisitosRaw)) {
+            $lineas = explode("\n", $requisitosRaw);
+            foreach ($lineas as $l) {
+                $l = trim($l);
+                if ($l !== '') $modeloReq->insert(['descripcion_r' => $l, 'oferta_id_oferta2' => $idOferta]);
+            }
+        }
+
+        // ── Actualizar Beneficios (Borrar viejos, insertar nuevos) ──
+        $modeloBen = new BeneficioModel();
+        $modeloBen->where('oferta_id_oferta1', $idOferta)->delete();
+        $beneficiosRaw = $this->request->getPost('beneficios');
+        if (!empty($beneficiosRaw)) {
+            $lineas = explode("\n", $beneficiosRaw);
+            foreach ($lineas as $l) {
+                $l = trim($l);
+                if ($l !== '') $modeloBen->insert(['descripcion_b' => $l, 'oferta_id_oferta1' => $idOferta]);
+            }
+        }
 
         session()->setFlashdata('success', 'Oferta actualizada correctamente.');
         return redirect()->to(base_url('empresa/aterrizaje'));
@@ -442,10 +499,16 @@ class EmpresaController extends Controller
         $builder->where('postulaciones.oferta_id_oferta', $idOferta);
         $postulaciones = $builder->get()->getResultArray();
 
+        // ── Cargar Beneficios y Requisitos asociados ──
+        $requisitos = (new RequisitoModel())->where('oferta_id_oferta2', $idOferta)->findAll();
+        $beneficios = (new BeneficioModel())->where('oferta_id_oferta1', $idOferta)->findAll();
+
         return view('empresa/ver_oferta', [
             'empresa'       => $empresa,
             'oferta'        => $oferta,
             'postulaciones' => $postulaciones,
+            'requisitos'    => $requisitos,
+            'beneficios'    => $beneficios
         ]);
     }
 }
