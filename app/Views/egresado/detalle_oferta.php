@@ -150,13 +150,12 @@ body {
   <div class="search-bar">
     <input type="text" placeholder="Buscar ofertas...">
   </div>
-  <div class="avatar"></div>
+   <div class="avatar"></div>
 </nav>
 
 <div class="content">
   <div class="detail-card">
 
-    <!-- Estado -->
     <div class="detail-header">
       <span class="status-badge status-<?= strtolower($oferta['estado_oferta']) ?>">
         <?= esc($oferta['estado_oferta']) ?>
@@ -167,10 +166,8 @@ body {
       </span>
     </div>
 
-    <!-- Título -->
     <h1 class="detail-title"><?= esc($oferta['titulo']) ?></h1>
 
-    <!-- Empresa -->
     <div class="company-info">
       <div class="company-logo">
         <img src="<?= !empty($oferta['foto_perfil']) 
@@ -184,34 +181,21 @@ body {
       </div>
     </div>
 
-    <!-- Detalles -->
     <div class="job-details-grid">
       <div><strong>Jornada:</strong> <?= esc($oferta['jornada']) ?></div>
       <div><strong>Salario:</strong> <?= esc($oferta['salario']) ?></div>
       <div><strong>Modalidad:</strong> <?= esc($oferta['modalidad']) ?></div>
     </div>
 
-    <!-- Descripción -->
     <h2 class="section-title">Descripción</h2>
     <p><?= esc($oferta['descripcion']) ?></p>
 
-    <!-- Requisitos -->
     <h2 class="section-title">Requisitos</h2>
-    <ul class="requirements-list">
-      <?php foreach($requisitos as $r): ?>
-        <li><?= esc($r['descripcion_r']) ?></li>
-      <?php endforeach; ?>
-    </ul>
+    <p><?= esc($oferta['requisitos']) ?></p>
 
-    <!-- Beneficios -->
-    <h2 class="section-title">Beneficios</h2>
-    <ul class="requirements-list">
-      <?php foreach($beneficios as $b): ?>
-        <li><?= esc($b['descripcion_b']) ?></li>
-      <?php endforeach; ?>
-    </ul>
+    <h2 class="section-title">beneficios</h2>
+    <p><?= esc($oferta['beneficios']) ?></p>
 
-    <!-- Botón -->
 <div class="action-buttons">
   <a href="<?= base_url('egresado/postulacion/'.$oferta['id_oferta']) ?>" class="btn btn-primary">
   Aplicar a esta oferta
