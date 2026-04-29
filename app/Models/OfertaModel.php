@@ -17,7 +17,9 @@ class OfertaModel extends Model
         'estado_oferta',
         'jornada',
         'modalidad',
-        'empresa_id_empresa'
+        'empresa_id_empresa',
+        'requisitos',
+        'beneficios'
     ];
 
     protected $returnType = 'array';

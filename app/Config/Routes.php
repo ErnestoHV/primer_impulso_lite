@@ -66,6 +66,8 @@ $routes->get('egresado/detalle_oferta/(:num)', 'EgresadoController::detalle/$1')
 
 //postulacion
 $routes->get('egresado/postulacion/(:num)', 'EgresadoController::postulacion/$1');
+$routes->post('egresado/guardar_postulacion', 'EgresadoController::guardarPostulacion');
+$routes->get('egresado/postulaciones', 'EgresadoController::postulaciones');
 
 ///////////////////////////////////////////////////////////////
 //////////                  Empresa                  //////////

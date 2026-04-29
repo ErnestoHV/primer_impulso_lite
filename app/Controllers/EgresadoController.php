@@ -2,7 +2,7 @@
 namespace App\Controllers;
 
 use CodeIgniter\Controller;
-// use App\Models\UserModel;
+
 use App\Models\EgresadoModel;
 use App\Models\OfertaModel;
 use App\Models\RequisitoModel;
@@ -36,37 +36,23 @@ class EgresadoController extends Controller
         //     return redirect()->to(base_url('login'));
 
 
-        // 🔹 Modelo de ofertas
         $ofertaModel = new \App\Models\OfertaModel();
 
-        // 🔹 Obtener ofertas
         $ofertas = $ofertaModel->findAll();
 
-        // // 🔹 Tu código original (egresado)
-        // $egresado = (new \App\Models\EgresadoModel())
-        //                 ->where('usuario_id_usuario', session()->get('id_usuario'))
-        //                 ->first();
+        $egresado = (new \App\Models\EgresadoModel())
+                        ->where('usuario_id_usuario', session()->get('id_usuario'))
+                        ->first();
 
-        $egresado = $this->getEgresadoActual();
-        if (!$egresado) {
-            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como egresado.');
-            return redirect()->to(base_url('login'));
-        }                
-
-        // 🔹 Enviar TODO a la vista
         return view('egresado/aterrizaje', [
             'egresado' => $egresado,
-            'ofertas' => $ofertas   // 👈 ESTA LÍNEA ES LA CLAVE
+            'ofertas' => $ofertas   
         ]);
     }
     
     public function detalle($id)
     {
         $ofertaModel = new OfertaModel();
-        $requisitoModel = new RequisitoModel();
-        $beneficioModel = new BeneficioModel();
-
-        // Obtener oferta + empresa
         $oferta = $ofertaModel
             ->select('oferta.*, empresa.nombre_e, empresa.foto_perfil')
             ->join('empresa', 'empresa.id_empresa = oferta.empresa_id_empresa')
@@ -77,58 +63,100 @@ class EgresadoController extends Controller
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
-        // Requisitos
-        $requisitos = $requisitoModel
-            ->where('oferta_id_oferta2', $id)
-            ->findAll();
-
-        // Beneficios
-        $beneficios = $beneficioModel
-            ->where('oferta_id_oferta1', $id)
-            ->findAll();
-
         return view('egresado/detalle_oferta', [
-            'oferta' => $oferta,
-            'requisitos' => $requisitos,
-            'beneficios' => $beneficios
+            'oferta' => $oferta
         ]);
     }
     public function postulacion($id)
     {
-        $ofertaModel = new \App\Models\OfertaModel();
-        $egresadoModel = new \App\Models\EgresadoModel();
+        if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
 
-        // Obtener oferta
-        $oferta = $ofertaModel->where('id_oferta', $id)->first();
+        $idUsuario = session()->get('id_usuario');
 
-        // Obtener egresado + correo (JOIN)
-        $egresado = $egresadoModel
-            ->select('egresado.*, usuario.correo')
-            ->join('usuario', 'usuario.id_usuario = egresado.usuario_id_usuario')
-            ->where('egresado.usuario_id_usuario', session()->get('id_usuario'))
-            ->first();
+        $oferta   = (new \App\Models\OfertaModel())->find($id);
+        $egresado = (new \App\Models\EgresadoModel())
+                        ->where('usuario_id_usuario', $idUsuario)
+                        ->first();
+        $usuario  = (new \App\Models\UserModel())->find($idUsuario);
 
         return view('egresado/postulacion', [
-            'oferta' => $oferta,
-            'egresado' => $egresado
+            'oferta'   => $oferta,
+            'egresado' => $egresado,
+            'usuario'  => $usuario,
         ]);
     }
-    public function postulaciones()
+    public function guardarPostulacion()
     {
-        // if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
-
-        // $egresado = (new \App\Models\EgresadoModel())
-        //                 ->where('usuario_id_usuario', session()->get('id_usuario'))
-        //                 ->first();
-
-        $egresado = $this->getEgresadoActual();
-        if (!$egresado) {
-            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como egresado.');
+        if (!session()->get('isLoggedIn')) {
             return redirect()->to(base_url('login'));
         }
 
-        return view('egresado/postulaciones', ['egresado' => $egresado]);
+        $idUsuario = session()->get('id_usuario');
+
+  
+        $egresado = (new \App\Models\EgresadoModel())
+            ->where('usuario_id_usuario', $idUsuario)
+            ->first();
+
+        if (!$egresado) {
+            session()->setFlashdata('error', 'No se encontró tu perfil de egresado.');
+            return redirect()->back();
+        }
+
+        $ofertaId = $this->request->getPost('oferta_id_oferta');
+
+        $yaPostulado = (new \App\Models\PostulacionModel())
+            ->where('egresado_id_egresado', $egresado['id_egresado'])
+            ->where('oferta_id_oferta', $ofertaId)
+            ->first();
+
+        if ($yaPostulado) {
+            session()->setFlashdata('error', 'Ya has aplicado a esta oferta.');
+            return redirect()->back();
+        }
+
+
+        (new \App\Models\PostulacionModel())->insert([
+            'fecha_postulacion'    => date('Y-m-d'),
+            'estado'               => 'Enviado',
+            'egresado_id_egresado' => $egresado['id_egresado'],
+            'oferta_id_oferta'     => $ofertaId,
+        ]);
+
+        session()->setFlashdata('success', 'Postulación enviada correctamente.');
+        return redirect()->to(base_url('egresado/postulaciones'));
     }
+
+
+        public function postulaciones()
+    {
+        if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
+
+        $idUsuario = session()->get('id_usuario');
+
+        $egresado = (new \App\Models\EgresadoModel())
+                        ->where('usuario_id_usuario', $idUsuario)
+                        ->first();
+
+        $db = \Config\Database::connect();
+
+        $postulaciones = $db->table('postulaciones p')
+            ->select('p.id_postulaciones, p.fecha_postulacion, p.estado,
+                    o.titulo, o.ubicacion, o.salario, o.jornada, o.modalidad,
+                    e.nombre_e')
+            ->join('oferta o',   'o.id_oferta   = p.oferta_id_oferta')
+            ->join('empresa e',  'e.id_empresa  = o.empresa_id_empresa')
+            ->where('p.egresado_id_egresado', $egresado['id_egresado'])
+            ->orderBy('p.fecha_postulacion', 'DESC')
+            ->get()
+            ->getResultArray();
+
+        return view('egresado/postulaciones', [
+            'egresado'      => $egresado,
+            'postulaciones' => $postulaciones,
+        ]);
+    }
+    
 
     public function configuracion()
     {
