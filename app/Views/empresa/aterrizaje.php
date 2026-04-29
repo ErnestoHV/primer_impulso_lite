@@ -275,6 +275,16 @@
   .btn-delete { background: #ef4444; color: #fff; box-shadow: 0 2px 8px rgba(239,68,68,0.25); }
   .btn-delete:hover { box-shadow: 0 4px 14px rgba(239,68,68,0.4); }
 
+
+  /* .form-group select {
+    width: 100%; padding: 12px 14px; border: 1px solid #ccc;
+    border-radius: 8px; background: #fff; font-family: 'Outfit', sans-serif;
+    font-size: 15px; color: #333; outline: none; transition: border-color 0.2s;
+    appearance: none;
+  }
+  .form-group select:focus { border-color: #f5d832; } */
+
+
   /* ── FAB ── */
   .fab {
     position: fixed; bottom: 28px; right: 28px;
