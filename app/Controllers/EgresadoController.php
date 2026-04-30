@@ -5,8 +5,6 @@ use CodeIgniter\Controller;
 
 use App\Models\EgresadoModel;
 use App\Models\OfertaModel;
-use App\Models\RequisitoModel;
-use App\Models\BeneficioModel;
 
 class EgresadoController extends Controller
 {
@@ -52,7 +50,7 @@ class EgresadoController extends Controller
     
     public function detalle($id)
     {
-        $oferta = (new \App\Models\OfertaModel())
+        $oferta = (new OfertaModel())
             ->select('oferta.*, empresa.nombre_e, empresa.foto_perfil')
             ->join('empresa', 'empresa.id_empresa = oferta.empresa_id_empresa')
             ->where('id_oferta', $id)
@@ -62,13 +60,18 @@ class EgresadoController extends Controller
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
-        // Convertir el texto plano en arrays, separando por salto de línea
-        $requisitos = !empty($oferta['requisitos'])
-            ? array_filter(explode("\n", $oferta['requisitos']))
+        $requisitos = !empty(trim($oferta['requisitos'] ?? ''))
+            ? array_values(array_filter(
+                explode("\n", $oferta['requisitos']),
+                fn($l) => trim($l) !== ''
+            ))
             : [];
 
-        $beneficios = !empty($oferta['beneficios'])
-            ? array_filter(explode("\n", $oferta['beneficios']))
+        $beneficios = !empty(trim($oferta['beneficios'] ?? ''))
+            ? array_values(array_filter(
+                explode("\n", $oferta['beneficios']),
+                fn($l) => trim($l) !== ''
+            ))
             : [];
 
         return view('egresado/detalle_oferta', [

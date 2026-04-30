@@ -354,6 +354,7 @@
           </span>
         </div>
 
+        <h2 class="section-title">Descripción</h2>
         <div class="offer-desc"><?= esc($oferta['descripcion']) ?></div>
 
         <!-- Requisitos -->

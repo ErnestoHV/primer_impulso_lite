@@ -86,6 +86,8 @@ body {
   margin-bottom: 16px;
 }
 
+.offer-desc { font-size: 16px; line-height: 1.6; color: #333; margin-bottom: 24px; white-space: pre-wrap; }
+
 .company-info {
   display: flex;
   gap: 16px;
@@ -188,31 +190,31 @@ body {
     </div>
 
     <h2 class="section-title">Descripción</h2>
-    <p><?= esc($oferta['descripcion']) ?></p>
+    <div class="offer-desc"><?= esc($oferta['descripcion']) ?></div>
 
-      <!-- Requisitos -->
-  <h2 class="section-title">Requisitos</h2>
-  <ul class="requirements-list">
-      <?php if (!empty($requisitos)): ?>
-          <?php foreach ($requisitos as $r): ?>
-              <li><?= esc(trim($r)) ?></li>
-          <?php endforeach; ?>
-      <?php else: ?>
-          <li>No especificados.</li>
-      <?php endif; ?>
-  </ul>
+    <!-- Requisitos -->
+    <h2 class="section-title">Requisitos</h2>
+    <ul class="requirements-list">
+        <?php if (!empty($requisitos)): ?>
+            <?php foreach ($requisitos as $r): ?>
+                <li><?= esc(trim($r)) ?></li>
+            <?php endforeach; ?>
+        <?php else: ?>
+            <li>No especificados.</li>
+        <?php endif; ?>
+    </ul>
 
-  <!-- Beneficios -->
-  <h2 class="section-title">Beneficios</h2>
-  <ul class="requirements-list">
-      <?php if (!empty($beneficios)): ?>
-          <?php foreach ($beneficios as $b): ?>
-              <li><?= esc(trim($b)) ?></li>
-          <?php endforeach; ?>
-      <?php else: ?>
-          <li>No especificados.</li>
-      <?php endif; ?>
-  </ul>
+    <!-- Beneficios -->
+    <h2 class="section-title">Beneficios</h2>
+    <ul class="requirements-list">
+        <?php if (!empty($beneficios)): ?>
+            <?php foreach ($beneficios as $b): ?>
+                <li><?= esc(trim($b)) ?></li>
+            <?php endforeach; ?>
+        <?php else: ?>
+            <li>No especificados.</li>
+        <?php endif; ?>
+    </ul>
 
 <div class="action-buttons">
   <a href="<?= base_url('egresado/postulacion/'.$oferta['id_oferta']) ?>" class="btn btn-primary">

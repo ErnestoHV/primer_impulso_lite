@@ -339,27 +339,6 @@
             <textarea id="descripcion" name="descripcion" required><?= esc($oferta['descripcion']) ?></textarea>
           </div>
 
-          <div class="form-group">
-            <label for="requisitos">Requisitos (Uno por línea)</label>
-            <?php
-              $txtReq = "";
-              if (!empty($requisitos)) {
-                foreach ($requisitos as $r) $txtReq .= $r['descripcion_r'] . "\n";
-              }
-            ?>
-            <textarea id="requisitos" name="requisitos" placeholder="Escribe un requisito por línea..."><?= esc(trim($txtReq)) ?></textarea>
-          </div>
-
-          <div class="form-group">
-            <label for="beneficios">Beneficios (Uno por línea)</label>
-            <?php
-              $txtBen = "";
-              if (!empty($beneficios)) {
-                foreach ($beneficios as $b) $txtBen .= $b['descripcion_b'] . "\n";
-              }
-            ?>
-            <textarea id="beneficios" name="beneficios" placeholder="Escribe un beneficio por línea..."><?= esc(trim($txtBen)) ?></textarea>
-          </div>
 
           <div class="form-group">
             <label for="estado_oferta">Estado de la oferta</label>

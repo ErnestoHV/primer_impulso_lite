@@ -250,17 +250,13 @@ class EmpresaController extends Controller
         $empresa   = (new EmpresaModel())->where('usuario_id_usuario2', $idUsuario)->first();
 
         $datosOf = [
-            'titulo'             => $this->request->getPost('titulo'),
-            'descripcion'        => $this->request->getPost('descripcion'),
-            'salario'            => $this->request->getPost('salario'),
-            'ubicacion'          => $this->request->getPost('ubicacion'),
-            'fecha_publicacion'  => date('Y-m-d H:i:s'),
-            'estado_oferta'      => 'Activa',
-            'jornada'            => $this->request->getPost('jornada'),
-            'modalidad'          => $this->request->getPost('modalidad'),
-            'requisitos'         => $this->request->getPost('requisitos'), // NUEVO
-            'beneficios'         => $this->request->getPost('beneficios'), // NUEVO
-            'empresa_id_empresa' => $empresa['id_empresa'],
+            'titulo'      => $this->request->getPost('titulo'),
+            'descripcion' => $this->request->getPost('descripcion'),
+            'salario'     => $this->request->getPost('salario'),
+            'ubicacion'   => $this->request->getPost('ubicacion'),
+            'jornada'     => $this->request->getPost('jornada'),
+            'modalidad'   => $this->request->getPost('modalidad'),
+            // requisitos y beneficios eliminados
         ];
 
         (new OfertaModel())->insert($datosOf);
