@@ -372,7 +372,7 @@
 
     <div class="panel-avatar" style="<?= !empty($egresado['foto_perfil']) ? 'padding:0; overflow:hidden;' : '' ?>">
       <?php if (!empty($egresado['foto_perfil'])): ?>
-        <img src="<?= base_url('uploads/fotos/' . esc($egresado['foto_perfil'])) ?>"
+        <img src="<?= base_url('uploads/fotos/' . esc((string)($egresado['foto_perfil'] ?? ''))) ?>"
          alt="Foto de perfil"
          style="width:100%; height:100%; object-fit:cover;">
       <?php else: ?>
@@ -388,10 +388,10 @@
         <?= esc(session()->get('nombre_u') . ' ' . session()->get('apellido_pa')) ?>
       </div>
       <div class="panel-user-email">
-        <?= esc(session()->get('correo')) ?>
+        <?= esc((string)(session()->get('correo') ?? '')) ?>
       </div>
       <span class="panel-user-badge">
-        <?= esc(session()->get('tipo_usuario') ?? 'Egresado') ?>
+        <?= esc((string)(session()->get('tipo_usuario') ?? 'Egresado')) ?>
       </span>
     </div>
   </div>
@@ -483,7 +483,7 @@
   <!-- Avatar clickable -->
   <div class="avatar" id="avatarBtn" onclick="openPanel()" title="Ver perfil">
     <?php if (!empty($egresado['foto_perfil'])): ?>
-      <img src="<?= base_url('uploads/fotos/' . esc($egresado['foto_perfil'])) ?>"
+      <img src="<?= base_url('uploads/fotos/' . esc((string)($egresado['foto_perfil'] ?? ''))) ?>"
           alt="Foto de perfil"
           style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
     <?php else: ?>
@@ -500,7 +500,7 @@
 ════════════════════════════════════════════ -->
 <div class="content">
   <div class="feed">
-
+<?php $ofertas = $ofertas ?? []; ?>
 <?php foreach($ofertas as $oferta): ?>
 
 <div class="card">
@@ -508,10 +508,10 @@
     <div class="status-dot dot-green"></div>
   </div>
 
-  <h2><?= esc($oferta['titulo']) ?></h2>
+  <h2><?= esc((string)($oferta['titulo'] ?? '')) ?></h2>
 
   <p class="card-body">
-    <?= esc(substr($oferta['descripcion'], 0, 120)) ?>...
+    <?= esc((string)($oferta['descripcion'] ?? '')) ?>...
   </p>
 
   <div class="img-placeholder"></div>
@@ -525,7 +525,7 @@
         Más información
     </a>
     <button class="btn btn-semaforo"
-            onclick="abrirSemaforo(<?= $oferta['id_oferta'] ?>, '<?= esc($oferta['titulo'], 'js') ?>')">
+            onclick="abrirSemaforo(<?= (int)$oferta['id_oferta'] ?>, '<?= esc((string)($oferta['titulo'] ?? ''), 'js') ?>')">
         Verificar compatibilidad
     </button>
   </div>

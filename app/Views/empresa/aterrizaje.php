@@ -395,12 +395,12 @@
   <div class="sidebar-footer">
     <a href="<?= base_url('empresa/perfil') ?>"
        class="company-info"
-       data-tooltip="<?= esc($empresa['nombre_e'] ?? session()->get('nombre_u') ?? 'Empresa') ?>">
+       data-tooltip="<?= esc((string)($empresa['nombre_e'] ?? session()->get('nombre_u') ?? 'Empresa')) ?>">
 
       <!-- Avatar: muestra foto si existe, si no la inicial -->
       <div class="company-avatar">
         <?php if (!empty($empresa['foto_perfil'])): ?>
-          <img src="<?= base_url('uploads/fotos/' . esc($empresa['foto_perfil'])) ?>"
+          <img src="<?= base_url('uploads/fotos/' . esc((string)($empresa['foto_perfil'] ?? ''))) ?>"
                alt="Logo empresa">
         <?php else: ?>
           <?= strtoupper(mb_substr($empresa['nombre_e'] ?? session()->get('nombre_u') ?? 'E', 0, 1)) ?>
@@ -410,7 +410,7 @@
       <!-- Texto: nombre y tipo (se oculta al contraer) -->
       <div class="company-text">
         <span class="company-name">
-          <?= esc($empresa['nombre_e'] ?? session()->get('nombre_u') ?? 'Empresa') ?>
+          <?= esc((string)($empresa['nombre_e'] ?? session()->get('nombre_u') ?? 'Empresa')) ?>
         </span>
         <span class="company-type">Empresa</span>
       </div>
@@ -461,9 +461,9 @@
             <div class="card">
               <div class="card-top">
                 <div class="status-dot dot-blue"></div>
-                <h2><?= esc($oferta['titulo']) ?></h2>
+                 <h2><?= esc((string)($oferta['titulo'] ?? '')) ?></h2>
               </div>
-              <p class="card-desc"><?= esc($oferta['descripcion']) ?></p>
+              <p class="card-desc"><?= esc((string)($oferta['descripcion'] ?? '')) ?></p>
               <div class="card-actions">
                 <a href="<?= base_url('empresa/oferta/ver/' . $oferta['id_oferta']) ?>" style="text-decoration:none;" class="btn btn-view">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
