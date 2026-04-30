@@ -538,12 +538,13 @@
 <div id="semaforoBackdrop" style="
     display:none; position:fixed; inset:0;
     background:rgba(0,0,0,0.55); backdrop-filter:blur(4px);
-    z-index:9999; align-items:center; justify-content:center;">
+    z-index:9999; align-items:flex-start; justify-content:center;
+    overflow-y:auto; padding:24px 16px;">
 
     <div id="semaforoModal" style="
         background:#f0f0e8; border-radius:16px;
         padding:36px 32px 28px; width:100%; max-width:480px;
-        margin:16px; box-shadow:0 24px 60px rgba(0,0,0,0.3);
+        margin:auto; box-shadow:0 24px 60px rgba(0,0,0,0.3);
         position:relative;">
 
         <button onclick="cerrarSemaforo()" style="
@@ -639,6 +640,7 @@
 
       const backdrop = document.getElementById('semaforoBackdrop');
       backdrop.style.display = 'flex';
+      backdrop.scrollTop = 0;
       document.body.style.overflow = 'hidden';
 
       fetch(`${BASE_URL}egresado/semaforo/${idOferta}`, {
