@@ -461,7 +461,7 @@
             <div class="card">
               <div class="card-top">
                 <div class="status-dot dot-blue"></div>
-                <h2><?= esc((string)($oferta['titulo'] ?? '')) ?></h2>
+                 <h2><?= esc((string)($oferta['titulo'] ?? '')) ?></h2>
               </div>
               <p class="card-desc"><?= esc((string)($oferta['descripcion'] ?? '')) ?></p>
               <div class="card-actions">
