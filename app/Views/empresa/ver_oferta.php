@@ -356,27 +356,29 @@
 
         <div class="offer-desc"><?= esc($oferta['descripcion']) ?></div>
 
-        <?php if (!empty($requisitos)): ?>
-          <div style="margin-bottom: 24px;">
-            <h3 style="font-size: 18px; margin-bottom: 12px; color: #1a1a1a;">Requisitos</h3>
-            <ul style="padding-left: 20px; color: #555;">
-              <?php foreach ($requisitos as $r): ?>
-                <li style="margin-bottom: 6px;"><?= esc($r['descripcion_r']) ?></li>
-              <?php endforeach; ?>
-            </ul>
-          </div>
-        <?php endif; ?>
+        <!-- Requisitos -->
+        <h2 class="section-title">Requisitos</h2>
+        <ul class="requirements-list">
+            <?php if (!empty($requisitos)): ?>
+                <?php foreach ($requisitos as $r): ?>
+                    <li><?= esc(trim($r)) ?></li>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <li>No se especificaron requisitos.</li>
+            <?php endif; ?>
+        </ul>
 
-        <?php if (!empty($beneficios)): ?>
-          <div style="margin-bottom: 24px;">
-            <h3 style="font-size: 18px; margin-bottom: 12px; color: #1a1a1a;">Beneficios</h3>
-            <ul style="padding-left: 20px; color: #555;">
-              <?php foreach ($beneficios as $b): ?>
-                <li style="margin-bottom: 6px;"><?= esc($b['descripcion_b']) ?></li>
-              <?php endforeach; ?>
-            </ul>
-          </div>
-        <?php endif; ?>
+        <!-- Beneficios -->
+        <h2 class="section-title">Beneficios</h2>
+        <ul class="requirements-list">
+            <?php if (!empty($beneficios)): ?>
+                <?php foreach ($beneficios as $b): ?>
+                    <li><?= esc(trim($b)) ?></li>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <li>No se especificaron beneficios.</li>
+            <?php endif; ?>
+        </ul>
 
         <div class="btn-container">
           <a href="<?= base_url('empresa/oferta/editar/' . $oferta['id_oferta']) ?>" class="btn btn-edit">

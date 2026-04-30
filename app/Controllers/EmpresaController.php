@@ -242,105 +242,49 @@ class EmpresaController extends Controller
 
     public function guardarOferta()
     {
-        // if (!session()->get('isLoggedIn')) {
-        //     return redirect()->to(base_url('login'));
-        // }
-
-        // $idUsuario = session()->get('id_usuario');
-        // $empresa = (new EmpresaModel())->where('usuario_id_usuario2', $idUsuario)->first();
-        $empresa = $this->getEmpresaActual();
-
-        if (!$empresa) {
-            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como empresa.');
+        if (!session()->get('isLoggedIn')) {
             return redirect()->to(base_url('login'));
         }
 
-        // Validaciones pueden ir aquí
+        $idUsuario = session()->get('id_usuario');
+        $empresa   = (new EmpresaModel())->where('usuario_id_usuario2', $idUsuario)->first();
+
         $datosOf = [
             'titulo'             => $this->request->getPost('titulo'),
             'descripcion'        => $this->request->getPost('descripcion'),
             'salario'            => $this->request->getPost('salario'),
             'ubicacion'          => $this->request->getPost('ubicacion'),
             'fecha_publicacion'  => date('Y-m-d H:i:s'),
-            'estado_oferta'      => $this->request->getPost('estado_oferta'),
+            'estado_oferta'      => 'Activa',
             'jornada'            => $this->request->getPost('jornada'),
             'modalidad'          => $this->request->getPost('modalidad'),
-            'empresa_id_empresa' => $empresa['id_empresa']
+            'requisitos'         => $this->request->getPost('requisitos'), // NUEVO
+            'beneficios'         => $this->request->getPost('beneficios'), // NUEVO
+            'empresa_id_empresa' => $empresa['id_empresa'],
         ];
 
-        $ofertaModel = new OfertaModel();
-        $ofertaModel->insert($datosOf);
-        $idOferta = $ofertaModel->getInsertID();
-
-        // ── Guardar Requisitos (se procesan por saltos de línea) ──
-        $requisitosRaw = $this->request->getPost('requisitos');
-        if (!empty($requisitosRaw)) {
-            $modeloReq = new RequisitoModel();
-            $lineasReq = explode("\n", $requisitosRaw);
-            foreach ($lineasReq as $linea) {
-                $linea = trim($linea);
-                if ($linea !== '') {
-                    $modeloReq->insert([
-                        'descripcion_r' => $linea,
-                        'oferta_id_oferta2' => $idOferta
-                    ]);
-                }
-            }
-        }
-
-        // ── Guardar Beneficios (se procesan por saltos de línea) ──
-        $beneficiosRaw = $this->request->getPost('beneficios');
-        if (!empty($beneficiosRaw)) {
-            $modeloBen = new BeneficioModel();
-            $lineasBen = explode("\n", $beneficiosRaw);
-            foreach ($lineasBen as $linea) {
-                $linea = trim($linea);
-                if ($linea !== '') {
-                    $modeloBen->insert([
-                        'descripcion_b' => $linea,
-                        'oferta_id_oferta1' => $idOferta
-                    ]);
-                }
-            }
-        }
+        (new OfertaModel())->insert($datosOf);
 
         session()->setFlashdata('success', 'Oferta creada correctamente.');
         return redirect()->to(base_url('empresa/aterrizaje'));
     }
 
-    public function editarOferta($idOferta)
+    public function editarOferta($id)
     {
-        // if (!session()->get('isLoggedIn')) {
-        //     return redirect()->to(base_url('login'));
-        // }
-
-        // $idUsuario = session()->get('id_usuario');
-        // $empresa = (new EmpresaModel())->where('usuario_id_usuario2', $idUsuario)->first();
-        $empresa = $this->getEmpresaActual();
-
-        if (!$empresa) {
-            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como empresa.');
+        if (!session()->get('isLoggedIn')) {
             return redirect()->to(base_url('login'));
         }
-        
-        $ofertaModel = new OfertaModel();
-        $oferta = $ofertaModel->find($idOferta);
 
-        // Validar que la oferta exista y que pertenezca a la empresa logueada
-        if (!$oferta || $oferta['empresa_id_empresa'] != $empresa['id_empresa']) {
-            session()->setFlashdata('error', 'Oferta no encontrada o acceso denegado.');
-            return redirect()->to(base_url('empresa/aterrizaje'));
+        $oferta = (new OfertaModel())
+            ->where('id_oferta', $id)
+            ->first();
+
+        if (!$oferta) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
-        // ── Cargar Beneficios y Requisitos asociados ──
-        $requisitos = (new RequisitoModel())->where('oferta_id_oferta2', $idOferta)->findAll();
-        $beneficios = (new BeneficioModel())->where('oferta_id_oferta1', $idOferta)->findAll();
-
         return view('empresa/editar_oferta', [
-            'empresa'    => $empresa,
-            'oferta'     => $oferta,
-            'requisitos' => $requisitos,
-            'beneficios' => $beneficios
+            'oferta' => $oferta,
         ]);
     }
 
@@ -376,6 +320,8 @@ class EmpresaController extends Controller
             'estado_oferta' => $this->request->getPost('estado_oferta'),
             'jornada'       => $this->request->getPost('jornada'),
             'modalidad'     => $this->request->getPost('modalidad'),
+            'requisitos'  => $this->request->getPost('requisitos'), // NUEVO
+            'beneficios'  => $this->request->getPost('beneficios'), // NUEVO
         ];
 
         $ofertaModel->update($idOferta, $datosOf);
@@ -471,7 +417,8 @@ class EmpresaController extends Controller
     //     ]);
     // }
 
-    public function verOferta($idOferta)
+
+    public function verOferta($id)
     {
         $empresa = $this->getEmpresaActual();
 
@@ -480,35 +427,52 @@ class EmpresaController extends Controller
             return redirect()->to(base_url('login'));
         }
 
-        $ofertaModel = new OfertaModel();
-        $oferta      = $ofertaModel->find($idOferta);
+        $oferta = (new OfertaModel())->find($id);
 
         if (!$oferta || $oferta['empresa_id_empresa'] != $empresa['id_empresa']) {
             session()->setFlashdata('error', 'Oferta no encontrada.');
             return redirect()->to(base_url('empresa/aterrizaje'));
         }
 
-        $db = \Config\Database::connect();
-        $builder = $db->table('postulaciones');
-        $builder->select('postulaciones.*, egresado.cv, usuario.nombre_u, usuario.apellido_pa,
-                        usuario.apellido_ma, usuario.telefono_u, usuario.correo,
-                        carrera.nombre as carrera_nombre');
-        $builder->join('egresado', 'egresado.id_egresado = postulaciones.egresado_id_egresado');
-        $builder->join('usuario',  'usuario.id_usuario   = egresado.usuario_id_usuario');
-        $builder->join('carrera',  'carrera.id_carrera   = egresado.carrera_id_carrera');
-        $builder->where('postulaciones.oferta_id_oferta', $idOferta);
-        $postulaciones = $builder->get()->getResultArray();
+        $requisitos = !empty(trim($oferta['requisitos'] ?? ''))
+            ? array_values(array_filter(
+                explode("\n", $oferta['requisitos']),
+                fn($linea) => trim($linea) !== ''
+            ))
+            : [];
 
-        // ── Cargar Beneficios y Requisitos asociados ──
-        $requisitos = (new RequisitoModel())->where('oferta_id_oferta2', $idOferta)->findAll();
-        $beneficios = (new BeneficioModel())->where('oferta_id_oferta1', $idOferta)->findAll();
+        $beneficios = !empty(trim($oferta['beneficios'] ?? ''))
+            ? array_values(array_filter(
+                explode("\n", $oferta['beneficios']),
+                fn($linea) => trim($linea) !== ''
+            ))
+            : [];
+
+        $postulaciones = (new \App\Models\PostulacionModel())
+            ->select('postulaciones.*,
+                    usuario.nombre_u,
+                    usuario.apellido_pa,
+                    usuario.apellido_ma,
+                    usuario.correo,
+                    usuario.telefono_u,
+                    egresado.cv,
+                    egresado.anio_egreso,
+                    egresado.universidad,
+                    carrera.nombre AS carrera_nombre')
+            ->join('egresado',  'egresado.id_egresado = postulaciones.egresado_id_egresado')
+            ->join('usuario',   'usuario.id_usuario   = egresado.usuario_id_usuario')
+            ->join('carrera',   'carrera.id_carrera   = egresado.carrera_id_carrera')
+            ->where('postulaciones.oferta_id_oferta', $id)
+            ->orderBy('postulaciones.fecha_postulacion', 'DESC')
+            ->findAll();
 
         return view('empresa/ver_oferta', [
             'empresa'       => $empresa,
             'oferta'        => $oferta,
-            'postulaciones' => $postulaciones,
             'requisitos'    => $requisitos,
-            'beneficios'    => $beneficios
+            'beneficios'    => $beneficios,
+            'postulaciones' => $postulaciones,
         ]);
     }
+
 }

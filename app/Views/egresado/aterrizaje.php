@@ -337,6 +337,21 @@
     cursor: pointer; border: none; transition: transform 0.2s;
   }
   .fab:hover { transform: scale(1.08); }
+
+  /* ── Semáforo: botón en tarjeta ── */
+  .btn-semaforo {
+      background: #1a1a1a;
+      color: #f5d832;
+      border: 2px solid #f5d832;
+  }
+  .btn-semaforo:hover {
+      background: #f5d832;
+      color: #1a1a1a;
+      border-radius: 8px;
+      box-shadow: 0 0 12px rgba(245,216,50,0.4);
+  }
+
+
 </style>
 </head>
 <body>
@@ -503,21 +518,211 @@
 
   <div class="action-buttons">
     <a href="<?= base_url('egresado/detalle_oferta/'.$oferta['id_oferta']) ?>" class="btn">
-      <svg width="18" height="18" viewBox="0 0 24 24">
-        <polyline points="20 6 9 17 4 12"/>
-      </svg>
-      Más información
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        Más información
     </a>
-
-    <button class="btn">
-      Compartir
+    <button class="btn btn-semaforo"
+            onclick="abrirSemaforo(<?= $oferta['id_oferta'] ?>, '<?= esc($oferta['titulo'], 'js') ?>')">
+        Verificar compatibilidad
     </button>
   </div>
-</div>
 
 <?php endforeach; ?>
 
+<!-- ══════════════════════════════
+     MODAL SEMÁFORO
+══════════════════════════════ -->
+<div id="semaforoBackdrop" style="
+    display:none; position:fixed; inset:0;
+    background:rgba(0,0,0,0.55); backdrop-filter:blur(4px);
+    z-index:9999; align-items:center; justify-content:center;">
 
+    <div id="semaforoModal" style="
+        background:#f0f0e8; border-radius:16px;
+        padding:36px 32px 28px; width:100%; max-width:480px;
+        margin:16px; box-shadow:0 24px 60px rgba(0,0,0,0.3);
+        position:relative;">
+
+        <button onclick="cerrarSemaforo()" style="
+            position:absolute; top:14px; right:14px;
+            background:rgba(0,0,0,0.08); border:none;
+            border-radius:50%; width:32px; height:32px;
+            font-size:16px; cursor:pointer; color:#333;">X</button>
+
+        <p id="smTituloOferta" style="font-size:12px; font-weight:700; color:#888;
+            text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;"></p>
+        <h3 style="font-size:20px; font-weight:700; color:#1a1a1a; margin-bottom:24px;">
+            Semaforo de Compatibilidad
+        </h3>
+
+        <div id="smCargando" style="text-align:center; padding:24px 0;">
+            <div style="width:56px; height:56px; border:5px solid #e0e0e0;
+                        border-top-color:#f5d832; border-radius:50%;
+                        animation:smSpin 0.9s linear infinite;
+                        margin:0 auto 16px;"></div>
+            <p style="color:#555; font-size:15px;">Analizando tu perfil con la oferta...</p>
+        </div>
+
+        <div id="smResultado" style="display:none;">
+            <div style="text-align:center; margin-bottom:20px;">
+                <div id="smCirculo" style="width:110px; height:110px; border-radius:50%;
+                    display:flex; flex-direction:column; align-items:center;
+                    justify-content:center; margin:0 auto; border:6px solid transparent;
+                    box-shadow:0 4px 20px rgba(0,0,0,0.15);">
+                    <span id="smPorcentaje" style="font-size:30px; font-weight:800;"></span>
+                    <span style="font-size:11px; font-weight:600; color:#fff; opacity:0.85;">compatibilidad</span>
+                </div>
+                <p id="smTituloRes" style="font-size:16px; font-weight:700;
+                    color:#1a1a1a; margin-top:14px;"></p>
+            </div>
+
+            <p id="smResumen" style="font-size:14px; color:#555; line-height:1.6;
+                background:rgba(0,0,0,0.04); border-radius:8px;
+                padding:12px 14px; margin-bottom:18px;"></p>
+
+            <div style="margin-bottom:14px;">
+                <p style="font-size:12px; font-weight:700; color:#0a6640;
+                    text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">
+                    A tu favor
+                </p>
+                <ul id="smFavor" style="list-style:none; padding:0; margin:0;
+                    display:flex; flex-direction:column; gap:6px;"></ul>
+            </div>
+
+            <div>
+                <p style="font-size:12px; font-weight:700; color:#8b3a0f;
+                    text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">
+                    Areas a fortalecer
+                </p>
+                <ul id="smMejorar" style="list-style:none; padding:0; margin:0;
+                    display:flex; flex-direction:column; gap:6px;"></ul>
+            </div>
+
+            <a id="smBtnPostular" href="#" style="display:block; text-align:center;
+                margin-top:22px; padding:13px; border-radius:8px;
+                font-size:15px; font-weight:700; text-decoration:none;
+                transition:opacity 0.2s;">
+                Ir a postularme
+            </a>
+        </div>
+
+        <div id="smError" style="display:none; text-align:center; padding:16px 0;">
+            <p style="color:#c0392b; font-size:14px;" id="smErrorMsg"></p>
+            <button onclick="cerrarSemaforo()" style="margin-top:12px; padding:10px 24px;
+                background:#1a1a1a; color:white; border:none; border-radius:8px; cursor:pointer;">
+                Cerrar
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes smSpin { to { transform: rotate(360deg); } }
+</style>
+
+<script>
+  const BASE_URL  = '<?= base_url() ?>';
+  const COLORES = {
+      verde:    { bg: '#16a34a' },
+      amarillo: { bg: '#d97706' },
+      rojo:     { bg: '#dc2626' },
+  };
+
+  function abrirSemaforo(idOferta, tituloOferta) {
+      document.getElementById('smTituloOferta').textContent = tituloOferta;
+      document.getElementById('smCargando').style.display   = 'block';
+      document.getElementById('smResultado').style.display  = 'none';
+      document.getElementById('smError').style.display      = 'none';
+
+      const backdrop = document.getElementById('semaforoBackdrop');
+      backdrop.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+
+      fetch(`${BASE_URL}egresado/semaforo/${idOferta}`, {
+          method: 'POST',
+          headers: {
+              'Content-Type': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest',
+          },
+      })
+      .then(res => res.json())
+      .then(data => {
+          if (data.error) throw new Error(data.error);
+          mostrarResultado(data, idOferta);
+      })
+      .catch(err => {
+          document.getElementById('smCargando').style.display = 'none';
+          document.getElementById('smError').style.display    = 'block';
+          document.getElementById('smErrorMsg').textContent   =
+              err.message || 'Ocurrio un error inesperado.';
+      });
+  }
+
+  function mostrarResultado(data, idOferta) {
+      const nivel  = data.nivel || 'rojo';
+      const color  = COLORES[nivel] || COLORES.rojo;
+
+      const circulo = document.getElementById('smCirculo');
+      circulo.style.background  = color.bg;
+      circulo.style.borderColor = color.bg;
+
+      const pct = document.getElementById('smPorcentaje');
+      pct.textContent = data.porcentaje + '%';
+      pct.style.color = '#fff';
+
+      document.getElementById('smTituloRes').textContent = data.titulo  || '';
+      document.getElementById('smResumen').textContent   = data.resumen || '';
+
+      const ulFavor = document.getElementById('smFavor');
+      ulFavor.innerHTML = '';
+      (data.puntos_favor || []).forEach(p => {
+          ulFavor.innerHTML +=
+              `<li style="background:#f0fdf4; border-radius:6px;
+                          padding:8px 12px; font-size:13px; color:#14532d;">${p}</li>`;
+      });
+
+      const ulMejorar = document.getElementById('smMejorar');
+      ulMejorar.innerHTML = '';
+      (data.puntos_mejorar || []).forEach(p => {
+          ulMejorar.innerHTML +=
+              `<li style="background:#fff7ed; border-radius:6px;
+                          padding:8px 12px; font-size:13px; color:#7c2d12;">${p}</li>`;
+      });
+
+      const btn = document.getElementById('smBtnPostular');
+      const textos = {
+          verde:    'Postularme ahora',
+          amarillo: 'Postularme de todas formas',
+          rojo:     'Ver como mejorar mi perfil',
+      };
+      btn.textContent    = textos[nivel] || 'Ver mas';
+      btn.href           = nivel === 'rojo'
+          ? `${BASE_URL}egresado/perfil`
+          : `${BASE_URL}egresado/postulacion/${idOferta}`;
+      btn.style.background = color.bg;
+      btn.style.color      = '#fff';
+
+      document.getElementById('smCargando').style.display  = 'none';
+      document.getElementById('smResultado').style.display = 'block';
+  }
+
+  function cerrarSemaforo() {
+      document.getElementById('semaforoBackdrop').style.display = 'none';
+      document.body.style.overflow = '';
+  }
+
+  document.getElementById('semaforoBackdrop')
+          .addEventListener('click', function(e) {
+      if (e.target === this) cerrarSemaforo();
+  });
+
+  document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') cerrarSemaforo();
+  });
+</script>
 
 <script>
   function openPanel() {

@@ -371,22 +371,38 @@
           </div>
 
           <div class="form-group">
-              <label for="jornada">Jornada</label>
-              <select id="jornada" name="jornada" required>
-                  <option value="Tiempo completo" <?= $oferta['jornada'] === 'Tiempo completo' ? 'selected' : '' ?>>Tiempo completo</option>
-                  <option value="Medio tiempo" <?= $oferta['jornada'] === 'Medio tiempo' ? 'selected' : '' ?>>Medio tiempo</option>
-                  <option value="Por proyecto" <?= $oferta['jornada'] === 'Por proyecto' ? 'selected' : '' ?>>Por proyecto</option>
-              </select>
-          </div>
+            <label for="jornada">Jornada</label>
+            <select id="jornada" name="jornada" required
+                    style="width:100%; padding:12px 14px; border:1px solid #ccc;
+                          border-radius:8px; font-family:'Outfit',sans-serif;
+                          font-size:15px; background:#fff; outline:none;">
+                <option value="Tiempo completo" <?= ($oferta['jornada'] === 'Tiempo completo') ? 'selected' : '' ?>>Tiempo completo</option>
+                <option value="Medio tiempo"    <?= ($oferta['jornada'] === 'Medio tiempo')    ? 'selected' : '' ?>>Medio tiempo</option>
+                <option value="Por proyecto"    <?= ($oferta['jornada'] === 'Por proyecto')    ? 'selected' : '' ?>>Por proyecto</option>
+            </select>
+        </div>
 
-          <div class="form-group">
-              <label for="modalidad">Modalidad</label>
-              <select id="modalidad" name="modalidad" required>
-                  <option value="Presencial" <?= $oferta['modalidad'] === 'Presencial' ? 'selected' : '' ?>>Presencial</option>
-                  <option value="Remoto" <?= $oferta['modalidad'] === 'Remoto' ? 'selected' : '' ?>>Remoto</option>
-                  <option value="Híbrido" <?= $oferta['modalidad'] === 'Híbrido' ? 'selected' : '' ?>>Híbrido</option>
-              </select>
-          </div>
+        <div class="form-group">
+            <label for="modalidad">Modalidad</label>
+            <select id="modalidad" name="modalidad" required
+                    style="width:100%; padding:12px 14px; border:1px solid #ccc;
+                          border-radius:8px; font-family:'Outfit',sans-serif;
+                          font-size:15px; background:#fff; outline:none;">
+                <option value="Presencial" <?= ($oferta['modalidad'] === 'Presencial') ? 'selected' : '' ?>>Presencial</option>
+                <option value="Remoto"     <?= ($oferta['modalidad'] === 'Remoto')     ? 'selected' : '' ?>>Remoto</option>
+                <option value="Híbrido"    <?= ($oferta['modalidad'] === 'Híbrido')    ? 'selected' : '' ?>>Híbrido</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="requisitos">Requisitos <span style="color:#999; font-weight:400;">(uno por línea)</span></label>
+            <textarea id="requisitos" name="requisitos" required><?= esc($oferta['requisitos']) ?></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="beneficios">Beneficios <span style="color:#999; font-weight:400;">(uno por línea)</span></label>
+            <textarea id="beneficios" name="beneficios"><?= esc($oferta['beneficios']) ?></textarea>
+        </div>
 
           <button type="submit" class="btn-submit">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">

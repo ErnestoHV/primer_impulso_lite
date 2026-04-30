@@ -52,8 +52,7 @@ class EgresadoController extends Controller
     
     public function detalle($id)
     {
-        $ofertaModel = new OfertaModel();
-        $oferta = $ofertaModel
+        $oferta = (new \App\Models\OfertaModel())
             ->select('oferta.*, empresa.nombre_e, empresa.foto_perfil')
             ->join('empresa', 'empresa.id_empresa = oferta.empresa_id_empresa')
             ->where('id_oferta', $id)
@@ -63,10 +62,22 @@ class EgresadoController extends Controller
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
+        // Convertir el texto plano en arrays, separando por salto de línea
+        $requisitos = !empty($oferta['requisitos'])
+            ? array_filter(explode("\n", $oferta['requisitos']))
+            : [];
+
+        $beneficios = !empty($oferta['beneficios'])
+            ? array_filter(explode("\n", $oferta['beneficios']))
+            : [];
+
         return view('egresado/detalle_oferta', [
-            'oferta' => $oferta
+            'oferta'     => $oferta,
+            'requisitos' => $requisitos,
+            'beneficios' => $beneficios,
         ]);
     }
+
     public function postulacion($id)
     {
         if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
@@ -379,6 +390,154 @@ class EgresadoController extends Controller
             ->setContentType($contentType)
             ->setBody(file_get_contents($ruta));
     }
-}
 
+    public function semaforo(int $idOferta)
+    {
+        if (!session()->get('isLoggedIn')) {
+            return $this->response
+                ->setStatusCode(401)
+                ->setJSON(['error' => 'No autenticado']);
+        }
+
+        $idUsuario = session()->get('id_usuario');
+
+        $usuario  = (new \App\Models\UserModel())->find($idUsuario);
+        $egresado = (new \App\Models\EgresadoModel())
+                        ->where('usuario_id_usuario', $idUsuario)
+                        ->first();
+        $carrera  = (new \App\Models\CarreraModel())
+                        ->find($egresado['carrera_id_carrera'] ?? 0);
+
+        $oferta = (new \App\Models\OfertaModel())
+                    ->select('oferta.*, empresa.nombre_e')
+                    ->join('empresa', 'empresa.id_empresa = oferta.empresa_id_empresa')
+                    ->where('id_oferta', $idOferta)
+                    ->first();
+
+        if (!$oferta) {
+            return $this->response
+                ->setStatusCode(404)
+                ->setJSON(['error' => 'Oferta no encontrada']);
+        }
+
+        $listaRequisitos = !empty($oferta['requisitos'])
+            ? $oferta['requisitos']
+            : 'No especificados';
+
+    $listaBeneficios = !empty($oferta['beneficios'])
+            ? $oferta['beneficios']
+            : 'No especificados';
+
+        $anioActual       = (int) date('Y');
+        $aniosExperiencia = $anioActual - (int) ($egresado['anio_egreso'] ?? $anioActual);
+
+        $perfilEgresado = "
+    Nombre: {$usuario['nombre_u']} {$usuario['apellido_pa']}
+    Carrera: " . ($carrera['nombre'] ?? 'No especificada') . "
+    Universidad: {$egresado['universidad']}
+    Año de egreso: {$egresado['anio_egreso']} (hace {$aniosExperiencia} años)
+    CV disponible: " . (!empty($egresado['cv']) ? 'Sí' : 'No') . "
+    ";
+
+        // ── CAMBIO: ahora incluye jornada, modalidad y estado_oferta ──
+        $datosOferta = "
+    Empresa: {$oferta['nombre_e']}
+    Puesto: {$oferta['titulo']}
+    Descripción: {$oferta['descripcion']}
+    Ubicación: {$oferta['ubicacion']}
+    Salario: {$oferta['salario']}
+    Jornada: " . ($oferta['jornada'] ?? 'No especificada') . "
+    Modalidad: " . ($oferta['modalidad'] ?? 'No especificada') . "
+    Estado de la oferta: " . ($oferta['estado_oferta'] ?? 'No especificado') . "
+    Requisitos:
+    - {$listaRequisitos}
+    Beneficios:
+    - {$listaBeneficios}
+    ";
+
+        $prompt = "
+    Eres un evaluador de compatibilidad laboral para una bolsa de trabajo universitaria en México.
+    Analiza el perfil del egresado frente a la oferta de trabajo y devuelve ÚNICAMENTE un JSON válido,
+    sin texto adicional, sin markdown, sin explicaciones fuera del JSON.
+
+    PERFIL DEL EGRESADO:
+    {$perfilEgresado}
+
+    OFERTA DE TRABAJO:
+    {$datosOferta}
+
+    Devuelve exactamente este JSON:
+    {
+    \"porcentaje\": <número entero del 0 al 100>,
+    \"nivel\": <\"verde\" | \"amarillo\" | \"rojo\">,
+    \"titulo\": <string corto, máximo 8 palabras>,
+    \"resumen\": <string de 1 a 2 oraciones explicando el resultado>,
+    \"puntos_favor\": [<array de 2 a 3 strings, aspectos positivos del perfil para esta oferta>],
+    \"puntos_mejorar\": [<array de 1 a 3 strings, aspectos a mejorar o que faltan>]
+    }
+
+    Reglas para asignar \"nivel\":
+    - verde: porcentaje >= 70
+    - amarillo: porcentaje >= 40 y < 70
+    - rojo: porcentaje < 40
+    ";
+
+        try {
+            $ch = curl_init('https://api.anthropic.com/v1/messages');
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_POST           => true,
+                CURLOPT_HTTPHEADER     => [
+                    'Content-Type: application/json',
+                    'x-api-key: ' . getenv('ANTHROPIC_API_KEY'),
+                    'anthropic-version: 2023-06-01',
+                ],
+                CURLOPT_POSTFIELDS => json_encode([
+                    'model'      => 'claude-sonnet-4-20250514',
+                    'max_tokens' => 600,
+                    'messages'   => [
+                        ['role' => 'user', 'content' => $prompt]
+                    ],
+                ]),
+                CURLOPT_TIMEOUT => 20,
+            ]);
+
+            $response  = curl_exec($ch);
+            $httpCode  = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlError = curl_error($ch);
+            curl_close($ch);
+
+            if ($curlError || $httpCode !== 200) {
+                throw new \Exception("Error al contactar la API: HTTP {$httpCode} - {$curlError}");
+            }
+
+            $apiData        = json_decode($response, true);
+            $textoRespuesta = $apiData['content'][0]['text'] ?? '';
+            $textoRespuesta = preg_replace('/```json|```/', '', $textoRespuesta);
+            $textoRespuesta = trim($textoRespuesta);
+            $resultado      = json_decode($textoRespuesta, true);
+
+            if (!$resultado || !isset($resultado['porcentaje'])) {
+                throw new \Exception('Respuesta JSON inválida de la API');
+            }
+
+            return $this->response->setJSON([
+                'success'        => true,
+                'porcentaje'     => (int) $resultado['porcentaje'],
+                'nivel'          => $resultado['nivel'],
+                'titulo'         => $resultado['titulo'],
+                'resumen'        => $resultado['resumen'],
+                'puntos_favor'   => $resultado['puntos_favor']   ?? [],
+                'puntos_mejorar' => $resultado['puntos_mejorar'] ?? [],
+            ]);
+
+        } catch (\Exception $e) {
+            log_message('error', 'Semáforo API Error: ' . $e->getMessage());
+            return $this->response
+                ->setStatusCode(500)
+                ->setJSON(['error' => 'No se pudo calcular la compatibilidad. Inténtalo de nuevo.']);
+        }
+    }
+
+}
 ?>

@@ -377,22 +377,42 @@
           </div>
 
           <div class="form-group">
-              <label for="jornada">Jornada</label>
-              <select id="jornada" name="jornada" required>
-                  <option value="Tiempo completo">Tiempo completo</option>
-                  <option value="Medio tiempo">Medio tiempo</option>
-                  <option value="Por proyecto">Por proyecto</option>
-              </select>
+            <label for="jornada">Jornada</label>
+            <select id="jornada" name="jornada" required
+                    style="width:100%; padding:12px 14px; border:1px solid #ccc;
+                          border-radius:8px; font-family:'Outfit',sans-serif;
+                          font-size:15px; background:#fff; outline:none;">
+                <option value="">-- Selecciona --</option>
+                <option value="Tiempo completo">Tiempo completo</option>
+                <option value="Medio tiempo">Medio tiempo</option>
+                <option value="Por proyecto">Por proyecto</option>
+            </select>
           </div>
 
-          <div class="form-group">
-              <label for="modalidad">Modalidad</label>
-              <select id="modalidad" name="modalidad" required>
-                  <option value="Presencial">Presencial</option>
-                  <option value="Remoto">Remoto</option>
-                  <option value="Híbrido">Híbrido</option>
-              </select>
-          </div>
+        <div class="form-group">
+            <label for="modalidad">Modalidad</label>
+            <select id="modalidad" name="modalidad" required
+                    style="width:100%; padding:12px 14px; border:1px solid #ccc;
+                          border-radius:8px; font-family:'Outfit',sans-serif;
+                          font-size:15px; background:#fff; outline:none;">
+                <option value="">-- Selecciona --</option>
+                <option value="Presencial">Presencial</option>
+                <option value="Remoto">Remoto</option>
+                <option value="Híbrido">Híbrido</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="requisitos">Requisitos <span style="color:#999; font-weight:400;">(uno por línea)</span></label>
+            <textarea id="requisitos" name="requisitos" required
+                      placeholder="Ej.&#10;Egresado de Ingeniería en Sistemas&#10;Conocimientos en JavaScript&#10;Manejo de Git"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="beneficios">Beneficios <span style="color:#999; font-weight:400;">(uno por línea)</span></label>
+            <textarea id="beneficios" name="beneficios"
+                      placeholder="Ej.&#10;Prestaciones de ley&#10;Home office los viernes&#10;Capacitaciones pagadas"></textarea>
+        </div>
 
           <button type="submit" class="btn-submit">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">

@@ -190,11 +190,29 @@ body {
     <h2 class="section-title">Descripción</h2>
     <p><?= esc($oferta['descripcion']) ?></p>
 
-    <h2 class="section-title">Requisitos</h2>
-    <p><?= esc($oferta['requisitos']) ?></p>
+      <!-- Requisitos -->
+  <h2 class="section-title">Requisitos</h2>
+  <ul class="requirements-list">
+      <?php if (!empty($requisitos)): ?>
+          <?php foreach ($requisitos as $r): ?>
+              <li><?= esc(trim($r)) ?></li>
+          <?php endforeach; ?>
+      <?php else: ?>
+          <li>No especificados.</li>
+      <?php endif; ?>
+  </ul>
 
-    <h2 class="section-title">beneficios</h2>
-    <p><?= esc($oferta['beneficios']) ?></p>
+  <!-- Beneficios -->
+  <h2 class="section-title">Beneficios</h2>
+  <ul class="requirements-list">
+      <?php if (!empty($beneficios)): ?>
+          <?php foreach ($beneficios as $b): ?>
+              <li><?= esc(trim($b)) ?></li>
+          <?php endforeach; ?>
+      <?php else: ?>
+          <li>No especificados.</li>
+      <?php endif; ?>
+  </ul>
 
 <div class="action-buttons">
   <a href="<?= base_url('egresado/postulacion/'.$oferta['id_oferta']) ?>" class="btn btn-primary">
@@ -204,6 +222,22 @@ body {
 
   </div>
 </div>
+
+<!-- ══ MODAL SEMÁFORO (mismo bloque que en aterrizaje.php) ══ -->
+<div id="semaforoBackdrop" style="
+    display:none; position:fixed; inset:0;
+    background:rgba(0,0,0,0.55); backdrop-filter:blur(4px);
+    z-index:9999; align-items:center; justify-content:center;">
+    <!-- ... contenido idéntico al de aterrizaje.php ... -->
+</div>
+
+<style>@keyframes smSpin { to { transform: rotate(360deg); } }</style>
+
+<script>
+    const BASE_URL = '<?= base_url() ?>';
+    /* ... funciones abrirSemaforo, mostrarResultado, cerrarSemaforo
+           idénticas a las de aterrizaje.php ... */
+</script>
 
 </body>
 </html>

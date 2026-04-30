@@ -9,17 +9,17 @@ class OfertaModel extends Model
     protected $primaryKey = 'id_oferta';
 
     protected $allowedFields = [
-        'titulo',
-        'descripcion',
-        'salario',
-        'ubicacion',
-        'fecha_publicacion',
-        'estado_oferta',
-        'jornada',
-        'modalidad',
-        'empresa_id_empresa',
-        'requisitos',
-        'beneficios'
+    'titulo',
+    'descripcion',
+    'salario',
+    'ubicacion',
+    'fecha_publicacion',
+    'estado_oferta',
+    'jornada',
+    'modalidad',
+    'requisitos',   // NUEVO
+    'beneficios',   // NUEVO
+    'empresa_id_empresa'
     ];
 
     protected $returnType = 'array';
