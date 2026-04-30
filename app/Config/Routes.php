@@ -64,6 +64,9 @@ $routes->get('egresado/configuracion', 'EgresadoController::configuracion');
 
 $routes->get('egresado/detalle_oferta/(:num)', 'EgresadoController::detalle/$1');
 
+//semaforo de compatibilidad
+$routes->post('egresado/semaforo/(:num)', 'EgresadoController::semaforo/$1');
+
 //postulacion
 $routes->get('egresado/postulacion/(:num)', 'EgresadoController::postulacion/$1');
 $routes->post('egresado/guardar_postulacion', 'EgresadoController::guardarPostulacion');

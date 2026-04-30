@@ -490,19 +490,20 @@ class EgresadoController extends Controller
             curl_setopt_array($ch, [
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_POST           => true,
+                CURLOPT_SSL_VERIFYPEER => false,
                 CURLOPT_HTTPHEADER     => [
                     'Content-Type: application/json',
                     'x-api-key: ' . getenv('ANTHROPIC_API_KEY'),
                     'anthropic-version: 2023-06-01',
                 ],
                 CURLOPT_POSTFIELDS => json_encode([
-                    'model'      => 'claude-sonnet-4-20250514',
+                    'model'      => 'claude-sonnet-4-5',
                     'max_tokens' => 600,
                     'messages'   => [
                         ['role' => 'user', 'content' => $prompt]
                     ],
                 ]),
-                CURLOPT_TIMEOUT => 20,
+                CURLOPT_TIMEOUT => 30,
             ]);
 
             $response  = curl_exec($ch);

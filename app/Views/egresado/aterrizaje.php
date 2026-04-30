@@ -388,10 +388,10 @@
         <?= esc(session()->get('nombre_u') . ' ' . session()->get('apellido_pa')) ?>
       </div>
       <div class="panel-user-email">
-        <?= esc(session()->get('correo')) ?>
+        <?= esc((string)(session()->get('correo') ?? '')) ?>
       </div>
       <span class="panel-user-badge">
-        <?= esc(session()->get('tipo_usuario') ?? 'Egresado') ?>
+        <?= esc((string)(session()->get('tipo_usuario') ?? 'Egresado')) ?>
       </span>
     </div>
   </div>
@@ -483,7 +483,7 @@
   <!-- Avatar clickable -->
   <div class="avatar" id="avatarBtn" onclick="openPanel()" title="Ver perfil">
     <?php if (!empty($egresado['foto_perfil'])): ?>
-      <img src="<?= base_url('uploads/fotos/' . esc($egresado['foto_perfil'])) ?>"
+      <img src="<?= base_url('uploads/fotos/' . esc((string)($egresado['foto_perfil'] ?? ''))) ?>"
           alt="Foto de perfil"
           style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
     <?php else: ?>
