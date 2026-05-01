@@ -124,3 +124,18 @@ _modules/*
 
 /results/
 /phpunit*.xml
+
+#-------------------------
+# Archivos subidos por usuarios
+# (fotos de perfil, CVs) — cada instancia tiene los suyos
+#-------------------------
+public/uploads/fotos/*
+!public/uploads/fotos/index.html
+public/uploads/cvs/*
+!public/uploads/cvs/index.html
+
+#-------------------------
+# Claude Code — worktrees temporales
+#-------------------------
+.claude/worktrees/
+.claude/settings.local.json
