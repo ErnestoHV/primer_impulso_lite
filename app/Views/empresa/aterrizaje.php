@@ -459,43 +459,81 @@
       <?php else: ?>
           <?php foreach ($ofertas as $oferta): ?>
             <div class="card">
-              <div class="card-top">
-                <div class="status-dot dot-blue"></div>
-                 <h2><?= esc((string)($oferta['titulo'] ?? '')) ?></h2>
-              </div>
-              <p class="card-desc"><?= esc((string)($oferta['descripcion'] ?? '')) ?></p>
-              <div class="card-actions">
-                <a href="<?= base_url('empresa/oferta/ver/' . $oferta['id_oferta']) ?>" style="text-decoration:none;" class="btn btn-view">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                       stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                    <circle cx="12" cy="12" r="3"/>
-                  </svg>
-                  Ver
-                </a>
-                <a href="<?= base_url('empresa/oferta/editar/' . $oferta['id_oferta']) ?>" style="text-decoration:none;" class="btn btn-edit">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                       stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                  </svg>
-                  Editar
-                </a>
-                <a href="<?= base_url('empresa/oferta/eliminar/' . $oferta['id_oferta']) ?>"
-                        style="text-decoration:none;"
-                        class="btn btn-delete"
-                        onclick="return confirm('¿Eliminar esta oferta?')">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                       stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="3 6 5 6 21 6"/>
-                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                    <path d="M10 11v6"/><path d="M14 11v6"/>
-                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-                  </svg>
-                  Eliminar
-                </a>
-              </div>
-            </div>
+
+  <!-- Encabezado: estado + fecha de publicación -->
+  <div class="card-top" style="justify-content:space-between; align-items:center;">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="status-dot dot-blue"></div>
+      <h2 style="font-size:15px; font-weight:700; margin:0;">
+        <?= esc($oferta['titulo']) ?>
+      </h2>
+    </div>
+    <span style="font-size:11px; color:#999; white-space:nowrap;">
+      <?= date('d M Y', strtotime($oferta['fecha_publicacion'])) ?>
+    </span>
+  </div>
+
+  <!-- Chips de información esencial -->
+  <div style="display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 10px;">
+    <?php if (!empty($oferta['ubicacion'])): ?>
+      <span style="background:#f0f0e8; border:1px solid #ddd; border-radius:20px;
+                   padding:3px 10px; font-size:11px; color:#555;">
+        📍 <?= esc($oferta['ubicacion']) ?>
+      </span>
+    <?php endif; ?>
+    <?php if (!empty($oferta['salario'])): ?>
+      <span style="background:#f0f0e8; border:1px solid #ddd; border-radius:20px;
+                   padding:3px 10px; font-size:11px; color:#555;">
+        💰 $<?= esc($oferta['salario']) ?> MXN
+      </span>
+    <?php endif; ?>
+    <?php if (!empty($oferta['modalidad'])): ?>
+      <span style="background:#f0f0e8; border:1px solid #ddd; border-radius:20px;
+                   padding:3px 10px; font-size:11px; color:#555;">
+        💼 <?= esc($oferta['modalidad']) ?>
+      </span>
+    <?php endif; ?>
+  </div>
+
+  <!-- ✅ Descripción con máximo 2 líneas (line-clamp, sin truncar en PHP) -->
+  <p class="card-desc" style="font-size:13px; color:#666; line-height:1.5; margin-bottom:12px;
+             display:-webkit-box; -webkit-line-clamp:2;
+             -webkit-box-orient:vertical; overflow:hidden;">
+    <?= esc($oferta['descripcion']) ?>
+  </p>
+
+  <!-- Botones existentes sin cambios -->
+  <div class="card-actions">
+    <a href="<?= base_url('empresa/oferta/ver/' . $oferta['id_oferta']) ?>" style="text-decoration:none;" class="btn btn-view">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      Ver
+    </a>
+    <a href="<?= base_url('empresa/oferta/editar/' . $oferta['id_oferta']) ?>" style="text-decoration:none;" class="btn btn-edit">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+      </svg>
+      Editar
+    </a>
+    <a href="<?= base_url('empresa/oferta/eliminar/' . $oferta['id_oferta']) ?>"
+       onclick="return confirm('¿Eliminar esta oferta?')"
+       style="text-decoration:none;" class="btn btn-delete">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"/>
+        <path d="M19 6l-1 14H6L5 6"/>
+        <path d="M10 11v6M14 11v6"/>
+      </svg>
+      Eliminar
+    </a>
+  </div>
+
+</div>
           <?php endforeach; ?>
       <?php endif; ?>
 

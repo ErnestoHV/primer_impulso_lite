@@ -1,779 +1,911 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ofertas de Trabajo</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ofertas de Trabajo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
 
-  body {
-    font-family: 'Outfit', sans-serif;
-    background-color: #e8e8d8;
-    min-height: 100vh;
-  }
+    body {
+        font-family: 'Outfit', sans-serif;
+        background-color: #e8e8d8;
+        min-height: 100vh;
+    }
 
-  /* ───── NAVBAR ───── */
-  .navbar {
-    background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
-    padding: 14px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    position: relative;
-    z-index: 100;
-  }
+    /* ───── NAVBAR ───── */
+    .navbar {
+        background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        position: relative;
+        z-index: 100;
+    }
 
-  .logo { width: 64px; height: 64px; flex-shrink: 0; }
-  .logo svg { width: 100%; height: 100%; }
+    .logo {
+        width: 64px;
+        height: 64px;
+        flex-shrink: 0;
+    }
 
-  .search-bar {
-    flex: 1;
-    max-width: 700px;
-    background: #b5b5b5;
-    border-radius: 50px;
-    padding: 12px 22px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-  }
+    .logo svg {
+        width: 100%;
+        height: 100%;
+    }
 
-  .search-bar input {
-    border: none;
-    background: transparent;
-    font-family: 'Outfit', sans-serif;
-    font-size: 16px;
-    width: 100%;
-    outline: none;
-    color: #555;
-  }
+    .search-bar {
+        flex: 1;
+        max-width: 700px;
+        background: #b5b5b5;
+        border-radius: 50px;
+        padding: 12px 22px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
 
-  /* Avatar – ahora es clickable */
-  .avatar {
-    width: 52px;
-    height: 52px;
-    background: linear-gradient(135deg, #f5d832, #ffa500);
-    border-radius: 50%;
-    flex-shrink: 0;
-    cursor: pointer;
-    border: 3px solid rgba(255,255,255,0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 18px;
-    color: #1a1a1a;
-    transition: border-color 0.2s, transform 0.2s;
-    user-select: none;
-  }
+    .search-bar input {
+        border: none;
+        background: transparent;
+        font-family: 'Outfit', sans-serif;
+        font-size: 16px;
+        width: 100%;
+        outline: none;
+        color: #555;
+    }
 
-  .avatar:hover {
-    border-color: #f5d832;
-    transform: scale(1.05);
-  }
+    /* Avatar – ahora es clickable */
+    .avatar {
+        width: 52px;
+        height: 52px;
+        background: linear-gradient(135deg, #f5d832, #ffa500);
+        border-radius: 50%;
+        flex-shrink: 0;
+        cursor: pointer;
+        border: 3px solid rgba(255, 255, 255, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+        color: #1a1a1a;
+        transition: border-color 0.2s, transform 0.2s;
+        user-select: none;
+    }
 
-  /* ───── OVERLAY ───── */
-  .overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.35);
-    z-index: 200;
-    backdrop-filter: blur(2px);
-  }
+    .avatar:hover {
+        border-color: #f5d832;
+        transform: scale(1.05);
+    }
 
-  .overlay.active { display: block; }
+    /* ───── OVERLAY ───── */
+    .overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+        z-index: 200;
+        backdrop-filter: blur(2px);
+    }
 
-  /* ───── PANEL LATERAL ───── */
-  .profile-panel {
-    position: fixed;
-    top: 0;
-    right: -360px;          /* empieza fuera de pantalla */
-    width: 320px;
-    height: 100vh;
-    background: #f0f0e8;
-    z-index: 300;
-    display: flex;
-    flex-direction: column;
-    box-shadow: -6px 0 24px rgba(0,0,0,0.18);
-    transition: right 0.32s cubic-bezier(0.4, 0, 0.2, 1);
-    overflow: hidden;
-  }
+    .overlay.active {
+        display: block;
+    }
 
-  .profile-panel.active { right: 0; }
+    /* ───── PANEL LATERAL ───── */
+    .profile-panel {
+        position: fixed;
+        top: 0;
+        right: -360px;
+        /* empieza fuera de pantalla */
+        width: 320px;
+        height: 100vh;
+        background: #f0f0e8;
+        z-index: 300;
+        display: flex;
+        flex-direction: column;
+        box-shadow: -6px 0 24px rgba(0, 0, 0, 0.18);
+        transition: right 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow: hidden;
+    }
 
-  /* Cabecera del panel con gradiente igual al navbar */
-  .panel-header {
-    background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
-    padding: 32px 24px 28px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    position: relative;
-  }
+    .profile-panel.active {
+        right: 0;
+    }
 
-  .panel-close {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    width: 32px;
-    height: 32px;
-    border: none;
-    background: rgba(255,255,255,0.15);
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 18px;
-    transition: background 0.2s;
-  }
+    /* Cabecera del panel con gradiente igual al navbar */
+    .panel-header {
+        background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
+        padding: 32px 24px 28px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        position: relative;
+    }
 
-  .panel-close:hover { background: rgba(255,255,255,0.3); }
+    .panel-close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 32px;
+        height: 32px;
+        border: none;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 18px;
+        transition: background 0.2s;
+    }
 
-  .panel-avatar {
-    width: 62px;
-    height: 62px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #f5d832, #ffa500);
-    border: 3px solid rgba(255,255,255,0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    font-weight: 700;
-    color: #1a1a1a;
-    flex-shrink: 0;
-  }
+    .panel-close:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
 
-  .panel-user-info { overflow: hidden; }
+    .panel-avatar {
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f5d832, #ffa500);
+        border: 3px solid rgba(255, 255, 255, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        font-weight: 700;
+        color: #1a1a1a;
+        flex-shrink: 0;
+    }
 
-  .panel-user-name {
-    font-size: 18px;
-    font-weight: 700;
-    color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+    .panel-user-info {
+        overflow: hidden;
+    }
 
-  .panel-user-email {
-    font-size: 13px;
-    color: rgba(255,255,255,0.75);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-top: 2px;
-  }
+    .panel-user-name {
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 
-  .panel-user-badge {
-    display: inline-block;
-    margin-top: 6px;
-    background: #f5d832;
-    color: #1a1a1a;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 50px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
+    .panel-user-email {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.75);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 2px;
+    }
 
-  /* ── Secciones del menú ── */
-  .panel-body { flex: 1; overflow-y: auto; padding: 12px 0; }
+    .panel-user-badge {
+        display: inline-block;
+        margin-top: 6px;
+        background: #f5d832;
+        color: #1a1a1a;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 50px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
 
-  .panel-section {
-    padding: 6px 0;
-  }
+    /* ── Secciones del menú ── */
+    .panel-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px 0;
+    }
 
-  .panel-section + .panel-section {
-    border-top: 1px solid rgba(0,0,0,0.08);
-    margin-top: 6px;
-    padding-top: 10px;
-  }
+    .panel-section {
+        padding: 6px 0;
+    }
 
-  .panel-item {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 13px 24px;
-    text-decoration: none;
-    color: #1a1a1a;
-    font-size: 15px;
-    font-weight: 500;
-    border-radius: 0;
-    transition: background 0.15s;
-    cursor: pointer;
-    border: none;
-    background: none;
-    width: 100%;
-    text-align: left;
-    font-family: 'Outfit', sans-serif;
-  }
+    .panel-section+.panel-section {
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+        margin-top: 6px;
+        padding-top: 10px;
+    }
 
-  .panel-item:hover { background: rgba(0,0,0,0.05); }
+    .panel-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 13px 24px;
+        text-decoration: none;
+        color: #1a1a1a;
+        font-size: 15px;
+        font-weight: 500;
+        border-radius: 0;
+        transition: background 0.15s;
+        cursor: pointer;
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: left;
+        font-family: 'Outfit', sans-serif;
+    }
 
-  /* Item activo / resaltado */
-  .panel-item.active-item {
-    background: rgba(245, 216, 50, 0.2);
-    border-left: 3px solid #f5d832;
-    padding-left: 21px;
-    color: #1a1a1a;
-    font-weight: 600;
-  }
+    .panel-item:hover {
+        background: rgba(0, 0, 0, 0.05);
+    }
 
-  .panel-item-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: rgba(0,0,0,0.06);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
+    /* Item activo / resaltado */
+    .panel-item.active-item {
+        background: rgba(245, 216, 50, 0.2);
+        border-left: 3px solid #f5d832;
+        padding-left: 21px;
+        color: #1a1a1a;
+        font-weight: 600;
+    }
 
-  .active-item .panel-item-icon {
-    background: rgba(245, 216, 50, 0.35);
-  }
+    .panel-item-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.06);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
 
-  /* Icono de cerrar sesión en rojo suave */
-  .item-logout .panel-item-icon { background: rgba(192, 57, 43, 0.1); }
-  .item-logout { color: #c0392b; }
-  .item-logout:hover { background: rgba(192, 57, 43, 0.06); }
+    .active-item .panel-item-icon {
+        background: rgba(245, 216, 50, 0.35);
+    }
 
-  /* ───── CONTENIDO PRINCIPAL ───── */
-  .content {
-    display: flex;
-    justify-content: center;
-    padding: 32px 16px 80px;
-  }
+    /* Icono de cerrar sesión en rojo suave */
+    .item-logout .panel-item-icon {
+        background: rgba(192, 57, 43, 0.1);
+    }
 
-  .feed {
-    width: 100%;
-    max-width: 560px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
+    .item-logout {
+        color: #c0392b;
+    }
 
-  /* ───── CARDS ───── */
-  .card {
-    background: #f0f0e8;
-    border-radius: 12px;
-    padding: 20px;
-    position: relative;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
-  }
+    .item-logout:hover {
+        background: rgba(192, 57, 43, 0.06);
+    }
 
-  .card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 14px;
-  }
+    /* ───── CONTENIDO PRINCIPAL ───── */
+    .content {
+        display: flex;
+        justify-content: center;
+        padding: 32px 16px 80px;
+    }
 
-  .status-dot { width: 38px; height: 38px; border-radius: 50%; }
-  .dot-red    { background: #c0392b; }
-  .dot-blue   { background: #3b82f6; }
-  .dot-green  { background: #22c55e; }
-  .dot-orange { background: #f97316; }
+    .feed {
+        width: 100%;
+        max-width: 560px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
 
-  .info-btn {
-    width: 34px; height: 34px;
-    border-radius: 50%;
-    border: 2.5px solid #f5d832;
-    background: transparent;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; color: #f5d832; font-weight: 700; font-size: 15px;
-  }
+    /* ───── CARDS ───── */
+    .card {
+        background: #f0f0e8;
+        border-radius: 12px;
+        padding: 20px;
+        position: relative;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+    }
 
-  .card h2 { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-bottom: 10px; }
-  .card-body { font-size: 13px; color: #555; line-height: 1.55; margin-bottom: 14px; }
+    .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
 
-  .img-placeholder {
-    width: 100%; height: 220px;
-    border-radius: 6px; margin-bottom: 16px;
-    background: linear-gradient(160deg, #b0bec5 0%, #78909c 40%, #546e7a 100%);
-    position: relative; overflow: hidden;
-  }
+    .status-dot {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+    }
 
-  .img-placeholder::before {
-    content: '';
-    position: absolute; inset: 0;
-    background:
-      repeating-linear-gradient(90deg,  rgba(255,255,255,0.08) 0px, rgba(255,255,255,0.08) 1px, transparent 1px, transparent 60px),
-      repeating-linear-gradient(180deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 60px);
-  }
+    .dot-red {
+        background: #c0392b;
+    }
 
-  .action-buttons { display: flex; justify-content: space-between; gap: 12px; }
+    .dot-blue {
+        background: #3b82f6;
+    }
 
-  .btn {
-    flex: 1; padding: 10px 16px; border-radius: 8px; border: none;
-    background: #f5d832; color: #1a1a1a;
-    font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 600;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-    gap: 8px; transition: background 0.2s, transform 0.1s; text-decoration: none;
-  }
-  .btn:hover { background: #e8cc1a; transform: translateY(-1px); }
+    .dot-green {
+        background: #22c55e;
+    }
 
-  .card-peek {
-    background: #f0f0e8; border-radius: 12px; padding: 20px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
-  }
-  .card-peek h2 { font-size: 22px; font-weight: 600; color: #1a1a1a; margin-top: 14px; }
+    .dot-orange {
+        background: #f97316;
+    }
 
-  /* FAB */
-  .fab {
-    position: fixed; bottom: 28px; right: 28px;
-    width: 60px; height: 60px;
-    background: #f5d832; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.2);
-    cursor: pointer; border: none; transition: transform 0.2s;
-  }
-  .fab:hover { transform: scale(1.08); }
+    .info-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 2.5px solid #f5d832;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #f5d832;
+        font-weight: 700;
+        font-size: 15px;
+    }
 
-  /* ── Semáforo: botón en tarjeta ── */
-  .btn-semaforo {
-      background: #1a1a1a;
-      color: #f5d832;
-      border: 2px solid #f5d832;
-  }
-  .btn-semaforo:hover {
-      background: #f5d832;
-      color: #1a1a1a;
-      border-radius: 8px;
-      box-shadow: 0 0 12px rgba(245,216,50,0.4);
-  }
+    .card h2 {
+        font-size: 22px;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin-bottom: 10px;
+    }
 
+    .card-body {
+        font-size: 13px;
+        color: #555;
+        line-height: 1.55;
+        margin-bottom: 14px;
+    }
 
-</style>
+    .img-placeholder {
+        width: 100%;
+        height: 220px;
+        border-radius: 6px;
+        margin-bottom: 16px;
+        background: linear-gradient(160deg, #b0bec5 0%, #78909c 40%, #546e7a 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .img-placeholder::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+            repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0px, rgba(255, 255, 255, 0.08) 1px, transparent 1px, transparent 60px),
+            repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0px, rgba(255, 255, 255, 0.06) 1px, transparent 1px, transparent 60px);
+    }
+
+    .action-buttons {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: none;
+        background: #f5d832;
+        color: #1a1a1a;
+        font-family: 'Outfit', sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: background 0.2s, transform 0.1s;
+        text-decoration: none;
+    }
+
+    .btn:hover {
+        background: #e8cc1a;
+        transform: translateY(-1px);
+    }
+
+    .card-peek {
+        background: #f0f0e8;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+    }
+
+    .card-peek h2 {
+        font-size: 22px;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin-top: 14px;
+    }
+
+    /* FAB */
+    .fab {
+        position: fixed;
+        bottom: 28px;
+        right: 28px;
+        width: 60px;
+        height: 60px;
+        background: #f5d832;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+        cursor: pointer;
+        border: none;
+        transition: transform 0.2s;
+    }
+
+    .fab:hover {
+        transform: scale(1.08);
+    }
+
+    /* ── Semáforo: botón en tarjeta ── */
+    .btn-semaforo {
+        background: #1a1a1a;
+        color: #f5d832;
+        border: 2px solid #f5d832;
+    }
+
+    .btn-semaforo:hover {
+        background: #f5d832;
+        color: #1a1a1a;
+        border-radius: 8px;
+        box-shadow: 0 0 12px rgba(245, 216, 50, 0.4);
+    }
+    </style>
 </head>
+
 <body>
 
-<!-- ═══════════════════════════════════════════
+    <!-- ═══════════════════════════════════════════
      OVERLAY (fondo oscuro al abrir el panel)
 ════════════════════════════════════════════ -->
-<div class="overlay" id="overlay" onclick="closePannel()"></div>
+    <div class="overlay" id="overlay" onclick="closePannel()"></div>
 
-<!-- ═══════════════════════════════════════════
+    <!-- ═══════════════════════════════════════════
      PANEL LATERAL DE PERFIL
 ════════════════════════════════════════════ -->
-<aside class="profile-panel" id="profilePanel">
+    <aside class="profile-panel" id="profilePanel">
 
-  <!-- Cabecera -->
-  <div class="panel-header">
-    <button class="panel-close" onclick="closePannel()" aria-label="Cerrar">✕</button>
+        <!-- Cabecera -->
+        <div class="panel-header">
+            <button class="panel-close" onclick="closePannel()" aria-label="Cerrar">✕</button>
 
-    <div class="panel-avatar" style="<?= !empty($egresado['foto_perfil']) ? 'padding:0; overflow:hidden;' : '' ?>">
-      <?php if (!empty($egresado['foto_perfil'])): ?>
-        <img src="<?= base_url('uploads/fotos/' . esc((string)($egresado['foto_perfil'] ?? ''))) ?>"
-         alt="Foto de perfil"
-         style="width:100%; height:100%; object-fit:cover;">
-      <?php else: ?>
-        <?php
+            <div class="panel-avatar"
+                style="<?= !empty($egresado['foto_perfil']) ? 'padding:0; overflow:hidden;' : '' ?>">
+                <?php if (!empty($egresado['foto_perfil'])): ?>
+                <img src="<?= base_url('uploads/fotos/' . esc((string)($egresado['foto_perfil'] ?? ''))) ?>"
+                    alt="Foto de perfil" style="width:100%; height:100%; object-fit:cover;">
+                <?php else: ?>
+                <?php
           $nombre = session()->get('nombre_u') ?? '';
           echo $nombre ? strtoupper(mb_substr($nombre, 0, 1)) : '?';
         ?>
-      <?php endif; ?>
-    </div>
+                <?php endif; ?>
+            </div>
 
-    <div class="panel-user-info">
-      <div class="panel-user-name">
-        <?= esc(session()->get('nombre_u') . ' ' . session()->get('apellido_pa')) ?>
-      </div>
-      <div class="panel-user-email">
-        <?= esc((string)(session()->get('correo') ?? '')) ?>
-      </div>
-      <span class="panel-user-badge">
-        <?= esc((string)(session()->get('tipo_usuario') ?? 'Egresado')) ?>
-      </span>
-    </div>
-  </div>
-
-  <!-- Cuerpo del menú -->
-  <div class="panel-body">
-
-    <!-- Sección principal -->
-    <div class="panel-section">
-      <a href="<?= base_url('egresado/aterrizaje') ?>" class="panel-item active-item">
-        <div class="panel-item-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-            <polyline points="9 22 9 12 15 12 15 22"/>
-          </svg>
+            <div class="panel-user-info">
+                <div class="panel-user-name">
+                    <?= esc(session()->get('nombre_u') . ' ' . session()->get('apellido_pa')) ?>
+                </div>
+                <div class="panel-user-email">
+                    <?= esc((string)(session()->get('correo') ?? '')) ?>
+                </div>
+                <span class="panel-user-badge">
+                    <?= esc((string)(session()->get('tipo_usuario') ?? 'Egresado')) ?>
+                </span>
+            </div>
         </div>
-        Inicio
-      </a>
 
-      <a href="perfil" class="panel-item">
-        <div class="panel-item-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
-          </svg>
-        </div>
-        Mi perfil
-      </a>
+        <!-- Cuerpo del menú -->
+        <div class="panel-body">
 
-      <a href="postulaciones" class="panel-item">
-        <div class="panel-item-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-            <polyline points="10 9 9 9 8 9"/>
-          </svg>
-        </div>
-        Mis postulaciones
-      </a>
+            <!-- Sección principal -->
+            <div class="panel-section">
+                <a href="<?= base_url('egresado/aterrizaje') ?>" class="panel-item active-item">
+                    <div class="panel-item-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg>
+                    </div>
+                    Inicio
+                </a>
 
-      <a href="configuracion" class="panel-item">
-        <div class="panel-item-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-          </svg>
-        </div>
-        Configuración
-      </a>
-    </div>
+                <a href="perfil" class="panel-item">
+                    <div class="panel-item-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                        </svg>
+                    </div>
+                    Mi perfil
+                </a>
+
+                <a href="postulaciones" class="panel-item">
+                    <div class="panel-item-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" y1="13" x2="8" y2="13" />
+                            <line x1="16" y1="17" x2="8" y2="17" />
+                            <polyline points="10 9 9 9 8 9" />
+                        </svg>
+                    </div>
+                    Mis postulaciones
+                </a>
+
+                <a href="configuracion" class="panel-item">
+                    <div class="panel-item-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                        </svg>
+                    </div>
+                    Configuración
+                </a>
+            </div>
 
 
-    <!-- Sección cerrar sesión -->
-    <div class="panel-section">
-      <a href="<?= base_url('LoginController/logOut') ?>" class="panel-item item-logout">
-        <div class="panel-item-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-            <polyline points="16 17 21 12 16 7"/>
-            <line x1="21" y1="12" x2="9" y2="12"/>
-          </svg>
-        </div>
-        Cerrar sesión
-      </a>
-    </div>
+            <!-- Sección cerrar sesión -->
+            <div class="panel-section">
+                <a href="<?= base_url('LoginController/logOut') ?>" class="panel-item item-logout">
+                    <div class="panel-item-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2.2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg>
+                    </div>
+                    Cerrar sesión
+                </a>
+            </div>
 
-  </div><!-- /panel-body -->
-</aside>
+        </div><!-- /panel-body -->
+    </aside>
 
-<!-- ═══════════════════════════════════════════
+    <!-- ═══════════════════════════════════════════
      NAVBAR
 ════════════════════════════════════════════ -->
-<nav class="navbar">
-  <div class="logo">
-    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="80" height="80" rx="12" fill="white"/>
-    </svg>
-  </div>
+    <nav class="navbar">
+        <div class="logo">
+            <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="80" height="80" rx="12" fill="white" />
+            </svg>
+        </div>
 
-  <div class="search-bar">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8a200" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-    </svg>
-    <input type="text" placeholder="Buscar ofertas...">
-  </div>
+        <div class="search-bar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8a200" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input type="text" placeholder="Buscar ofertas...">
+        </div>
 
-  <!-- Avatar clickable -->
-  <div class="avatar" id="avatarBtn" onclick="openPanel()" title="Ver perfil">
-    <?php if (!empty($egresado['foto_perfil'])): ?>
-      <img src="<?= base_url('uploads/fotos/' . esc((string)($egresado['foto_perfil'] ?? ''))) ?>"
-          alt="Foto de perfil"
-          style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
-    <?php else: ?>
-      <?php
+        <!-- Avatar clickable -->
+        <div class="avatar" id="avatarBtn" onclick="openPanel()" title="Ver perfil">
+            <?php if (!empty($egresado['foto_perfil'])): ?>
+            <img src="<?= base_url('uploads/fotos/' . esc((string)($egresado['foto_perfil'] ?? ''))) ?>"
+                alt="Foto de perfil" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">
+            <?php else: ?>
+            <?php
         $nombre = session()->get('nombre_u') ?? '';
         echo $nombre ? strtoupper(mb_substr($nombre, 0, 1)) : '?';
       ?>
-    <?php endif; ?>
-  </div>
-</nav>
+            <?php endif; ?>
+        </div>
+    </nav>
 
-<!-- ═══════════════════════════════════════════
+    <!-- ═══════════════════════════════════════════
      CONTENIDO PRINCIPAL
 ════════════════════════════════════════════ -->
-<div class="content">
-  <div class="feed">
-<?php $ofertas = $ofertas ?? []; ?>
-<?php foreach($ofertas as $oferta): ?>
+    <div class="content">
+        <div class="feed">
+            <?php $ofertas = $ofertas ?? []; ?>
+            <?php foreach($ofertas as $oferta): ?>
 
-<div class="card">
+            <div class="card">
 
-  <!-- Encabezado compacto: estado + fecha -->
-  <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-    <div class="status-dot dot-green"></div>
-    <span style="font-size:12px; color:#888;">
-      <?= date('d M Y', strtotime($oferta['fecha_publicacion'])) ?>
-    </span>
-  </div>
+                <!-- Encabezado compacto: estado + fecha -->
+                <div class="card-header"
+                    style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <div class="status-dot dot-green"></div>
+                    <span style="font-size:12px; color:#888;">
+                        <?= date('d M Y', strtotime($oferta['fecha_publicacion'])) ?>
+                    </span>
+                </div>
 
-  <!-- Título -->
-  <h2 style="font-size:16px; font-weight:700; margin-bottom:6px;">
-    <?= esc($oferta['titulo']) ?>
-  </h2>
+                <!-- Título -->
+                <h2 style="font-size:16px; font-weight:700; margin-bottom:6px;">
+                    <?= esc($oferta['titulo']) ?>
+                </h2>
 
-  <!-- Chips de info esencial -->
-  <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-    <?php if (!empty($oferta['ubicacion'])): ?>
-      <span style="background:#e8e8d8; border-radius:20px; padding:3px 10px; font-size:12px;">
-        📍 <?= esc($oferta['ubicacion']) ?>
-      </span>
-    <?php endif; ?>
-    <?php if (!empty($oferta['modalidad'])): ?>
-      <span style="background:#e8e8d8; border-radius:20px; padding:3px 10px; font-size:12px;">
-        💼 <?= esc($oferta['modalidad']) ?>
-      </span>
-    <?php endif; ?>
-    <?php if (!empty($oferta['salario'])): ?>
-      <span style="background:#e8e8d8; border-radius:20px; padding:3px 10px; font-size:12px;">
-        💰 <?= esc($oferta['salario']) ?>
-      </span>
-    <?php endif; ?>
-  </div>
+                <!-- Chips de info esencial -->
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+                    <?php if (!empty($oferta['ubicacion'])): ?>
+                    <span style="background:#e8e8d8; border-radius:20px; padding:3px 10px; font-size:12px;">
+                        📍 <?= esc($oferta['ubicacion']) ?>
+                    </span>
+                    <?php endif; ?>
+                    <?php if (!empty($oferta['modalidad'])): ?>
+                    <span style="background:#e8e8d8; border-radius:20px; padding:3px 10px; font-size:12px;">
+                        💼 <?= esc($oferta['modalidad']) ?>
+                    </span>
+                    <?php endif; ?>
+                    <?php if (!empty($oferta['salario'])): ?>
+                    <span style="background:#e8e8d8; border-radius:20px; padding:3px 10px; font-size:12px;">
+                        💰 <?= esc($oferta['salario']) ?>
+                    </span>
+                    <?php endif; ?>
+                </div>
 
-  <!-- Descripción corta con line-clamp (máx 2 líneas) -->
-  <p style="font-size:13px; color:#555; line-height:1.5;
+                <!-- Descripción corta con line-clamp (máx 2 líneas) -->
+                <p style="font-size:13px; color:#555; line-height:1.5;
             display:-webkit-box; -webkit-line-clamp:2;
             -webkit-box-orient:vertical; overflow:hidden;">
-    <?= esc($oferta['descripcion']) ?>
-  </p>
+                    <?= esc($oferta['descripcion']) ?>
+                </p>
 
-  <!-- Botones -->
-  <div class="action-buttons" style="margin-top:12px;">
-    <a href="<?= base_url('egresado/detalle_oferta/'.$oferta['id_oferta']) ?>" class="btn">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-           stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-      </svg>
-      Más información
-    </a>
-    <a href="<?= base_url('egresado/detalle_oferta/'.$oferta['id_oferta']) ?>" class="btn btn-dark">
-      Verificar compatibilidad
-    </a>
-  </div>
+                <!-- Botones -->
+                <div class="action-buttons" style="margin-top:12px;">
+                    <a href="<?= base_url('egresado/detalle_oferta/'.$oferta['id_oferta']) ?>" class="btn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        Más información
+                    </a>
+                    <a href="<?= base_url('egresado/detalle_oferta/'.$oferta['id_oferta']) ?>" class="btn btn-dark">
+                        Verificar compatibilidad
+                    </a>
+                </div>
 
-</div>
+            </div>
 
-<?php endforeach; ?>
+            <?php endforeach; ?>
 
-<!-- ══════════════════════════════
+            <!-- ══════════════════════════════
      MODAL SEMÁFORO
 ══════════════════════════════ -->
-<div id="semaforoBackdrop" style="
+            <div id="semaforoBackdrop" style="
     display:none; position:fixed; inset:0;
     background:rgba(0,0,0,0.55); backdrop-filter:blur(4px);
     z-index:9999; align-items:flex-start; justify-content:center;
     overflow-y:auto; padding:24px 16px;">
 
-    <div id="semaforoModal" style="
+                <div id="semaforoModal" style="
         background:#f0f0e8; border-radius:16px;
         padding:36px 32px 28px; width:100%; max-width:480px;
         margin:auto; box-shadow:0 24px 60px rgba(0,0,0,0.3);
         position:relative;">
 
-        <button onclick="cerrarSemaforo()" style="
+                    <button onclick="cerrarSemaforo()" style="
             position:absolute; top:14px; right:14px;
             background:rgba(0,0,0,0.08); border:none;
             border-radius:50%; width:32px; height:32px;
             font-size:16px; cursor:pointer; color:#333;">X</button>
 
-        <p id="smTituloOferta" style="font-size:12px; font-weight:700; color:#888;
+                    <p id="smTituloOferta" style="font-size:12px; font-weight:700; color:#888;
             text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;"></p>
-        <h3 style="font-size:20px; font-weight:700; color:#1a1a1a; margin-bottom:24px;">
-            Semaforo de Compatibilidad
-        </h3>
+                    <h3 style="font-size:20px; font-weight:700; color:#1a1a1a; margin-bottom:24px;">
+                        Semaforo de Compatibilidad
+                    </h3>
 
-        <div id="smCargando" style="text-align:center; padding:24px 0;">
-            <div style="width:56px; height:56px; border:5px solid #e0e0e0;
+                    <div id="smCargando" style="text-align:center; padding:24px 0;">
+                        <div style="width:56px; height:56px; border:5px solid #e0e0e0;
                         border-top-color:#f5d832; border-radius:50%;
                         animation:smSpin 0.9s linear infinite;
                         margin:0 auto 16px;"></div>
-            <p style="color:#555; font-size:15px;">Analizando tu perfil con la oferta...</p>
-        </div>
+                        <p style="color:#555; font-size:15px;">Analizando tu perfil con la oferta...</p>
+                    </div>
 
-        <div id="smResultado" style="display:none;">
-            <div style="text-align:center; margin-bottom:20px;">
-                <div id="smCirculo" style="width:110px; height:110px; border-radius:50%;
+                    <div id="smResultado" style="display:none;">
+                        <div style="text-align:center; margin-bottom:20px;">
+                            <div id="smCirculo" style="width:110px; height:110px; border-radius:50%;
                     display:flex; flex-direction:column; align-items:center;
                     justify-content:center; margin:0 auto; border:6px solid transparent;
                     box-shadow:0 4px 20px rgba(0,0,0,0.15);">
-                    <span id="smPorcentaje" style="font-size:30px; font-weight:800;"></span>
-                    <span style="font-size:11px; font-weight:600; color:#fff; opacity:0.85;">compatibilidad</span>
-                </div>
-                <p id="smTituloRes" style="font-size:16px; font-weight:700;
+                                <span id="smPorcentaje" style="font-size:30px; font-weight:800;"></span>
+                                <span
+                                    style="font-size:11px; font-weight:600; color:#fff; opacity:0.85;">compatibilidad</span>
+                            </div>
+                            <p id="smTituloRes" style="font-size:16px; font-weight:700;
                     color:#1a1a1a; margin-top:14px;"></p>
-            </div>
+                        </div>
 
-            <p id="smResumen" style="font-size:14px; color:#555; line-height:1.6;
+                        <p id="smResumen" style="font-size:14px; color:#555; line-height:1.6;
                 background:rgba(0,0,0,0.04); border-radius:8px;
                 padding:12px 14px; margin-bottom:18px;"></p>
 
-            <div style="margin-bottom:14px;">
-                <p style="font-size:12px; font-weight:700; color:#0a6640;
+                        <div style="margin-bottom:14px;">
+                            <p style="font-size:12px; font-weight:700; color:#0a6640;
                     text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">
-                    A tu favor
-                </p>
-                <ul id="smFavor" style="list-style:none; padding:0; margin:0;
+                                A tu favor
+                            </p>
+                            <ul id="smFavor" style="list-style:none; padding:0; margin:0;
                     display:flex; flex-direction:column; gap:6px;"></ul>
-            </div>
+                        </div>
 
-            <div>
-                <p style="font-size:12px; font-weight:700; color:#8b3a0f;
+                        <div>
+                            <p style="font-size:12px; font-weight:700; color:#8b3a0f;
                     text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">
-                    Areas a fortalecer
-                </p>
-                <ul id="smMejorar" style="list-style:none; padding:0; margin:0;
+                                Areas a fortalecer
+                            </p>
+                            <ul id="smMejorar" style="list-style:none; padding:0; margin:0;
                     display:flex; flex-direction:column; gap:6px;"></ul>
-            </div>
+                        </div>
 
-            <a id="smBtnPostular" href="#" style="display:block; text-align:center;
+                        <a id="smBtnPostular" href="#" style="display:block; text-align:center;
                 margin-top:22px; padding:13px; border-radius:8px;
                 font-size:15px; font-weight:700; text-decoration:none;
                 transition:opacity 0.2s;">
-                Ir a postularme
-            </a>
-        </div>
+                            Ir a postularme
+                        </a>
+                    </div>
 
-        <div id="smError" style="display:none; text-align:center; padding:16px 0;">
-            <p style="color:#c0392b; font-size:14px;" id="smErrorMsg"></p>
-            <button onclick="cerrarSemaforo()" style="margin-top:12px; padding:10px 24px;
+                    <div id="smError" style="display:none; text-align:center; padding:16px 0;">
+                        <p style="color:#c0392b; font-size:14px;" id="smErrorMsg"></p>
+                        <button onclick="cerrarSemaforo()" style="margin-top:12px; padding:10px 24px;
                 background:#1a1a1a; color:white; border:none; border-radius:8px; cursor:pointer;">
-                Cerrar
-            </button>
-        </div>
-    </div>
-</div>
+                            Cerrar
+                        </button>
+                    </div>
+                </div>
+            </div>
 
-<style>
-@keyframes smSpin { to { transform: rotate(360deg); } }
-</style>
+            <style>
+            @keyframes smSpin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+            </style>
 
-<script>
-  const BASE_URL  = '<?= base_url() ?>';
-  const COLORES = {
-      verde:    { bg: '#16a34a' },
-      amarillo: { bg: '#d97706' },
-      rojo:     { bg: '#dc2626' },
-  };
+            <script>
+            const BASE_URL = '<?= base_url() ?>';
+            const COLORES = {
+                verde: {
+                    bg: '#16a34a'
+                },
+                amarillo: {
+                    bg: '#d97706'
+                },
+                rojo: {
+                    bg: '#dc2626'
+                },
+            };
 
-  function abrirSemaforo(idOferta, tituloOferta) {
-      document.getElementById('smTituloOferta').textContent = tituloOferta;
-      document.getElementById('smCargando').style.display   = 'block';
-      document.getElementById('smResultado').style.display  = 'none';
-      document.getElementById('smError').style.display      = 'none';
+            function abrirSemaforo(idOferta, tituloOferta) {
+                document.getElementById('smTituloOferta').textContent = tituloOferta;
+                document.getElementById('smCargando').style.display = 'block';
+                document.getElementById('smResultado').style.display = 'none';
+                document.getElementById('smError').style.display = 'none';
 
-      const backdrop = document.getElementById('semaforoBackdrop');
-      backdrop.style.display = 'flex';
-      backdrop.scrollTop = 0;
-      document.body.style.overflow = 'hidden';
+                const backdrop = document.getElementById('semaforoBackdrop');
+                backdrop.style.display = 'flex';
+                backdrop.scrollTop = 0;
+                document.body.style.overflow = 'hidden';
 
-      fetch(`${BASE_URL}egresado/semaforo/${idOferta}`, {
-          method: 'POST',
-          headers: {
-              'Content-Type': 'application/json',
-              'X-Requested-With': 'XMLHttpRequest',
-          },
-      })
-      .then(res => res.json())
-      .then(data => {
-          if (data.error) throw new Error(data.error);
-          mostrarResultado(data, idOferta);
-      })
-      .catch(err => {
-          document.getElementById('smCargando').style.display = 'none';
-          document.getElementById('smError').style.display    = 'block';
-          document.getElementById('smErrorMsg').textContent   =
-              err.message || 'Ocurrio un error inesperado.';
-      });
-  }
+                fetch(`${BASE_URL}egresado/semaforo/${idOferta}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.error) throw new Error(data.error);
+                        mostrarResultado(data, idOferta);
+                    })
+                    .catch(err => {
+                        document.getElementById('smCargando').style.display = 'none';
+                        document.getElementById('smError').style.display = 'block';
+                        document.getElementById('smErrorMsg').textContent =
+                            err.message || 'Ocurrio un error inesperado.';
+                    });
+            }
 
-  function mostrarResultado(data, idOferta) {
-      const nivel  = data.nivel || 'rojo';
-      const color  = COLORES[nivel] || COLORES.rojo;
+            function mostrarResultado(data, idOferta) {
+                const nivel = data.nivel || 'rojo';
+                const color = COLORES[nivel] || COLORES.rojo;
 
-      const circulo = document.getElementById('smCirculo');
-      circulo.style.background  = color.bg;
-      circulo.style.borderColor = color.bg;
+                const circulo = document.getElementById('smCirculo');
+                circulo.style.background = color.bg;
+                circulo.style.borderColor = color.bg;
 
-      const pct = document.getElementById('smPorcentaje');
-      pct.textContent = data.porcentaje + '%';
-      pct.style.color = '#fff';
+                const pct = document.getElementById('smPorcentaje');
+                pct.textContent = data.porcentaje + '%';
+                pct.style.color = '#fff';
 
-      document.getElementById('smTituloRes').textContent = data.titulo  || '';
-      document.getElementById('smResumen').textContent   = data.resumen || '';
+                document.getElementById('smTituloRes').textContent = data.titulo || '';
+                document.getElementById('smResumen').textContent = data.resumen || '';
 
-      const ulFavor = document.getElementById('smFavor');
-      ulFavor.innerHTML = '';
-      (data.puntos_favor || []).forEach(p => {
-          ulFavor.innerHTML +=
-              `<li style="background:#f0fdf4; border-radius:6px;
+                const ulFavor = document.getElementById('smFavor');
+                ulFavor.innerHTML = '';
+                (data.puntos_favor || []).forEach(p => {
+                    ulFavor.innerHTML +=
+                        `<li style="background:#f0fdf4; border-radius:6px;
                           padding:8px 12px; font-size:13px; color:#14532d;">${p}</li>`;
-      });
+                });
 
-      const ulMejorar = document.getElementById('smMejorar');
-      ulMejorar.innerHTML = '';
-      (data.puntos_mejorar || []).forEach(p => {
-          ulMejorar.innerHTML +=
-              `<li style="background:#fff7ed; border-radius:6px;
+                const ulMejorar = document.getElementById('smMejorar');
+                ulMejorar.innerHTML = '';
+                (data.puntos_mejorar || []).forEach(p => {
+                    ulMejorar.innerHTML +=
+                        `<li style="background:#fff7ed; border-radius:6px;
                           padding:8px 12px; font-size:13px; color:#7c2d12;">${p}</li>`;
-      });
+                });
 
-      const btn = document.getElementById('smBtnPostular');
-      const textos = {
-          verde:    'Postularme ahora',
-          amarillo: 'Postularme de todas formas',
-          rojo:     'Ver como mejorar mi perfil',
-      };
-      btn.textContent    = textos[nivel] || 'Ver mas';
-      btn.href           = nivel === 'rojo'
-          ? `${BASE_URL}egresado/perfil`
-          : `${BASE_URL}egresado/postulacion/${idOferta}`;
-      btn.style.background = color.bg;
-      btn.style.color      = '#fff';
+                const btn = document.getElementById('smBtnPostular');
+                const textos = {
+                    verde: 'Postularme ahora',
+                    amarillo: 'Postularme de todas formas',
+                    rojo: 'Ver como mejorar mi perfil',
+                };
+                btn.textContent = textos[nivel] || 'Ver mas';
+                btn.href = nivel === 'rojo' ?
+                    `${BASE_URL}egresado/perfil` :
+                    `${BASE_URL}egresado/postulacion/${idOferta}`;
+                btn.style.background = color.bg;
+                btn.style.color = '#fff';
 
-      document.getElementById('smCargando').style.display  = 'none';
-      document.getElementById('smResultado').style.display = 'block';
-  }
+                document.getElementById('smCargando').style.display = 'none';
+                document.getElementById('smResultado').style.display = 'block';
+            }
 
-  function cerrarSemaforo() {
-      document.getElementById('semaforoBackdrop').style.display = 'none';
-      document.body.style.overflow = '';
-  }
+            function cerrarSemaforo() {
+                document.getElementById('semaforoBackdrop').style.display = 'none';
+                document.body.style.overflow = '';
+            }
 
-  document.getElementById('semaforoBackdrop')
-          .addEventListener('click', function(e) {
-      if (e.target === this) cerrarSemaforo();
-  });
+            document.getElementById('semaforoBackdrop')
+                .addEventListener('click', function(e) {
+                    if (e.target === this) cerrarSemaforo();
+                });
 
-  document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') cerrarSemaforo();
-  });
-</script>
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape') cerrarSemaforo();
+            });
+            </script>
 
-<script>
-  function openPanel() {
-    document.getElementById('profilePanel').classList.add('active');
-    document.getElementById('overlay').classList.add('active');
-    document.body.style.overflow = 'hidden'; // evita scroll del fondo
-  }
+            <script>
+            function openPanel() {
+                document.getElementById('profilePanel').classList.add('active');
+                document.getElementById('overlay').classList.add('active');
+                document.body.style.overflow = 'hidden'; // evita scroll del fondo
+            }
 
-  function closePannel() {
-    document.getElementById('profilePanel').classList.remove('active');
-    document.getElementById('overlay').classList.remove('active');
-    document.body.style.overflow = '';
-  }
+            function closePannel() {
+                document.getElementById('profilePanel').classList.remove('active');
+                document.getElementById('overlay').classList.remove('active');
+                document.body.style.overflow = '';
+            }
 
-  // Cierra el panel con la tecla Escape
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closePannel();
-  });
-</script>
+            // Cierra el panel con la tecla Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') closePannel();
+            });
+            </script>
 
 </body>
+
 </html>

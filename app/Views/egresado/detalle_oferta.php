@@ -1,245 +1,272 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Detalle de Oferta</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Oferta</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
 
-body {
-  font-family: 'Outfit', sans-serif;
-  background-color: #e8e8d8;
-  min-height: 100vh;
-}
+    body {
+        font-family: 'Outfit', sans-serif;
+        background-color: #e8e8d8;
+        min-height: 100vh;
+    }
 
-.navbar {
-  background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
-  padding: 14px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+    .navbar {
+        background: linear-gradient(135deg, #13BD92 0%, #2a5bd4 60%, #361e85 100%);
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
 
-.search-bar {
-  flex: 1;
-  max-width: 700px;
-  background: #b5b5b5;
-  border-radius: 50px;
-  padding: 12px 22px;
-}
+    .search-bar {
+        flex: 1;
+        max-width: 700px;
+        background: #b5b5b5;
+        border-radius: 50px;
+        padding: 12px 22px;
+    }
 
-.search-bar input {
-  border: none;
-  background: transparent;
-  width: 100%;
-  outline: none;
-}
+    .search-bar input {
+        border: none;
+        background: transparent;
+        width: 100%;
+        outline: none;
+    }
 
-.avatar {
-  width: 52px;
-  height: 52px;
-  background: #ebebeb;
-  border-radius: 50%;
-}
+    .avatar {
+        width: 52px;
+        height: 52px;
+        background: #ebebeb;
+        border-radius: 50%;
+    }
 
-.back-button {
-  background: #f5d832;
-  border-radius: 50px;
-  padding: 8px 16px;
-  text-decoration: none;
-  color: black;
-  font-weight: 600;
-}
+    .back-button {
+        background: #f5d832;
+        border-radius: 50px;
+        padding: 8px 16px;
+        text-decoration: none;
+        color: black;
+        font-weight: 600;
+    }
 
-.content {
-  max-width: 800px;
-  margin: 32px auto;
-}
+    .content {
+        max-width: 800px;
+        margin: 32px auto;
+    }
 
-.detail-card {
-  background: #f0f0e8;
-  border-radius: 12px;
-  padding: 32px;
-}
+    .detail-card {
+        background: #f0f0e8;
+        border-radius: 12px;
+        padding: 32px;
+    }
 
-.detail-header {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 24px;
-}
+    .detail-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 24px;
+    }
 
-.status-badge {
-  padding: 8px 16px;
-  border-radius: 50px;
-  color: white;
-}
+    .status-badge {
+        padding: 8px 16px;
+        border-radius: 50px;
+        color: white;
+    }
 
-.status-activa { background: #22c55e; }
-.status-pronto { background: #f97316; }
-.status-cerrada { background: #c0392b; }
+    .status-activa {
+        background: #22c55e;
+    }
 
-.detail-title {
-  font-size: 32px;
-  margin-bottom: 16px;
-}
+    .status-pronto {
+        background: #f97316;
+    }
 
-.offer-desc { font-size: 16px; line-height: 1.6; color: #333; margin-bottom: 24px; white-space: pre-wrap; }
+    .status-cerrada {
+        background: #c0392b;
+    }
 
-.company-info {
-  display: flex;
-  gap: 16px;
-  margin-bottom: 24px;
-}
+    .detail-title {
+        font-size: 32px;
+        margin-bottom: 16px;
+    }
 
-.company-logo img {
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
-}
+    .offer-desc {
+        font-size: 16px;
+        line-height: 1.6;
+        color: #333;
+        margin-bottom: 24px;
+        white-space: pre-wrap;
+    }
 
-.job-details-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-  margin: 20px 0;
-}
+    .company-info {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
 
-.section-title {
-  margin: 20px 0;
-}
+    .company-logo img {
+        width: 64px;
+        height: 64px;
+        border-radius: 12px;
+    }
 
-.requirements-list {
-  list-style: none;
-}
+    .job-details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin: 20px 0;
+    }
 
-.requirements-list li::before {
-  content: "✓ ";
-  color: green;
-}
+    .section-title {
+        margin: 20px 0;
+    }
 
-.btn {
-  padding: 12px;
-  border-radius: 8px;
-  text-decoration: none;
-}
+    .requirements-list {
+        list-style: none;
+    }
 
-.btn-primary {
-  background: #13BD92;
-  color: white;
-}
-.action-buttons {
-  margin-top: 32px;
-  padding-top: 20px;
-  border-top: 2px solid rgba(0,0,0,0.1);
-}
+    .requirements-list li::before {
+        content: "✓ ";
+        color: green;
+    }
 
-.btn-primary {
-  display: block;
-  width: 100%;
-  text-align: center;
-}
-</style>
+    .btn {
+        padding: 12px;
+        border-radius: 8px;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: #13BD92;
+        color: white;
+    }
+
+    .action-buttons {
+        margin-top: 32px;
+        padding-top: 20px;
+        border-top: 2px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-primary {
+        display: block;
+        width: 100%;
+        text-align: center;
+    }
+    </style>
 
 </head>
 
 <body>
 
-<nav class="navbar">
-  <a href="<?= base_url('egresado/aterrizaje') ?>" class="back-button">Volver</a>
-  <div class="search-bar">
-    <input type="text" placeholder="Buscar ofertas...">
-  </div>
-   <div class="avatar"></div>
-</nav>
+    <nav class="navbar">
+        <a href="<?= base_url('egresado/aterrizaje') ?>" class="back-button">Volver</a>
+        <div class="search-bar">
+            <input type="text" placeholder="Buscar ofertas...">
+        </div>
+        <div class="avatar"></div>
+    </nav>
 
-<div class="content">
-  <div class="detail-card">
+    <div class="content">
+        <div class="detail-card">
 
-    <div class="detail-header">
-      <span class="status-badge status-<?= strtolower($oferta['estado_oferta']) ?>">
-        <?= esc($oferta['estado_oferta']) ?>
-      </span>
+            <div class="detail-header">
+                <span class="status-badge status-<?= strtolower($oferta['estado_oferta']) ?>">
+                    <?= esc($oferta['estado_oferta']) ?>
+                </span>
 
-      <span>
-        <?= date('d M Y', strtotime($oferta['fecha_publicacion'])) ?>
-      </span>
-    </div>
+                <span>
+                    <?= date('d M Y', strtotime($oferta['fecha_publicacion'])) ?>
+                </span>
+            </div>
 
-    <h1 class="detail-title"><?= esc($oferta['titulo']) ?></h1>
+            <h1 class="detail-title"><?= esc($oferta['titulo']) ?></h1>
 
-    <div class="company-info">
-      <div class="company-logo">
-        <img src="<?= !empty($oferta['foto_perfil']) 
+            <div class="company-info">
+                <div class="company-logo">
+                    <img src="<?= !empty($oferta['foto_perfil']) 
             ? base_url($oferta['foto_perfil']) 
             : base_url('uploads/default.png') ?>">
-      </div>
+                </div>
 
-      <div>
-        <div><strong><?= esc($oferta['nombre_e']) ?></strong></div>
-        <div><?= esc($oferta['ubicacion']) ?></div>
-      </div>
-    </div>
+                <div>
+                    <div><strong><?= esc($oferta['nombre_e']) ?></strong></div>
+                    <div><?= esc($oferta['ubicacion']) ?></div>
+                </div>
+            </div>
 
-    <div class="job-details-grid">
-      <div><strong>Jornada:</strong> <?= esc($oferta['jornada']) ?></div>
-      <div><strong>Salario:</strong> <?= esc($oferta['salario']) ?></div>
-      <div><strong>Modalidad:</strong> <?= esc($oferta['modalidad']) ?></div>
-    </div>
+            <div class="job-details-grid">
+                <div><strong>Jornada:</strong> <?= esc($oferta['jornada']) ?></div>
+                <div><strong>Salario:</strong> <?= esc($oferta['salario']) ?></div>
+                <div><strong>Modalidad:</strong> <?= esc($oferta['modalidad']) ?></div>
+            </div>
 
-    <h2 class="section-title">Descripción</h2>
-    <div class="offer-desc"><?= esc($oferta['descripcion']) ?></div>
+            <h2 class="section-title">Descripción</h2>
+            <div class="offer-desc"><?= esc($oferta['descripcion']) ?></div>
 
-    <!-- Requisitos -->
-    <h2 class="section-title">Requisitos</h2>
-    <ul class="requirements-list">
-        <?php if (!empty($requisitos)): ?>
-            <?php foreach ($requisitos as $r): ?>
+            <!-- Requisitos -->
+            <h2 class="section-title">Requisitos</h2>
+            <ul class="requirements-list">
+                <?php if (!empty($requisitos)): ?>
+                <?php foreach ($requisitos as $r): ?>
                 <li><?= esc(trim($r)) ?></li>
-            <?php endforeach; ?>
-        <?php else: ?>
-            <li>No especificados.</li>
-        <?php endif; ?>
-    </ul>
+                <?php endforeach; ?>
+                <?php else: ?>
+                <li>No especificados.</li>
+                <?php endif; ?>
+            </ul>
 
-    <!-- Beneficios -->
-    <h2 class="section-title">Beneficios</h2>
-    <ul class="requirements-list">
-        <?php if (!empty($beneficios)): ?>
-            <?php foreach ($beneficios as $b): ?>
+            <!-- Beneficios -->
+            <h2 class="section-title">Beneficios</h2>
+            <ul class="requirements-list">
+                <?php if (!empty($beneficios)): ?>
+                <?php foreach ($beneficios as $b): ?>
                 <li><?= esc(trim($b)) ?></li>
-            <?php endforeach; ?>
-        <?php else: ?>
-            <li>No especificados.</li>
-        <?php endif; ?>
-    </ul>
+                <?php endforeach; ?>
+                <?php else: ?>
+                <li>No especificados.</li>
+                <?php endif; ?>
+            </ul>
 
-<div class="action-buttons">
-  <a href="<?= base_url('egresado/postulacion/'.$oferta['id_oferta']) ?>" class="btn btn-primary">
-  Aplicar a esta oferta
-</a>
-</div>
+            <div class="action-buttons">
+                <a href="<?= base_url('egresado/postulacion/'.$oferta['id_oferta']) ?>" class="btn btn-primary">
+                    Aplicar a esta oferta
+                </a>
+            </div>
 
-  </div>
-</div>
+        </div>
+    </div>
 
-<!-- ══ MODAL SEMÁFORO (mismo bloque que en aterrizaje.php) ══ -->
-<div id="semaforoBackdrop" style="
+    <!-- ══ MODAL SEMÁFORO (mismo bloque que en aterrizaje.php) ══ -->
+    <div id="semaforoBackdrop" style="
     display:none; position:fixed; inset:0;
     background:rgba(0,0,0,0.55); backdrop-filter:blur(4px);
     z-index:9999; align-items:center; justify-content:center;">
-    <!-- ... contenido idéntico al de aterrizaje.php ... -->
-</div>
+        <!-- ... contenido idéntico al de aterrizaje.php ... -->
+    </div>
 
-<style>@keyframes smSpin { to { transform: rotate(360deg); } }</style>
+    <style>
+    @keyframes smSpin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+    </style>
 
-<script>
+    <script>
     const BASE_URL = '<?= base_url() ?>';
     /* ... funciones abrirSemaforo, mostrarResultado, cerrarSemaforo
            idénticas a las de aterrizaje.php ... */
-</script>
+    </script>
 
 </body>
+
 </html>
