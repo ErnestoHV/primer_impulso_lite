@@ -91,3 +91,4 @@ $routes->get('empresa/oferta/editar/(:num)', 'EmpresaController::editarOferta/$1
 $routes->post('empresa/oferta/actualizar/(:num)', 'EmpresaController::actualizarOferta/$1');
 $routes->get('empresa/oferta/eliminar/(:num)', 'EmpresaController::eliminarOferta/$1');
 $routes->get('empresa/oferta/ver/(:num)', 'EmpresaController::verOferta/$1');
+$routes->get('empresa/cv/(:any)',         'EmpresaController::servirCV/$1');

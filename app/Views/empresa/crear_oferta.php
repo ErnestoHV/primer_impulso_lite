@@ -600,18 +600,6 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="requisitos">Requisitos (Uno por línea)</label>
-                            <textarea id="requisitos" name="requisitos"
-                                placeholder="Escribe un requisito en cada línea para que aparezcan como una lista..."></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="beneficios">Beneficios (Uno por línea)</label>
-                            <textarea id="beneficios" name="beneficios"
-                                placeholder="Escribe un beneficio en cada línea (ej: Seguro médico, Home Office...)"></textarea>
-                        </div>
-
-                        <div class="form-group">
                             <label for="estado_oferta">Estado de la oferta</label>
                             <select id="estado_oferta" name="estado_oferta" required>
                                 <option value="Activa">Activa</option>

@@ -221,12 +221,6 @@ class EmpresaController extends Controller
 
     public function crearOferta()
     {
-        // if (!session()->get('isLoggedIn')) {
-        //     return redirect()->to(base_url('login'));
-        // }
-
-        // $idUsuario = session()->get('id_usuario');
-        // $empresa = (new EmpresaModel())->where('usuario_id_usuario2', $idUsuario)->first();
 
         $empresa = $this->getEmpresaActual();
 
@@ -242,7 +236,10 @@ class EmpresaController extends Controller
 
     public function guardarOferta()
     {
-        if (!session()->get('isLoggedIn')) {
+        $empresa = $this->getEmpresaActual();
+
+        if (!$empresa) {
+            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como empresa.');
             return redirect()->to(base_url('login'));
         }
 
@@ -250,13 +247,17 @@ class EmpresaController extends Controller
         $empresa   = (new EmpresaModel())->where('usuario_id_usuario2', $idUsuario)->first();
 
         $datosOf = [
-            'titulo'      => $this->request->getPost('titulo'),
-            'descripcion' => $this->request->getPost('descripcion'),
-            'salario'     => $this->request->getPost('salario'),
-            'ubicacion'   => $this->request->getPost('ubicacion'),
-            'jornada'     => $this->request->getPost('jornada'),
-            'modalidad'   => $this->request->getPost('modalidad'),
-            // requisitos y beneficios eliminados
+            'titulo'             => $this->request->getPost('titulo'),
+            'descripcion'        => $this->request->getPost('descripcion'),
+            'salario'            => $this->request->getPost('salario'),
+            'ubicacion'          => $this->request->getPost('ubicacion'),
+            'estado_oferta'      => $this->request->getPost('estado_oferta'), // ✅ agregado
+            'jornada'            => $this->request->getPost('jornada'),        // ✅ agregado
+            'modalidad'          => $this->request->getPost('modalidad'),      // ✅ agregado
+            'requisitos'         => $this->request->getPost('requisitos'),     // ✅ agregado
+            'beneficios'         => $this->request->getPost('beneficios'),     // ✅ agregado
+            'fecha_publicacion'  => date('Y-m-d H:i:s'),
+            'empresa_id_empresa' => $empresa['id_empresa']
         ];
 
         (new OfertaModel())->insert($datosOf);
@@ -286,12 +287,6 @@ class EmpresaController extends Controller
 
     public function actualizarOferta($idOferta)
     {
-        // if (!session()->get('isLoggedIn')) {
-        //     return redirect()->to(base_url('login'));
-        // }
-
-        // $idUsuario = session()->get('id_usuario');
-        // $empresa = (new EmpresaModel())->where('usuario_id_usuario2', $idUsuario)->first();
 
         $empresa = $this->getEmpresaActual();
 
@@ -313,39 +308,15 @@ class EmpresaController extends Controller
             'descripcion'   => $this->request->getPost('descripcion'),
             'salario'       => $this->request->getPost('salario'),
             'ubicacion'     => $this->request->getPost('ubicacion'),
-            'estado_oferta' => $this->request->getPost('estado_oferta'),
-            'jornada'       => $this->request->getPost('jornada'),
-            'modalidad'     => $this->request->getPost('modalidad'),
-            'requisitos'  => $this->request->getPost('requisitos'), // NUEVO
-            'beneficios'  => $this->request->getPost('beneficios'), // NUEVO
+            'estado_oferta' => $this->request->getPost('estado_oferta'), // ✅ agregado
+            'jornada'       => $this->request->getPost('jornada'),        // ✅ agregado
+            'modalidad'     => $this->request->getPost('modalidad'),      // ✅ agregado
+            'requisitos'    => $this->request->getPost('requisitos'),     // ✅ agregado
+            'beneficios'    => $this->request->getPost('beneficios'),     // ✅ agregado
         ];
 
         $ofertaModel->update($idOferta, $datosOf);
  
-        // ── Actualizar Requisitos (Borrar viejos, insertar nuevos) ──
-        $modeloReq = new RequisitoModel();
-        $modeloReq->where('oferta_id_oferta2', $idOferta)->delete();
-        $requisitosRaw = $this->request->getPost('requisitos');
-        if (!empty($requisitosRaw)) {
-            $lineas = explode("\n", $requisitosRaw);
-            foreach ($lineas as $l) {
-                $l = trim($l);
-                if ($l !== '') $modeloReq->insert(['descripcion_r' => $l, 'oferta_id_oferta2' => $idOferta]);
-            }
-        }
-
-        // ── Actualizar Beneficios (Borrar viejos, insertar nuevos) ──
-        $modeloBen = new BeneficioModel();
-        $modeloBen->where('oferta_id_oferta1', $idOferta)->delete();
-        $beneficiosRaw = $this->request->getPost('beneficios');
-        if (!empty($beneficiosRaw)) {
-            $lineas = explode("\n", $beneficiosRaw);
-            foreach ($lineas as $l) {
-                $l = trim($l);
-                if ($l !== '') $modeloBen->insert(['descripcion_b' => $l, 'oferta_id_oferta1' => $idOferta]);
-            }
-        }
-
         session()->setFlashdata('success', 'Oferta actualizada correctamente.');
         return redirect()->to(base_url('empresa/aterrizaje'));
     }
@@ -471,4 +442,42 @@ class EmpresaController extends Controller
         ]);
     }
 
+    // ─────────────────────────────────────────────────────────────
+    // GET /empresa/cv/:nombreArchivo
+    // Sirve el CV de un postulante desde writable/uploads/cvs/
+    // Solo accesible para empresas autenticadas.
+    // ─────────────────────────────────────────────────────────────
+    public function servirCV(string $nombreArchivo)
+    {
+        $empresa = $this->getEmpresaActual();
+
+        if (!$empresa) {
+            return $this->response
+                ->setStatusCode(403)
+                ->setBody('Acceso denegado.');
+        }
+
+        // Sanitizar el nombre para evitar directory traversal
+        $nombreArchivo = basename($nombreArchivo);
+        $ruta          = WRITEPATH . 'uploads/cvs/' . $nombreArchivo;
+
+        if (!file_exists($ruta)) {
+            return $this->response
+                ->setStatusCode(404)
+                ->setBody('Archivo no encontrado.');
+        }
+
+        $ext = strtolower(pathinfo($nombreArchivo, PATHINFO_EXTENSION));
+        $tipos = [
+            'pdf'  => 'application/pdf',
+            'doc'  => 'application/msword',
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        ];
+        $contentType = $tipos[$ext] ?? 'application/octet-stream';
+
+        return $this->response
+            ->setHeader('Content-Disposition', 'inline; filename="' . $nombreArchivo . '"')
+            ->setContentType($contentType)
+            ->setBody(file_get_contents($ruta));
+    }
 }

@@ -105,10 +105,10 @@ class EgresadoController extends Controller
             return redirect()->to(base_url('login'));
         }
 
-        $idUsuario = session()->get('id_usuario');
+        $idUsuario     = session()->get('id_usuario');
+        $egresadoModel = new \App\Models\EgresadoModel();
 
-  
-        $egresado = (new \App\Models\EgresadoModel())
+        $egresado = $egresadoModel
             ->where('usuario_id_usuario', $idUsuario)
             ->first();
 
@@ -129,6 +129,35 @@ class EgresadoController extends Controller
             return redirect()->back();
         }
 
+        // ── Procesar CV nuevo si el egresado subió uno en el formulario ──
+        $cvNuevo = $this->request->getFile('cv_nuevo');
+        if ($cvNuevo && $cvNuevo->isValid() && !$cvNuevo->hasMoved()) {
+
+            $ext = strtolower($cvNuevo->getClientExtension());
+            if (!in_array($ext, ['pdf', 'doc', 'docx'])) {
+                session()->setFlashdata('error', 'El CV debe ser PDF, DOC o DOCX.');
+                return redirect()->back();
+            }
+
+            // Eliminar CV anterior del servidor si existía
+            if (!empty($egresado['cv'])) {
+                $rutaAnterior = WRITEPATH . 'uploads/cvs/' . $egresado['cv'];
+                if (file_exists($rutaAnterior)) {
+                    unlink($rutaAnterior);
+                }
+            }
+
+            // Crear el directorio si aún no existe
+            $dirCV = WRITEPATH . 'uploads/cvs/';
+            if (!is_dir($dirCV)) {
+                mkdir($dirCV, 0755, true);
+            }
+
+            // Guardar el nuevo archivo y actualizar la BD
+            $nuevoNombre = $cvNuevo->getRandomName();
+            $cvNuevo->move($dirCV, $nuevoNombre);
+            $egresadoModel->update($egresado['id_egresado'], ['cv' => $nuevoNombre]);
+        }
 
         (new \App\Models\PostulacionModel())->insert([
             'fecha_postulacion'    => date('Y-m-d'),
@@ -460,7 +489,7 @@ class EgresadoController extends Controller
 
         $prompt = "
     Eres un evaluador de compatibilidad laboral para una bolsa de trabajo universitaria en México.
-    Analiza el perfil del egresado frente a la oferta de trabajo y devuelve ÚNICAMENTE un JSON válido,
+    Analiza estrictamente el perfil del egresado frente a la oferta de trabajo y devuelve ÚNICAMENTE un JSON válido,
     sin texto adicional, sin markdown, sin explicaciones fuera del JSON.
 
     PERFIL DEL EGRESADO:

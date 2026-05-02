@@ -451,16 +451,13 @@
 
     /* ── Semáforo: botón en tarjeta ── */
     .btn-semaforo {
-        background: #1a1a1a;
-        color: #f5d832;
-        border: 2px solid #f5d832;
+        background: #f5d832;
+        color: #1a1a1a;
     }
 
     .btn-semaforo:hover {
-        background: #f5d832;
-        color: #1a1a1a;
-        border-radius: 8px;
-        box-shadow: 0 0 12px rgba(245, 216, 50, 0.4);
+        background: #e8cc1a;
+        transform: translateY(-1px);
     }
     </style>
 </head>
@@ -673,9 +670,10 @@
                         </svg>
                         Más información
                     </a>
-                    <a href="<?= base_url('egresado/detalle_oferta/'.$oferta['id_oferta']) ?>" class="btn btn-dark">
+                    <button class="btn btn-semaforo"
+                        onclick="abrirSemaforo(<?= (int)$oferta['id_oferta'] ?>, '<?= esc((string)($oferta['titulo'] ?? ''), 'js') ?>')">
                         Verificar compatibilidad
-                    </a>
+                    </button>
                 </div>
 
             </div>

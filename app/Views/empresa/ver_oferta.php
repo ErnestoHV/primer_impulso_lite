@@ -732,7 +732,7 @@
                                     </td>
                                     <td>
                                         <?php if(!empty($p['cv'])): ?>
-                                        <a href="<?= base_url('uploads/cvs/' . $p['cv']) ?>" target="_blank"
+                                        <a href="<?= base_url('empresa/cv/' . $p['cv']) ?>" target="_blank"
                                             class="btn-cv">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
                                                 stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
