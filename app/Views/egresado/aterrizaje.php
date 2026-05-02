@@ -504,31 +504,61 @@
 <?php foreach($ofertas as $oferta): ?>
 
 <div class="card">
-  <div class="card-header">
+
+  <!-- Encabezado compacto: estado + fecha -->
+  <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
     <div class="status-dot dot-green"></div>
+    <span style="font-size:12px; color:#888;">
+      <?= date('d M Y', strtotime($oferta['fecha_publicacion'])) ?>
+    </span>
   </div>
 
-  <h2><?= esc((string)($oferta['titulo'] ?? '')) ?></h2>
+  <!-- Título -->
+  <h2 style="font-size:16px; font-weight:700; margin-bottom:6px;">
+    <?= esc($oferta['titulo']) ?>
+  </h2>
 
-  <p class="card-body">
-    <?= esc((string)($oferta['descripcion'] ?? '')) ?>...
+  <!-- Chips de info esencial -->
+  <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+    <?php if (!empty($oferta['ubicacion'])): ?>
+      <span style="background:#e8e8d8; border-radius:20px; padding:3px 10px; font-size:12px;">
+        📍 <?= esc($oferta['ubicacion']) ?>
+      </span>
+    <?php endif; ?>
+    <?php if (!empty($oferta['modalidad'])): ?>
+      <span style="background:#e8e8d8; border-radius:20px; padding:3px 10px; font-size:12px;">
+        💼 <?= esc($oferta['modalidad']) ?>
+      </span>
+    <?php endif; ?>
+    <?php if (!empty($oferta['salario'])): ?>
+      <span style="background:#e8e8d8; border-radius:20px; padding:3px 10px; font-size:12px;">
+        💰 <?= esc($oferta['salario']) ?>
+      </span>
+    <?php endif; ?>
+  </div>
+
+  <!-- Descripción corta con line-clamp (máx 2 líneas) -->
+  <p style="font-size:13px; color:#555; line-height:1.5;
+            display:-webkit-box; -webkit-line-clamp:2;
+            -webkit-box-orient:vertical; overflow:hidden;">
+    <?= esc($oferta['descripcion']) ?>
   </p>
 
-  <div class="img-placeholder"></div>
-
-  <div class="action-buttons">
+  <!-- Botones -->
+  <div class="action-buttons" style="margin-top:12px;">
     <a href="<?= base_url('egresado/detalle_oferta/'.$oferta['id_oferta']) ?>" class="btn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-        Más información
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      Más información
     </a>
-    <button class="btn btn-semaforo"
-            onclick="abrirSemaforo(<?= (int)$oferta['id_oferta'] ?>, '<?= esc((string)($oferta['titulo'] ?? ''), 'js') ?>')">
-        Verificar compatibilidad
-    </button>
+    <a href="<?= base_url('egresado/detalle_oferta/'.$oferta['id_oferta']) ?>" class="btn btn-dark">
+      Verificar compatibilidad
+    </a>
   </div>
+
+</div>
 
 <?php endforeach; ?>
 
