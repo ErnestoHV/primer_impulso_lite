@@ -430,6 +430,7 @@ class EmpresaController extends Controller
             ->join('usuario',   'usuario.id_usuario   = egresado.usuario_id_usuario')
             ->join('carrera',   'carrera.id_carrera   = egresado.carrera_id_carrera')
             ->where('postulaciones.oferta_id_oferta', $id)
+            ->where('postulaciones.estado !=', 'Cancelado')
             ->orderBy('postulaciones.fecha_postulacion', 'DESC')
             ->findAll();
 
@@ -457,9 +458,31 @@ class EmpresaController extends Controller
                 ->setBody('Acceso denegado.');
         }
 
-        // Sanitizar el nombre para evitar directory traversal
+        // Sanitizar para evitar directory traversal
         $nombreArchivo = basename($nombreArchivo);
-        $ruta          = WRITEPATH . 'uploads/cvs/' . $nombreArchivo;
+
+        // ── Verificar que exista una postulación ACTIVA (no cancelada)
+        //    entre el egresado dueño de este CV y alguna oferta de esta empresa.
+        //    Impide que la empresa acceda al CV de un egresado que retiró
+        //    su postulación, incluso si tiene guardada la URL directa.
+        $postulacionActiva = \Config\Database::connect()
+            ->table('postulaciones p')
+            ->select('p.id_postulaciones')
+            ->join('egresado eg', 'eg.id_egresado = p.egresado_id_egresado')
+            ->join('oferta o',    'o.id_oferta    = p.oferta_id_oferta')
+            ->where('eg.cv', $nombreArchivo)
+            ->where('o.empresa_id_empresa', $empresa['id_empresa'])
+            ->where('p.estado !=', 'Cancelado')
+            ->get()
+            ->getRowArray();
+
+        if (!$postulacionActiva) {
+            return $this->response
+                ->setStatusCode(403)
+                ->setBody('Acceso denegado.');
+        }
+
+        $ruta = WRITEPATH . 'uploads/cvs/' . $nombreArchivo;
 
         if (!file_exists($ruta)) {
             return $this->response

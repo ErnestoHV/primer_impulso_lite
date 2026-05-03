@@ -119,12 +119,23 @@ class EgresadoController extends Controller
 
         $ofertaId = $this->request->getPost('oferta_id_oferta');
 
-        $yaPostulado = (new \App\Models\PostulacionModel())
+        $postulacionModel  = new \App\Models\PostulacionModel();
+        $postulacionPrevia = $postulacionModel
             ->where('egresado_id_egresado', $egresado['id_egresado'])
             ->where('oferta_id_oferta', $ofertaId)
             ->first();
 
-        if ($yaPostulado) {
+        if ($postulacionPrevia) {
+            // Única excepción: si fue cancelada por el propio egresado,
+            // se permite reactivarla actualizando el registro existente.
+            if ($postulacionPrevia['estado'] === 'Cancelado') {
+                $postulacionModel->update($postulacionPrevia['id_postulaciones'], [
+                    'fecha_postulacion' => date('Y-m-d'),
+                    'estado'            => 'Enviado',
+                ]);
+                session()->setFlashdata('success', 'Postulación reenviada correctamente.');
+                return redirect()->to(base_url('egresado/postulaciones'));
+            }
             session()->setFlashdata('error', 'Ya has aplicado a esta oferta.');
             return redirect()->back();
         }
@@ -421,6 +432,41 @@ class EgresadoController extends Controller
             ->setHeader('Content-Disposition', 'attachment; filename="cv_' . $idUsuario . '.' . $ext . '"')
             ->setContentType($contentType)
             ->setBody(file_get_contents($ruta));
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // POST /egresado/cancelar_postulacion/:id
+    // Marca la postulación como "Cancelado". Solo opera sobre registros
+    // que pertenecen al egresado logueado y están en estado activo.
+    // ─────────────────────────────────────────────────────────────────
+    public function cancelarPostulacion(int $idPostulacion)
+    {
+        $egresado = $this->getEgresadoActual();
+
+        if (!$egresado) {
+            session()->setFlashdata('error', 'Sesión inválida.');
+            return redirect()->to(base_url('login'));
+        }
+
+        $postulacionModel = new \App\Models\PostulacionModel();
+        $postulacion      = $postulacionModel->find($idPostulacion);
+
+        // Verificar que la postulación exista y pertenezca al egresado logueado
+        if (!$postulacion || $postulacion['egresado_id_egresado'] != $egresado['id_egresado']) {
+            session()->setFlashdata('error', 'Postulación no encontrada.');
+            return redirect()->to(base_url('egresado/postulaciones'));
+        }
+
+        // No se puede cancelar si ya fue decidida o ya estaba cancelada
+        if (in_array($postulacion['estado'], ['Aceptado', 'Rechazado', 'Cancelado'])) {
+            session()->setFlashdata('error', 'Esta postulación ya no puede retirarse.');
+            return redirect()->to(base_url('egresado/postulaciones'));
+        }
+
+        $postulacionModel->update($idPostulacion, ['estado' => 'Cancelado']);
+
+        session()->setFlashdata('success', 'Postulación retirada correctamente.');
+        return redirect()->to(base_url('egresado/postulaciones'));
     }
 
     public function semaforo(int $idOferta)

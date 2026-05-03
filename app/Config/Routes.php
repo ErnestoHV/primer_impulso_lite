@@ -68,8 +68,9 @@ $routes->get('egresado/detalle_oferta/(:num)', 'EgresadoController::detalle/$1')
 $routes->post('egresado/semaforo/(:num)', 'EgresadoController::semaforo/$1');
 
 //postulacion
-$routes->get('egresado/postulacion/(:num)', 'EgresadoController::postulacion/$1');
-$routes->post('egresado/guardar_postulacion', 'EgresadoController::guardarPostulacion');
+$routes->get('egresado/postulacion/(:num)',              'EgresadoController::postulacion/$1');
+$routes->post('egresado/guardar_postulacion',            'EgresadoController::guardarPostulacion');
+$routes->post('egresado/cancelar_postulacion/(:num)',    'EgresadoController::cancelarPostulacion/$1');
 $routes->get('egresado/postulaciones', 'EgresadoController::postulaciones');
 
 ///////////////////////////////////////////////////////////////

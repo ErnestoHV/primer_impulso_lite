@@ -492,6 +492,11 @@
         color: #b91c1c;
     }
 
+    .status-Cancelado {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+
     .btn-cv {
         padding: 6px 12px;
         background: #2a5bd4;

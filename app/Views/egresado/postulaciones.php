@@ -293,6 +293,54 @@
         background: #fee2e2;
         color: #991b1b;
     }
+
+    .badge-Cancelado {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+
+    /* ── ESTADO CANCELADO — card atenuada ── */
+    .card.estado-Cancelado {
+        border-left-color: #9ca3af;
+        opacity: 0.72;
+    }
+
+    /* ── BOTÓN RETIRAR ── */
+    .btn-cancelar {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 13px;
+        background: transparent;
+        border: 1.5px solid #ef4444;
+        color: #ef4444;
+        border-radius: 8px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.18s, color 0.18s;
+        white-space: nowrap;
+        line-height: 1;
+    }
+
+    .btn-cancelar:hover {
+        background: #ef4444;
+        color: #fff;
+    }
+
+    /* ── FLASH ERROR ── */
+    .flash-error {
+        background: rgba(239, 68, 68, 0.10);
+        color: #b91c1c;
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 24px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
     </style>
 </head>
 
@@ -319,6 +367,17 @@
                 <polyline points="20 6 9 17 4 12" />
             </svg>
             <?= esc($msg) ?>
+        </div>
+        <?php endif; ?>
+
+        <?php if ($err = session()->getFlashdata('error')): ?>
+        <div class="flash-error">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <?= esc($err) ?>
         </div>
         <?php endif; ?>
 
@@ -397,6 +456,21 @@
                 <span class="badge badge-<?= esc($estadoClean) ?>">
                     <?= esc($p['estado']) ?>
                 </span>
+                <?php if (in_array($p['estado'], ['Enviado', 'En revision'])): ?>
+                <form action="<?= base_url('egresado/cancelar_postulacion/' . $p['id_postulaciones']) ?>"
+                      method="POST" style="margin:0;"
+                      onsubmit="return confirm('¿Seguro que deseas retirar esta postulación? Esta acción no se puede deshacer.')">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn-cancelar">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                        Retirar
+                    </button>
+                </form>
+                <?php endif; ?>
             </div>
 
         </div>

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Apr 30, 2026 at 07:49 AM
+-- Generation Time: May 03, 2026 at 10:51 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -62,7 +62,7 @@ CREATE TABLE `egresado` (
 --
 
 INSERT INTO `egresado` (`id_egresado`, `universidad`, `anio_egreso`, `cv`, `foto_perfil`, `usuario_id_usuario`, `carrera_id_carrera`) VALUES
-(1, 'Benemérita Universidad Autónoma de Puebla', 2026, '1777528038_8190ed06f793e7af14a1.pdf', '1777527251_48026116e0d4de0153e1.png', 1, 1);
+(1, 'Benemérita Universidad Autónoma de Puebla', 2026, '1777708675_9d96344c8b2a714f48d8.pdf', '1777527251_48026116e0d4de0153e1.png', 1, 1);
 
 -- --------------------------------------------------------
 
@@ -113,7 +113,9 @@ CREATE TABLE `oferta` (
 --
 
 INSERT INTO `oferta` (`id_oferta`, `titulo`, `descripcion`, `salario`, `ubicacion`, `fecha_publicacion`, `empresa_id_empresa`, `estado_oferta`, `jornada`, `modalidad`, `requisitos`, `beneficios`) VALUES
-(1, 'Desarrollador Web Senior', 'Texto interesante', '21000', 'Puebla', '2026-04-15 04:32:35', 1, 'Activa', 'Tiempo completo', 'Presencial', '', '');
+(2, 'Desarrollador Web Junior', 'Buscamos un Desarrollador Web Junior con ganas de crecer profesionalmente dentro de un equipo dinámico y colaborativo. Serás responsable de apoyar en el diseño, desarrollo y mantenimiento de aplicaciones web internas y orientadas al cliente, asegurando estándares de calidad en el código y buenas prácticas de desarrollo.\r\n\r\nResponsabilidades:\r\n- Desarrollar y mantener interfaces de usuario responsivas usando HTML5, CSS3 y JavaScript.\r\n- Colaborar con el equipo de backend para integrar APIs REST.\r\n- Participar en revisiones de código y sesiones de planificación de sprints.\r\n- Documentar el código desarrollado y los procesos técnicos.\r\n- Identificar y corregir bugs reportados por el área de QA o usuarios finales.\r\n- Proponer mejoras técnicas orientadas al rendimiento y la experiencia de usuario.', '12000', 'Puebla, Puebla (Zona Angelópolis)', '2026-04-30 09:00:00', 1, 'Activa', 'Tiempo completo', 'Híbrido', 'Egresado de Ingeniería en Sistemas, TI o carrera afín.\r\nConocimientos en HTML5, CSS3 y JavaScript.\r\nManejo de al menos un framework frontend: Vue.js, React o Angular.\r\nConocimiento de bases de datos relacionales (MySQL o PostgreSQL).\r\nUso de Git para control de versiones.\r\nCapacidad de trabajo en equipo y comunicación efectiva.', 'Sueldo base de $12,000 MXN mensuales con revisión a los 6 meses.\r\nEsquema híbrido: 3 días presencial, 2 días home office.\r\nPrestaciones de ley completas desde el primer día.\r\nCapacitaciones y cursos pagados por la empresa.\r\nAmbiente de trabajo joven con oportunidad real de crecimiento interno.'),
+(3, 'Ingeniero de Automatización Junior', 'Buscamos un Ingeniero de Automatización Junior para integrarse a nuestro equipo de planta. Serás responsable de apoyar en el diseño, programación y mantenimiento de sistemas automatizados en líneas de producción, asegurando la continuidad operativa y la mejora de procesos.\r\n\r\nResponsabilidades:\r\n- Programar y configurar PLCs y HMIs en planta.\r\n- Apoyar en el diagnóstico y corrección de fallas en sistemas automatizados.\r\n- Elaborar y actualizar diagramas eléctricos y de instrumentación.\r\n- Participar en proyectos de mejora continua y optimización de procesos.\r\n- Coordinar con el área de mantenimiento para garantizar la disponibilidad de equipos.', '14000', 'Apizaco, Tlaxcala (Parque Industrial)', '2026-05-02 06:47:24', 1, 'Activa', 'Tiempo completo', 'Presencial', 'Egresado de Ingeniería en Automatización, Mecatrónica o carrera afín.\r\nConocimientos en programación de PLCs (Allen Bradley o Siemens).\r\nManejo básico de instrumentación industrial.\r\nLectura e interpretación de planos eléctricos y neumáticos.\r\nDisponibilidad para trabajar en turnos rotativos.\r\nInglés técnico básico (lectura de manuales).', 'Sueldo base de $14,000 MXN mensuales con revisión a los 6 meses.\r\nPrestaciones de ley completas desde el primer día (IMSS, vacaciones, aguinaldo).\r\nFondo de ahorro del 5%.\r\nCapacitación técnica interna y certificaciones pagadas por la empresa.\r\nTransporte desde Apizaco centro hasta planta.\r\nComedor subsidiado en instalaciones.'),
+(4, 'Arquitecto de Proyectos Junior', 'Buscamos un Arquitecto Junior con vocación de servicio y sensibilidad hacia el patrimonio urbano para integrarse a nuestro despacho de diseño y construcción. Participarás en proyectos de arquitectura residencial, comercial y de rehabilitación de espacios, desde la conceptualización hasta la supervisión en obra.\r\n\r\nResponsabilidades:\r\n- Elaborar planos arquitectónicos, de instalaciones y de detalle usando AutoCAD y Revit.\r\n- Desarrollar renders y presentaciones de propuestas para clientes.\r\n- Apoyar en la supervisión de obra y verificación de avances.\r\n- Gestionar permisos de construcción ante autoridades municipales.\r\n- Elaborar presupuestos y números generadores de obra.\r\n- Coordinar con proveedores y contratistas durante la ejecución de proyectos.', '13500', 'Tlaxcala de Xicohténcatl, Tlaxcala (Centro)', '2026-05-02 07:23:24', 1, 'Activa', 'Tiempo completo', 'Presencial', 'Egresado de Arquitectura o Diseño Urbano y Arquitectónico.\r\nManejo de AutoCAD (indispensable).\r\nConocimientos básicos de Revit o SketchUp.\r\nCapacidad de elaborar presupuestos y cómputos métricos.\r\nDisponibilidad para visitas de obra en campo.\r\nManejo de paquetería Office (Word y Excel).\r\nCarnet de conducir vigente (deseable).', 'Sueldo base de $13,500 MXN mensuales con revisión semestral.\r\nPrestaciones de ley completas desde el primer día (IMSS, vacaciones, aguinaldo).\r\nVales de despensa mensuales por $800 MXN.\r\nCapacitación en software BIM pagada por el despacho.\r\nParticipación activa en proyectos reales desde el primer mes.\r\nAmbiente de trabajo creativo y colaborativo con equipo multidisciplinario.');
 
 -- --------------------------------------------------------
 
@@ -124,7 +126,7 @@ INSERT INTO `oferta` (`id_oferta`, `titulo`, `descripcion`, `salario`, `ubicacio
 CREATE TABLE `postulaciones` (
   `id_postulaciones` int(11) NOT NULL,
   `fecha_postulacion` date NOT NULL,
-  `estado` enum('Enviado','En revision','Aceptado','Rechazado') NOT NULL,
+  `estado` enum('Enviado','En revision','Aceptado','Rechazado','Cancelado') NOT NULL,
   `egresado_id_egresado` int(11) NOT NULL,
   `oferta_id_oferta` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -226,7 +228,7 @@ ALTER TABLE `empresa`
 -- AUTO_INCREMENT for table `oferta`
 --
 ALTER TABLE `oferta`
-  MODIFY `id_oferta` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id_oferta` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `postulaciones`
