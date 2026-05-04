@@ -218,23 +218,6 @@ class EgresadoController extends Controller
     }
     
 
-    public function configuracion()
-    {
-        // if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
-
-        // $egresado = (new \App\Models\EgresadoModel())
-        //                 ->where('usuario_id_usuario', session()->get('id_usuario'))
-        //                 ->first();
-
-        $egresado = $this->getEgresadoActual();
-        if (!$egresado) {
-            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como egresado.');
-            return redirect()->to(base_url('login'));
-        }
-
-        return view('egresado/configuracion', ['egresado' => $egresado]);
-    }
-
     public function perfil()
     {
         // if (!session()->get('isLoggedIn')) {
