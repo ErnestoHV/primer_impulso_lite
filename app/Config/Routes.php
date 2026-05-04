@@ -67,6 +67,9 @@ $routes->get('egresado/detalle_oferta/(:num)', 'EgresadoController::detalle/$1')
 //semaforo de compatibilidad
 $routes->post('egresado/semaforo/(:num)', 'EgresadoController::semaforo/$1');
 
+//feed de ofertas - cargar más (cursor pagination)
+$routes->post('egresado/feed/cargar-mas', 'EgresadoController::cargarMasOfertas');
+
 //postulacion
 $routes->get('egresado/postulacion/(:num)',              'EgresadoController::postulacion/$1');
 $routes->post('egresado/guardar_postulacion',            'EgresadoController::guardarPostulacion');

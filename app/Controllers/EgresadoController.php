@@ -37,11 +37,29 @@ class EgresadoController extends Controller
             return redirect()->to(base_url('login'));
         }
 
-        $ofertas = (new \App\Models\OfertaModel())->findAll();
+        $resultado = (new \App\Models\OfertaModel())->getFeedOfertas(5);
 
         return view('egresado/aterrizaje', [
             'egresado' => $egresado,
-            'ofertas' => $ofertas
+            'ofertas'  => $resultado['ofertas'],
+            'hay_mas'  => $resultado['hay_mas'],
+        ]);
+    }
+
+    public function cargarMasOfertas()
+    {
+        if (!$this->getEgresadoActual()) {
+            return $this->response->setStatusCode(401)->setJSON(['error' => 'No autenticado']);
+        }
+
+        $cursorFecha = $this->request->getPost('cursor_fecha');
+        $cursorId    = (int) $this->request->getPost('cursor_id');
+
+        $resultado = (new \App\Models\OfertaModel())->getFeedOfertas(5, $cursorFecha, $cursorId);
+
+        return $this->response->setJSON([
+            'ofertas' => $resultado['ofertas'],
+            'hay_mas' => $resultado['hay_mas'],
         ]);
     }
     
