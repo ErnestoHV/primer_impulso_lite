@@ -50,13 +50,26 @@
         border-radius: 50%;
     }
 
-    .back-button {
-        background: #f5d832;
+    .nav-back {
+        background: rgba(255, 255, 255, 0.15);
+        border: none;
         border-radius: 50px;
         padding: 8px 16px;
-        text-decoration: none;
-        color: black;
+        color: white;
+        font-family: 'Outfit', sans-serif;
+        font-size: 14px;
         font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        transition: background 0.2s;
+        flex-shrink: 0;
+    }
+
+    .nav-back:hover {
+        background: rgba(255, 255, 255, 0.28);
     }
 
     .content {
@@ -168,7 +181,13 @@
 <body>
 
     <nav class="navbar">
-        <a href="<?= base_url('egresado/aterrizaje') ?>" class="back-button">Volver</a>
+        <a href="<?= base_url('egresado/aterrizaje') ?>" class="nav-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6" />
+            </svg>
+            Volver
+        </a>
         <div class="search-bar">
             <input type="text" placeholder="Buscar ofertas...">
         </div>
