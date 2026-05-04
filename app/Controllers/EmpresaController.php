@@ -108,10 +108,13 @@ class EmpresaController extends Controller
     // ─────────────────────────────────────────────────────────────
     public function actualizarPerfil()
     {
-        if (!session()->get('isLoggedIn')) {
+        $empresa = $this->getEmpresaActual();
+
+        if (!$empresa) {
+            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como empresa.');
             return redirect()->to(base_url('login'));
         }
- 
+
         $session   = session();
         $idUsuario = $session->get('id_usuario');
         $accion    = $this->request->getPost('accion');
@@ -268,7 +271,10 @@ class EmpresaController extends Controller
 
     public function editarOferta($id)
     {
-        if (!session()->get('isLoggedIn')) {
+        $empresa = $this->getEmpresaActual();
+
+        if (!$empresa) {
+            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como empresa.');
             return redirect()->to(base_url('login'));
         }
 

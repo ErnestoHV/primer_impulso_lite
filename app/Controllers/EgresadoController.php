@@ -30,21 +30,18 @@ class EgresadoController extends Controller
 
     public function aterrizaje()
     {
-        // if (!session()->get('isLoggedIn')) 
-        //     return redirect()->to(base_url('login'));
+        $egresado = $this->getEgresadoActual();
 
+        if (!$egresado) {
+            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como egresado.');
+            return redirect()->to(base_url('login'));
+        }
 
-        $ofertaModel = new \App\Models\OfertaModel();
-
-        $ofertas = $ofertaModel->findAll();
-
-        $egresado = (new \App\Models\EgresadoModel())
-                        ->where('usuario_id_usuario', session()->get('id_usuario'))
-                        ->first();
+        $ofertas = (new \App\Models\OfertaModel())->findAll();
 
         return view('egresado/aterrizaje', [
             'egresado' => $egresado,
-            'ofertas' => $ofertas   
+            'ofertas' => $ofertas
         ]);
     }
     
@@ -83,15 +80,15 @@ class EgresadoController extends Controller
 
     public function postulacion($id)
     {
-        if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
+        $egresado = $this->getEgresadoActual();
 
-        $idUsuario = session()->get('id_usuario');
+        if (!$egresado) {
+            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como egresado.');
+            return redirect()->to(base_url('login'));
+        }
 
-        $oferta   = (new \App\Models\OfertaModel())->find($id);
-        $egresado = (new \App\Models\EgresadoModel())
-                        ->where('usuario_id_usuario', $idUsuario)
-                        ->first();
-        $usuario  = (new \App\Models\UserModel())->find($idUsuario);
+        $oferta  = (new \App\Models\OfertaModel())->find($id);
+        $usuario = (new \App\Models\UserModel())->find(session()->get('id_usuario'));
 
         return view('egresado/postulacion', [
             'oferta'   => $oferta,
@@ -101,22 +98,14 @@ class EgresadoController extends Controller
     }
     public function guardarPostulacion()
     {
-        if (!session()->get('isLoggedIn')) {
+        $egresado = $this->getEgresadoActual();
+
+        if (!$egresado) {
+            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como egresado.');
             return redirect()->to(base_url('login'));
         }
 
-        $idUsuario     = session()->get('id_usuario');
         $egresadoModel = new \App\Models\EgresadoModel();
-
-        $egresado = $egresadoModel
-            ->where('usuario_id_usuario', $idUsuario)
-            ->first();
-
-        if (!$egresado) {
-            session()->setFlashdata('error', 'No se encontró tu perfil de egresado.');
-            return redirect()->back();
-        }
-
         $ofertaId = $this->request->getPost('oferta_id_oferta');
 
         $postulacionModel  = new \App\Models\PostulacionModel();
@@ -184,13 +173,12 @@ class EgresadoController extends Controller
 
         public function postulaciones()
     {
-        if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
+        $egresado = $this->getEgresadoActual();
 
-        $idUsuario = session()->get('id_usuario');
-
-        $egresado = (new \App\Models\EgresadoModel())
-                        ->where('usuario_id_usuario', $idUsuario)
-                        ->first();
+        if (!$egresado) {
+            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como egresado.');
+            return redirect()->to(base_url('login'));
+        }
 
         $db = \Config\Database::connect();
 
@@ -260,7 +248,10 @@ class EgresadoController extends Controller
 
     public function actualizarPerfil()
     {
-        if (!session()->get('isLoggedIn')) {
+        $egresado = $this->getEgresadoActual();
+
+        if (!$egresado) {
+            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como egresado.');
             return redirect()->to(base_url('login'));
         }
 
@@ -398,14 +389,14 @@ class EgresadoController extends Controller
 // ─────────────────────────────────────────────────────────────────
     public function descargarCV()
     {
-        if (!session()->get('isLoggedIn')) {
+        $egresado = $this->getEgresadoActual();
+
+        if (!$egresado) {
+            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como egresado.');
             return redirect()->to(base_url('login'));
         }
 
         $idUsuario = session()->get('id_usuario');
-        $egresado  = (new \App\Models\EgresadoModel())
-                        ->where('usuario_id_usuario', $idUsuario)
-                        ->first();
 
         if (empty($egresado['cv'])) {
             session()->setFlashdata('error', 'No tienes un CV cargado.');
@@ -471,18 +462,16 @@ class EgresadoController extends Controller
 
     public function semaforo(int $idOferta)
     {
-        if (!session()->get('isLoggedIn')) {
+        $egresado = $this->getEgresadoActual();
+
+        if (!$egresado) {
             return $this->response
                 ->setStatusCode(401)
                 ->setJSON(['error' => 'No autenticado']);
         }
 
         $idUsuario = session()->get('id_usuario');
-
-        $usuario  = (new \App\Models\UserModel())->find($idUsuario);
-        $egresado = (new \App\Models\EgresadoModel())
-                        ->where('usuario_id_usuario', $idUsuario)
-                        ->first();
+        $usuario   = (new \App\Models\UserModel())->find($idUsuario);
         $carrera  = (new \App\Models\CarreraModel())
                         ->find($egresado['carrera_id_carrera'] ?? 0);
 
