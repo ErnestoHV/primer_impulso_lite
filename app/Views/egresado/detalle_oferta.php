@@ -466,11 +466,13 @@
 
     <!-- ══ NAVBAR ══ -->
     <nav class="navbar">
-        <div class="logo">
-            <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect width="80" height="80" rx="12" fill="white" />
+        <a href="<?= base_url('egresado/aterrizaje') ?>" class="nav-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6" />
             </svg>
-        </div>
+            Volver
+        </a>
         <div class="nav-title-pill"><span>Detalle de oferta</span></div>
         <div class="avatar" id="avatarBtn" onclick="openPanel()" title="Ver perfil">
             <?php if (!empty($egresado['foto_perfil'] ?? null)): ?>
