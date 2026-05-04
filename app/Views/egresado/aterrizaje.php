@@ -459,6 +459,36 @@
         background: #e8cc1a;
         transform: translateY(-1px);
     }
+
+    /* ── Cargar más ── */
+    .btn-cargar-mas {
+        width: 100%;
+        padding: 13px;
+        background: transparent;
+        border: 2px solid #1a1a1a;
+        border-radius: 8px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .btn-cargar-mas:hover {
+        background: rgba(0, 0, 0, 0.06);
+    }
+
+    .btn-cargar-mas:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    .feed-fin {
+        text-align: center;
+        font-size: 13px;
+        color: #999;
+        padding: 8px 0 4px;
+    }
     </style>
 </head>
 
@@ -618,7 +648,9 @@
             <?php $ofertas = $ofertas ?? []; ?>
             <?php foreach($ofertas as $oferta): ?>
 
-            <div class="card">
+            <div class="card"
+                data-id="<?= (int)$oferta['id_oferta'] ?>"
+                data-fecha="<?= esc($oferta['fecha_publicacion']) ?>">
 
                 <!-- Encabezado compacto: estado + fecha -->
                 <div class="card-header"
@@ -628,6 +660,12 @@
                         <?= date('d M Y', strtotime($oferta['fecha_publicacion'])) ?>
                     </span>
                 </div>
+
+                <!-- Empresa -->
+                <p style="font-size:12px; color:#888; font-weight:600; text-transform:uppercase;
+                           letter-spacing:0.5px; margin-bottom:4px;">
+                    <?= esc($oferta['nombre_e'] ?? '') ?>
+                </p>
 
                 <!-- Título -->
                 <h2 style="font-size:16px; font-weight:700; margin-bottom:6px;">
@@ -679,6 +717,20 @@
             </div>
 
             <?php endforeach; ?>
+
+            <?php if (empty($ofertas)): ?>
+            <p style="text-align:center; color:#999; font-size:15px; padding:40px 0;">
+                No hay ofertas activas disponibles en este momento.
+            </p>
+            <?php endif; ?>
+
+            <?php if (!empty($hay_mas)): ?>
+            <button id="btnCargarMas" class="btn-cargar-mas">Cargar más</button>
+            <?php else: ?>
+            <?php if (!empty($ofertas)): ?>
+            <p class="feed-fin">Has visto todas las ofertas disponibles.</p>
+            <?php endif; ?>
+            <?php endif; ?>
 
             <!-- ══════════════════════════════
      MODAL SEMÁFORO
@@ -883,6 +935,101 @@
             document.addEventListener('keydown', e => {
                 if (e.key === 'Escape') cerrarSemaforo();
             });
+            </script>
+
+            <script>
+            (function () {
+                const feed      = document.querySelector('.feed');
+                const btnCargar = document.getElementById('btnCargarMas');
+
+                if (!btnCargar) return;
+
+                function ultimoCursor() {
+                    const tarjetas = feed.querySelectorAll('.card[data-id]');
+                    if (!tarjetas.length) return null;
+                    const ultima = tarjetas[tarjetas.length - 1];
+                    return {
+                        id:    ultima.dataset.id,
+                        fecha: ultima.dataset.fecha,
+                    };
+                }
+
+                function formatearFecha(fechaStr) {
+                    const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+                    const d = new Date(fechaStr);
+                    return d.getDate() + ' ' + meses[d.getMonth()] + ' ' + d.getFullYear();
+                }
+
+                function construirTarjeta(o) {
+                    const chips = [
+                        o.ubicacion ? `<span style="background:#e8e8d8;border-radius:20px;padding:3px 10px;font-size:12px;">📍 ${o.ubicacion}</span>` : '',
+                        o.modalidad  ? `<span style="background:#e8e8d8;border-radius:20px;padding:3px 10px;font-size:12px;">💼 ${o.modalidad}</span>`  : '',
+                        o.salario    ? `<span style="background:#e8e8d8;border-radius:20px;padding:3px 10px;font-size:12px;">💰 ${o.salario}</span>`    : '',
+                    ].join('');
+
+                    return `
+                    <div class="card" data-id="${o.id_oferta}" data-fecha="${o.fecha_publicacion}">
+                        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                            <div class="status-dot dot-green"></div>
+                            <span style="font-size:12px;color:#888;">${formatearFecha(o.fecha_publicacion)}</span>
+                        </div>
+                        <p style="font-size:12px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">${o.nombre_e ?? ''}</p>
+                        <h2 style="font-size:16px;font-weight:700;margin-bottom:6px;">${o.titulo}</h2>
+                        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">${chips}</div>
+                        <p style="font-size:13px;color:#555;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${o.descripcion}</p>
+                        <div class="action-buttons" style="margin-top:12px;">
+                            <a href="${BASE_URL}egresado/detalle_oferta/${o.id_oferta}" class="btn">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                </svg>
+                                Más información
+                            </a>
+                            <button class="btn btn-semaforo" onclick="abrirSemaforo(${o.id_oferta}, '${o.titulo.replace(/'/g,"\\'")}')">
+                                Verificar compatibilidad
+                            </button>
+                        </div>
+                    </div>`;
+                }
+
+                btnCargar.addEventListener('click', function () {
+                    const cursor = ultimoCursor();
+                    if (!cursor) return;
+
+                    btnCargar.disabled = true;
+                    btnCargar.textContent = 'Cargando...';
+
+                    const datos = new URLSearchParams({
+                        cursor_fecha: cursor.fecha,
+                        cursor_id:    cursor.id,
+                    });
+
+                    fetch(`${BASE_URL}egresado/feed/cargar-mas`, {
+                        method:  'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+                        body:    datos.toString(),
+                    })
+                    .then(r => r.json())
+                    .then(data => {
+                        (data.ofertas || []).forEach(o => {
+                            btnCargar.insertAdjacentHTML('beforebegin', construirTarjeta(o));
+                        });
+
+                        if (data.hay_mas) {
+                            btnCargar.disabled    = false;
+                            btnCargar.textContent = 'Cargar más';
+                        } else {
+                            btnCargar.replaceWith(Object.assign(document.createElement('p'), {
+                                className:   'feed-fin',
+                                textContent: 'Has visto todas las ofertas disponibles.',
+                            }));
+                        }
+                    })
+                    .catch(() => {
+                        btnCargar.disabled    = false;
+                        btnCargar.textContent = 'Cargar más';
+                    });
+                });
+            })();
             </script>
 
             <script>
