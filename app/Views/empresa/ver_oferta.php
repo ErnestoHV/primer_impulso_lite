@@ -985,11 +985,13 @@
                                         <?= date('d/m/Y', strtotime($p['fecha_postulacion'])) ?>
                                     </td>
                                     <td>
+                                        <?php $esTerminal = in_array($p['estado'], ['Aceptado', 'Rechazado']); ?>
                                         <select class="estado-select"
                                             id="select-<?= $pid ?>"
                                             data-id="<?= $pid ?>"
                                             data-estado-actual="<?= esc($p['estado']) ?>"
-                                            onchange="onEstadoChange(this)">
+                                            onchange="onEstadoChange(this)"
+                                            <?= $esTerminal ? 'disabled title="Decisión final: no se puede modificar"' : '' ?>>
                                             <option value="Enviado"     <?= $p['estado'] === 'Enviado'     ? 'selected' : '' ?>>Enviado</option>
                                             <option value="En revision" <?= $p['estado'] === 'En revision' ? 'selected' : '' ?>>En revisión</option>
                                             <option value="Aceptado"    <?= $p['estado'] === 'Aceptado'    ? 'selected' : '' ?>>Aceptado</option>
@@ -1162,7 +1164,12 @@
             if (data.success) {
                 if (selectEl) {
                     selectEl.dataset.estadoActual = estado;
-                    selectEl.disabled = false;
+                    // Bloquear permanentemente si el nuevo estado es terminal
+                    const esTerminal = ['Aceptado', 'Rechazado'].includes(estado);
+                    selectEl.disabled = esTerminal;
+                    if (esTerminal) {
+                        selectEl.title = 'Decisión final: no se puede modificar';
+                    }
                 }
                 // Actualizar badge de retroalimentación si aplica
                 if (retro) {
