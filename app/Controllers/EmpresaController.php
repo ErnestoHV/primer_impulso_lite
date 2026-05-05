@@ -484,6 +484,13 @@ class EmpresaController extends Controller
             return $this->response->setStatusCode(404)->setJSON(['error' => 'Postulación no encontrada']);
         }
 
+        // Estados terminales: no se permite ningún cambio posterior
+        if (in_array($postulacion['estado'], ['Aceptado', 'Rechazado'])) {
+            return $this->response
+                ->setStatusCode(409)
+                ->setJSON(['error' => 'Esta postulación ya tiene una decisión final y no puede modificarse.']);
+        }
+
         $campos = ['estado' => $nuevoEstado];
 
         $retro = trim($this->request->getPost('retroalimentacion') ?? '');
