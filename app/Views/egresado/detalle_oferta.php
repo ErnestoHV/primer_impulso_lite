@@ -333,7 +333,7 @@
     .company-logo {
         width: 64px;
         height: 64px;
-        border-radius: 12px;
+        border-radius: 100px;
         background: linear-gradient(135deg, #13BD92, #2a5bd4);
         display: flex;
         align-items: center;

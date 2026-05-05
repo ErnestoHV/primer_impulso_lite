@@ -42,6 +42,28 @@
         height: 100%;
     }
 
+    .nav-back {
+        background: rgba(255, 255, 255, 0.15);
+        border: none;
+        border-radius: 100px;
+        padding: 8px 16px;
+        color: white;
+        font-family: 'Outfit', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        transition: background 0.2s;
+        flex-shrink: 0;
+    }
+
+    .nav-back:hover {
+        background: rgba(255, 255, 255, 0.28);
+    }
+
     .nav-title-pill {
         flex: 1;
         display: flex;
