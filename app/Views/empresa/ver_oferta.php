@@ -390,7 +390,9 @@
 
     .btn-container {
         display: flex;
+        justify-content: center;
         gap: 12px;
+        margin-top: 32px;
     }
 
     .btn {
