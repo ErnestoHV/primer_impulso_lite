@@ -330,10 +330,25 @@
         margin-bottom: 24px;
     }
 
-    .company-logo img {
+    .company-logo {
         width: 64px;
         height: 64px;
         border-radius: 12px;
+        background: linear-gradient(135deg, #13BD92, #2a5bd4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: 700;
+        color: #fff;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+
+    .company-logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
 
     .job-details-grid {
@@ -501,9 +516,12 @@
 
             <div class="company-info">
                 <div class="company-logo">
-                    <img src="<?= !empty($oferta['foto_perfil']) 
-            ? base_url($oferta['foto_perfil']) 
-            : base_url('uploads/default.png') ?>">
+                    <?php if (!empty($oferta['foto_perfil'])): ?>
+                    <img src="<?= base_url('uploads/fotos/' . esc($oferta['foto_perfil'])) ?>"
+                        alt="Logo <?= esc($oferta['nombre_e']) ?>">
+                    <?php else: ?>
+                    <?= strtoupper(mb_substr($oferta['nombre_e'] ?? '?', 0, 1)) ?>
+                    <?php endif; ?>
                 </div>
 
                 <div>
