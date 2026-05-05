@@ -474,6 +474,22 @@
             </div>
 
         </div>
+
+        <?php if (!empty($p['retroalimentacion']) && in_array($p['estado'], ['Aceptado', 'Rechazado'])): ?>
+        <div style="margin: -8px 0 16px 66px; padding: 12px 16px;
+                    background: <?= $p['estado'] === 'Aceptado' ? 'rgba(34,197,94,0.08)' : 'rgba(239,68,68,0.07)' ?>;
+                    border-left: 3px solid <?= $p['estado'] === 'Aceptado' ? '#22c55e' : '#ef4444' ?>;
+                    border-radius: 0 8px 8px 0;">
+            <p style="font-size:11px; font-weight:700; color:<?= $p['estado'] === 'Aceptado' ? '#166534' : '#991b1b' ?>;
+                       text-transform:uppercase; letter-spacing:0.5px; margin-bottom:5px;">
+                Retroalimentación de la empresa
+            </p>
+            <p style="font-size:13px; color:#444; line-height:1.55;">
+                <?= esc($p['retroalimentacion']) ?>
+            </p>
+        </div>
+        <?php endif; ?>
+
         <?php endforeach; ?>
 
         <?php endif; ?>

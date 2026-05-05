@@ -177,9 +177,12 @@ class EgresadoController extends Controller
             $egresadoModel->update($egresado['id_egresado'], ['cv' => $nuevoNombre]);
         }
 
+        $carta = trim($this->request->getPost('carta_presentacion') ?? '');
+
         (new \App\Models\PostulacionModel())->insert([
             'fecha_postulacion'    => date('Y-m-d'),
             'estado'               => 'Enviado',
+            'carta_presentacion'   => $carta !== '' ? $carta : null,
             'egresado_id_egresado' => $egresado['id_egresado'],
             'oferta_id_oferta'     => $ofertaId,
         ]);
@@ -202,6 +205,7 @@ class EgresadoController extends Controller
 
         $postulaciones = $db->table('postulaciones p')
             ->select('p.id_postulaciones, p.fecha_postulacion, p.estado,
+                    p.retroalimentacion,
                     o.titulo, o.ubicacion, o.salario, o.jornada, o.modalidad,
                     e.nombre_e')
             ->join('oferta o',   'o.id_oferta   = p.oferta_id_oferta')
