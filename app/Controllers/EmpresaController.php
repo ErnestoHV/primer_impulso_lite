@@ -560,7 +560,7 @@ class EmpresaController extends Controller
             ->join('oferta o',    'o.id_oferta    = p.oferta_id_oferta')
             ->where('eg.cv', $nombreArchivo)
             ->where('o.empresa_id_empresa', $empresa['id_empresa'])
-            ->where('p.estado !=', 'Cancelado')
+            ->whereNotIn('p.estado', ['Cancelado', 'Rechazado'])
             ->get()
             ->getRowArray();
 

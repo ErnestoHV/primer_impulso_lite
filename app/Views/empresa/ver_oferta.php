@@ -1004,7 +1004,9 @@
                                         <?php endif; ?>
                                     </td>
                                     <td>
-                                        <?php if (!empty($p['cv'])): ?>
+                                        <?php if ($p['estado'] === 'Rechazado'): ?>
+                                        <span style="font-size:12px; color:#aaa;">Acceso revocado</span>
+                                        <?php elseif (!empty($p['cv'])): ?>
                                         <a href="<?= base_url('empresa/cv/' . $p['cv']) ?>" target="_blank"
                                             class="btn-cv">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
