@@ -514,6 +514,194 @@
     .btn-cv:hover {
         background: #1e40af;
     }
+
+    /* ── Resumen de estados ── */
+    .status-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .summary-chip {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .chip-total    { background: #e8e8d8; color: #333; }
+    .chip-enviado  { background: #dbeafe; color: #1e3a8a; }
+    .chip-revision { background: #fef3c7; color: #b45309; }
+    .chip-aceptado { background: #d1fae5; color: #065f46; }
+    .chip-rechazado{ background: #fee2e2; color: #b91c1c; }
+
+    /* ── Botón cerrar convocatoria ── */
+    .btn-cerrar {
+        background: #1a1a1a;
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: none;
+        font-family: 'Outfit', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-cerrar:hover   { background: #333; transform: translateY(-2px); }
+    .btn-cerrar:disabled{ opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    /* ── Select de estado ── */
+    .estado-select {
+        padding: 5px 8px;
+        border: 1.5px solid #ddd;
+        border-radius: 6px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        background: #fff;
+        outline: none;
+        min-width: 130px;
+    }
+
+    .estado-select:focus { border-color: #f5d832; }
+    .estado-select:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── Carta de presentación expandible ── */
+    .btn-carta {
+        padding: 4px 10px;
+        background: transparent;
+        border: 1.5px solid #2a5bd4;
+        color: #2a5bd4;
+        border-radius: 6px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+        white-space: nowrap;
+    }
+
+    .btn-carta:hover { background: #2a5bd4; color: #fff; }
+
+    .carta-row td {
+        background: rgba(42, 91, 212, 0.04);
+        padding: 14px 16px;
+    }
+
+    .carta-text {
+        font-size: 14px;
+        color: #444;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        border-left: 3px solid #2a5bd4;
+        padding-left: 12px;
+    }
+
+    /* ── Retroalimentación ── */
+    .retro-badge {
+        display: inline-block;
+        padding: 3px 8px;
+        background: rgba(19,189,146,0.12);
+        color: #0a7a5a;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-left: 6px;
+    }
+
+    /* ── Modal retroalimentación ── */
+    .modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        backdrop-filter: blur(3px);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+        background: #f0f0e8;
+        border-radius: 14px;
+        padding: 32px;
+        width: 100%;
+        max-width: 480px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+        position: relative;
+    }
+
+    .modal-box h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .modal-box p  { font-size: 14px; color: #666; margin-bottom: 18px; }
+
+    .modal-textarea {
+        width: 100%;
+        min-height: 110px;
+        padding: 11px 14px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 14px;
+        resize: vertical;
+        outline: none;
+        margin-bottom: 16px;
+    }
+
+    .modal-textarea:focus { border-color: #f5d832; }
+
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    .btn-modal-cancel {
+        padding: 10px 18px;
+        background: #dcdccc;
+        color: #1a1a1a;
+        border: none;
+        border-radius: 8px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-modal-confirm {
+        padding: 10px 18px;
+        background: #13BD92;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .btn-modal-confirm:hover    { background: #0fa57e; }
+    .btn-modal-confirm.rechazar { background: #dc2626; }
+    .btn-modal-confirm.rechazar:hover { background: #b91c1c; }
+
+    /* Flash inline */
+    .flash-inline {
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 16px;
+    }
+    .flash-inline.ok  { background: #d1fae5; color: #065f46; }
+    .flash-inline.err { background: #fee2e2; color: #b91c1c; }
     </style>
 </head>
 
@@ -692,6 +880,22 @@
                             </svg>
                             Editar Oferta
                         </a>
+
+                        <?php if ($oferta['estado_oferta'] !== 'Cerrada'): ?>
+                        <button id="btnCerrar" class="btn btn-cerrar"
+                            onclick="confirmarCierre(<?= (int)$oferta['id_oferta'] ?>)">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="15" y1="9" x2="9" y2="15"/>
+                                <line x1="9" y1="9" x2="15" y2="15"/>
+                            </svg>
+                            Cerrar convocatoria
+                        </button>
+                        <?php else: ?>
+                        <span class="btn btn-back" style="opacity:0.55; cursor:default;">Convocatoria cerrada</span>
+                        <?php endif; ?>
+
                         <a href="<?= base_url('empresa/aterrizaje') ?>" class="btn btn-back">Volver a mis ofertas</a>
                     </div>
                 </div>
@@ -703,40 +907,100 @@
                     <h2>Postulaciones Recibidas (<?= count($postulaciones) ?>)</h2>
 
                     <?php if (empty($postulaciones)): ?>
-                    <p style="color: #666; margin-top:12px;">Ningún egresado se ha postulado a esta oferta todavía.</p>
+                    <p style="color:#666; margin-top:12px;">Ningún egresado se ha postulado a esta oferta todavía.</p>
+
                     <?php else: ?>
+
+                    <!-- Resumen por estado -->
+                    <?php
+                        $conteos = ['Enviado' => 0, 'En revision' => 0, 'Aceptado' => 0, 'Rechazado' => 0];
+                        foreach ($postulaciones as $p) {
+                            if (isset($conteos[$p['estado']])) $conteos[$p['estado']]++;
+                        }
+                    ?>
+                    <div class="status-summary" style="margin-top:14px;">
+                        <span class="summary-chip chip-total">
+                            Total: <?= count($postulaciones) ?>
+                        </span>
+                        <?php if ($conteos['Enviado'] > 0): ?>
+                        <span class="summary-chip chip-enviado">
+                            Enviado: <?= $conteos['Enviado'] ?>
+                        </span>
+                        <?php endif; ?>
+                        <?php if ($conteos['En revision'] > 0): ?>
+                        <span class="summary-chip chip-revision">
+                            En revisión: <?= $conteos['En revision'] ?>
+                        </span>
+                        <?php endif; ?>
+                        <?php if ($conteos['Aceptado'] > 0): ?>
+                        <span class="summary-chip chip-aceptado">
+                            Aceptado: <?= $conteos['Aceptado'] ?>
+                        </span>
+                        <?php endif; ?>
+                        <?php if ($conteos['Rechazado'] > 0): ?>
+                        <span class="summary-chip chip-rechazado">
+                            Rechazado: <?= $conteos['Rechazado'] ?>
+                        </span>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- Flash inline -->
+                    <div id="flashEstado" class="flash-inline" style="display:none;"></div>
+
                     <div class="table-wrapper">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Nombre del Candidato</th>
+                                    <th>Candidato</th>
                                     <th>Carrera</th>
                                     <th>Contacto</th>
-                                    <th>Fecha Postulación</th>
+                                    <th>Fecha</th>
                                     <th>Estado</th>
                                     <th>CV</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="tablaPostulaciones">
                                 <?php foreach ($postulaciones as $p): ?>
-                                <tr>
-                                    <td><?= esc($p['nombre_u'] . ' ' . $p['apellido_pa'] . ' ' . $p['apellido_ma']) ?>
+                                <?php $pid = (int)$p['id_postulaciones']; ?>
+
+                                <!-- Fila principal -->
+                                <tr id="fila-<?= $pid ?>">
+                                    <td>
+                                        <div style="font-weight:600;">
+                                            <?= esc($p['nombre_u'] . ' ' . $p['apellido_pa'] . ' ' . $p['apellido_ma']) ?>
+                                        </div>
+                                        <?php if (!empty($p['carta_presentacion'])): ?>
+                                        <button class="btn-carta" style="margin-top:5px;"
+                                            onclick="toggleCarta(<?= $pid ?>)">
+                                            Ver carta
+                                        </button>
+                                        <?php endif; ?>
                                     </td>
                                     <td><?= esc($p['carrera_nombre']) ?></td>
                                     <td>
                                         <div><?= esc($p['correo']) ?></div>
-                                        <div style="font-size: 12px; color: #888;"><?= esc($p['telefono_u']) ?></div>
+                                        <div style="font-size:12px; color:#888;"><?= esc($p['telefono_u']) ?></div>
                                     </td>
-                                    <td><?= date('d/m/Y', strtotime($p['fecha_postulacion'])) ?></td>
-                                    <td>
-                                        <?php
-                        $estadoFormateado = str_replace(' ', '_', $p['estado']);
-                      ?>
-                                        <span
-                                            class="status-badge status-<?= $estadoFormateado ?>"><?= esc($p['estado']) ?></span>
+                                    <td style="white-space:nowrap;">
+                                        <?= date('d/m/Y', strtotime($p['fecha_postulacion'])) ?>
                                     </td>
                                     <td>
-                                        <?php if(!empty($p['cv'])): ?>
+                                        <select class="estado-select"
+                                            id="select-<?= $pid ?>"
+                                            data-id="<?= $pid ?>"
+                                            data-estado-actual="<?= esc($p['estado']) ?>"
+                                            onchange="onEstadoChange(this)">
+                                            <option value="Enviado"     <?= $p['estado'] === 'Enviado'     ? 'selected' : '' ?>>Enviado</option>
+                                            <option value="En revision" <?= $p['estado'] === 'En revision' ? 'selected' : '' ?>>En revisión</option>
+                                            <option value="Aceptado"    <?= $p['estado'] === 'Aceptado'    ? 'selected' : '' ?>>Aceptado</option>
+                                            <option value="Rechazado"   <?= $p['estado'] === 'Rechazado'   ? 'selected' : '' ?>>Rechazado</option>
+                                        </select>
+                                        <?php if (!empty($p['retroalimentacion'])): ?>
+                                        <span class="retro-badge">Con retroalimentación</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td>
+                                        <?php if (!empty($p['cv'])): ?>
                                         <a href="<?= base_url('empresa/cv/' . $p['cv']) ?>" target="_blank"
                                             class="btn-cv">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
@@ -750,10 +1014,24 @@
                                             Ver CV
                                         </a>
                                         <?php else: ?>
-                                        <span style="font-size: 12px; color: #aaa;">Sin CV</span>
+                                        <span style="font-size:12px; color:#aaa;">Sin CV</span>
                                         <?php endif; ?>
                                     </td>
                                 </tr>
+
+                                <!-- Fila carta de presentación (oculta por defecto) -->
+                                <?php if (!empty($p['carta_presentacion'])): ?>
+                                <tr class="carta-row" id="carta-<?= $pid ?>" style="display:none;">
+                                    <td colspan="6">
+                                        <p style="font-size:11px; font-weight:700; color:#2a5bd4;
+                                                   text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px;">
+                                            Carta de presentación
+                                        </p>
+                                        <div class="carta-text"><?= esc($p['carta_presentacion']) ?></div>
+                                    </td>
+                                </tr>
+                                <?php endif; ?>
+
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
@@ -762,19 +1040,193 @@
                 </div>
             </div>
 
+            <!-- ── Modal retroalimentación ── -->
+            <div class="modal-backdrop" id="modalRetro">
+                <div class="modal-box">
+                    <h3 id="modalTitulo">Confirmar cambio de estado</h3>
+                    <p id="modalDesc">Puedes dejar un mensaje de retroalimentación para el candidato (opcional).</p>
+                    <textarea class="modal-textarea" id="modalRetroTexto"
+                        placeholder="Ej: Tu perfil es muy sólido, te contactaremos esta semana..."></textarea>
+                    <div class="modal-actions">
+                        <button class="btn-modal-cancel" onclick="cancelarModal()">Cancelar</button>
+                        <button class="btn-modal-confirm" id="btnConfirmarEstado"
+                            onclick="confirmarCambioEstado()">Confirmar</button>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 
     <script>
+    const BASE_URL = '<?= base_url() ?>';
+
+    /* ── Sidebar ── */
     const sidebar = document.getElementById('sidebar');
     if (localStorage.getItem('sidebar_collapsed') === 'true') {
         sidebar.classList.add('collapsed');
     }
-
     function toggleSidebar() {
         sidebar.classList.toggle('collapsed');
         localStorage.setItem('sidebar_collapsed', sidebar.classList.contains('collapsed'));
     }
+
+    /* ── Carta de presentación ── */
+    function toggleCarta(id) {
+        const fila = document.getElementById('carta-' + id);
+        const btn  = document.querySelector(`#fila-${id} .btn-carta`);
+        if (!fila) return;
+        const visible = fila.style.display !== 'none';
+        fila.style.display = visible ? 'none' : 'table-row';
+        if (btn) btn.textContent = visible ? 'Ver carta' : 'Ocultar carta';
+    }
+
+    /* ── Flash inline ── */
+    function mostrarFlash(msg, tipo) {
+        const el = document.getElementById('flashEstado');
+        el.textContent  = msg;
+        el.className    = 'flash-inline ' + (tipo === 'ok' ? 'ok' : 'err');
+        el.style.display = 'block';
+        setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
+
+    /* ── Cambio de estado ── */
+    let _pendienteId     = null;
+    let _pendienteEstado = null;
+    let _selectRef       = null;
+
+    function onEstadoChange(select) {
+        const nuevoEstado = select.value;
+        const idPost      = select.dataset.id;
+
+        // Si es 'En revision', cambio inmediato sin modal
+        if (nuevoEstado === 'En revision') {
+            enviarCambioEstado(idPost, nuevoEstado, '', select);
+            return;
+        }
+
+        // Para Aceptado / Rechazado abre modal con retroalimentación
+        _pendienteId     = idPost;
+        _pendienteEstado = nuevoEstado;
+        _selectRef       = select;
+
+        const modal   = document.getElementById('modalRetro');
+        const titulo  = document.getElementById('modalTitulo');
+        const desc    = document.getElementById('modalDesc');
+        const btnConf = document.getElementById('btnConfirmarEstado');
+
+        titulo.textContent = nuevoEstado === 'Aceptado'
+            ? '¿Aceptar a este candidato?'
+            : '¿Rechazar a este candidato?';
+
+        desc.textContent = 'Puedes dejar un mensaje de retroalimentación para el candidato (opcional).';
+
+        btnConf.textContent = nuevoEstado === 'Aceptado' ? 'Confirmar aceptación' : 'Confirmar rechazo';
+        btnConf.className   = nuevoEstado === 'Aceptado'
+            ? 'btn-modal-confirm'
+            : 'btn-modal-confirm rechazar';
+
+        document.getElementById('modalRetroTexto').value = '';
+        modal.classList.add('open');
+    }
+
+    function cancelarModal() {
+        // Revertir el select al estado anterior
+        if (_selectRef) {
+            _selectRef.value = _selectRef.dataset.estadoActual;
+        }
+        document.getElementById('modalRetro').classList.remove('open');
+        _pendienteId = _pendienteEstado = _selectRef = null;
+    }
+
+    function confirmarCambioEstado() {
+        const retro = document.getElementById('modalRetroTexto').value.trim();
+        document.getElementById('modalRetro').classList.remove('open');
+        enviarCambioEstado(_pendienteId, _pendienteEstado, retro, _selectRef);
+        _pendienteId = _pendienteEstado = _selectRef = null;
+    }
+
+    function enviarCambioEstado(id, estado, retro, selectEl) {
+        if (selectEl) selectEl.disabled = true;
+
+        const body = new URLSearchParams({ estado });
+        if (retro) body.append('retroalimentacion', retro);
+
+        fetch(`${BASE_URL}empresa/postulacion/estado/${id}`, {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+            body:    body.toString(),
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                if (selectEl) {
+                    selectEl.dataset.estadoActual = estado;
+                    selectEl.disabled = false;
+                }
+                // Actualizar badge de retroalimentación si aplica
+                if (retro) {
+                    const celda = selectEl ? selectEl.closest('td') : null;
+                    if (celda && !celda.querySelector('.retro-badge')) {
+                        const badge = document.createElement('span');
+                        badge.className   = 'retro-badge';
+                        badge.textContent = 'Con retroalimentación';
+                        celda.appendChild(badge);
+                    }
+                }
+                mostrarFlash('Estado actualizado correctamente.', 'ok');
+            } else {
+                if (selectEl) {
+                    selectEl.value    = selectEl.dataset.estadoActual;
+                    selectEl.disabled = false;
+                }
+                mostrarFlash(data.error || 'No se pudo actualizar el estado.', 'err');
+            }
+        })
+        .catch(() => {
+            if (selectEl) {
+                selectEl.value    = selectEl.dataset.estadoActual;
+                selectEl.disabled = false;
+            }
+            mostrarFlash('Error de conexión. Intenta de nuevo.', 'err');
+        });
+    }
+
+    /* ── Cerrar convocatoria ── */
+    function confirmarCierre(idOferta) {
+        if (!confirm('¿Cerrar esta convocatoria? Las ofertas cerradas dejan de aparecer en el feed del egresado.')) return;
+
+        const btn = document.getElementById('btnCerrar');
+        if (btn) btn.disabled = true;
+
+        fetch(`${BASE_URL}empresa/oferta/cerrar/${idOferta}`, {
+            method:  'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                mostrarFlash('Convocatoria cerrada. Ya no aparece en el feed.', 'ok');
+                if (btn) {
+                    btn.textContent = 'Convocatoria cerrada';
+                    btn.disabled    = true;
+                    btn.style.opacity = '0.5';
+                }
+            } else {
+                if (btn) btn.disabled = false;
+                mostrarFlash(data.error || 'No se pudo cerrar la convocatoria.', 'err');
+            }
+        })
+        .catch(() => {
+            if (btn) btn.disabled = false;
+            mostrarFlash('Error de conexión. Intenta de nuevo.', 'err');
+        });
+    }
+
+    /* ── Cerrar modal al clicar fuera ── */
+    document.getElementById('modalRetro').addEventListener('click', function(e) {
+        if (e.target === this) cancelarModal();
+    });
     </script>
 
 </body>

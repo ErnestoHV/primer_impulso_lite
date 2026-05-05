@@ -127,6 +127,8 @@ CREATE TABLE `postulaciones` (
   `id_postulaciones` int(11) NOT NULL,
   `fecha_postulacion` date NOT NULL,
   `estado` enum('Enviado','En revision','Aceptado','Rechazado','Cancelado') NOT NULL,
+  `carta_presentacion` text DEFAULT NULL,
+  `retroalimentacion` text DEFAULT NULL,
   `egresado_id_egresado` int(11) NOT NULL,
   `oferta_id_oferta` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -276,3 +278,11 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+-- ============================================================
+-- MIGRACIÓN: ejecutar sobre la BD existente (primer_impulso_update2)
+-- Agrega carta_presentacion y retroalimentacion a postulaciones
+-- ============================================================
+ALTER TABLE `postulaciones`
+  ADD COLUMN `carta_presentacion` TEXT NULL AFTER `estado`,
+  ADD COLUMN `retroalimentacion`  TEXT NULL AFTER `carta_presentacion`;

@@ -450,6 +450,81 @@ class EmpresaController extends Controller
     }
 
     // ─────────────────────────────────────────────────────────────
+    // POST /empresa/postulacion/estado/:id
+    // Cambia el estado de una postulación y guarda retroalimentación opcional.
+    // Estados válidos desde empresa: En revision | Aceptado | Rechazado
+    // ─────────────────────────────────────────────────────────────
+    public function actualizarEstadoPostulacion(int $idPostulacion)
+    {
+        $empresa = $this->getEmpresaActual();
+
+        if (!$empresa) {
+            return $this->response->setStatusCode(401)->setJSON(['error' => 'No autenticado']);
+        }
+
+        $estadosValidos = ['En revision', 'Aceptado', 'Rechazado'];
+        $nuevoEstado    = $this->request->getPost('estado');
+
+        if (!in_array($nuevoEstado, $estadosValidos)) {
+            return $this->response->setStatusCode(422)->setJSON(['error' => 'Estado no válido']);
+        }
+
+        // Verificar que la postulación pertenece a una oferta de esta empresa
+        $postulacion = \Config\Database::connect()
+            ->table('postulaciones p')
+            ->select('p.id_postulaciones, p.estado')
+            ->join('oferta o', 'o.id_oferta = p.oferta_id_oferta')
+            ->where('p.id_postulaciones', $idPostulacion)
+            ->where('o.empresa_id_empresa', $empresa['id_empresa'])
+            ->where('p.estado !=', 'Cancelado')
+            ->get()
+            ->getRowArray();
+
+        if (!$postulacion) {
+            return $this->response->setStatusCode(404)->setJSON(['error' => 'Postulación no encontrada']);
+        }
+
+        $campos = ['estado' => $nuevoEstado];
+
+        $retro = trim($this->request->getPost('retroalimentacion') ?? '');
+        if ($retro !== '') {
+            $campos['retroalimentacion'] = $retro;
+        }
+
+        (new \App\Models\PostulacionModel())->update($idPostulacion, $campos);
+
+        return $this->response->setJSON(['success' => true, 'estado' => $nuevoEstado]);
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // POST /empresa/oferta/cerrar/:id
+    // Cambia estado_oferta a 'Cerrada' sin pasar por el formulario de edición.
+    // ─────────────────────────────────────────────────────────────
+    public function cerrarConvocatoria(int $idOferta)
+    {
+        $empresa = $this->getEmpresaActual();
+
+        if (!$empresa) {
+            return $this->response->setStatusCode(401)->setJSON(['error' => 'No autenticado']);
+        }
+
+        $ofertaModel = new OfertaModel();
+        $oferta      = $ofertaModel->find($idOferta);
+
+        if (!$oferta || $oferta['empresa_id_empresa'] != $empresa['id_empresa']) {
+            return $this->response->setStatusCode(404)->setJSON(['error' => 'Oferta no encontrada']);
+        }
+
+        if ($oferta['estado_oferta'] === 'Cerrada') {
+            return $this->response->setJSON(['success' => true, 'ya_cerrada' => true]);
+        }
+
+        $ofertaModel->update($idOferta, ['estado_oferta' => 'Cerrada']);
+
+        return $this->response->setJSON(['success' => true, 'ya_cerrada' => false]);
+    }
+
+    // ─────────────────────────────────────────────────────────────
     // GET /empresa/cv/:nombreArchivo
     // Sirve el CV de un postulante desde writable/uploads/cvs/
     // Solo accesible para empresas autenticadas.
