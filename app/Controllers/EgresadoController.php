@@ -672,7 +672,22 @@ class EgresadoController extends Controller
                     'model'      => 'claude-sonnet-4-5',
                     'max_tokens' => 800,           // ↑ ligeramente más para el JSON extendido
                     'messages'   => [
-                        ['role' => 'user', 'content' => $prompt]
+                        [
+                            'role'    => 'user',
+                            'content' => ($cvContenido && $cvContenido['tipo'] === 'pdf')
+                                ? [
+                                    [
+                                        'type'   => 'document',
+                                        'source' => [
+                                            'type'       => 'base64',
+                                            'media_type' => 'application/pdf',
+                                            'data'       => $cvContenido['data'],
+                                        ],
+                                    ],
+                                    ['type' => 'text', 'text' => $prompt],
+                                ]
+                                : $prompt,
+                        ],
                     ],
                 ]),
                 CURLOPT_TIMEOUT => 30,
@@ -713,6 +728,38 @@ class EgresadoController extends Controller
                 ->setStatusCode(500)
                 ->setJSON(['error' => 'No se pudo calcular la compatibilidad. Inténtalo de nuevo.']);
         }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // Lee el contenido del CV del egresado desde disco.
+    // Retorna ['tipo' => 'pdf'|'texto'|'no_soportado', 'data' => ...]
+    // ─────────────────────────────────────────────────────────────
+    private function _leerContenidoCv(string $rutaCV): array
+    {
+        $ext = strtolower(pathinfo($rutaCV, PATHINFO_EXTENSION));
+
+        if ($ext === 'pdf') {
+            $datos = file_get_contents($rutaCV);
+            if ($datos !== false) {
+                return ['tipo' => 'pdf', 'data' => base64_encode($datos)];
+            }
+        }
+
+        if ($ext === 'docx') {
+            $zip = new \ZipArchive();
+            if ($zip->open($rutaCV) === true) {
+                $xml = $zip->getFromName('word/document.xml');
+                $zip->close();
+                if ($xml !== false) {
+                    $texto = strip_tags($xml);
+                    $texto = html_entity_decode($texto, ENT_QUOTES | ENT_XML1, 'UTF-8');
+                    $texto = preg_replace('/\s+/', ' ', $texto);
+                    return ['tipo' => 'texto', 'data' => trim($texto)];
+                }
+            }
+        }
+
+        return ['tipo' => 'no_soportado', 'data' => ''];
     }
 
     // ─────────────────────────────────────────────────────────────
