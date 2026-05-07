@@ -658,39 +658,47 @@ class EgresadoController extends Controller
             // ─────────────────────────────────────────────────────────────
     
         try {
+            $contenidoMensaje = ($cvContenido && $cvContenido['tipo'] === 'pdf')
+                ? [
+                    [
+                        'type'   => 'document',
+                        'source' => [
+                            'type'       => 'base64',
+                            'media_type' => 'application/pdf',
+                            'data'       => $cvContenido['data'],
+                        ],
+                    ],
+                    ['type' => 'text', 'text' => $prompt],
+                ]
+                : $prompt;
+
+            $payload = json_encode([
+                'model'      => 'claude-sonnet-4-5',
+                'max_tokens' => 800,
+                'messages'   => [
+                    ['role' => 'user', 'content' => $contenidoMensaje],
+                ],
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+            if ($payload === false) {
+                throw new \Exception('json_encode falló al serializar el payload: ' . json_last_error_msg());
+            }
+
             $ch = curl_init('https://api.anthropic.com/v1/messages');
             curl_setopt_array($ch, [
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_POST           => true,
                 CURLOPT_SSL_VERIFYPEER => false,
-                CURLOPT_HTTPHEADER     => [
+                CURLOPT_HTTPHEADER     => array_filter([
                     'Content-Type: application/json',
                     'x-api-key: ' . getenv('ANTHROPIC_API_KEY'),
                     'anthropic-version: 2023-06-01',
-                ],
-                CURLOPT_POSTFIELDS => json_encode([
-                    'model'      => 'claude-sonnet-4-5',
-                    'max_tokens' => 800,           // ↑ ligeramente más para el JSON extendido
-                    'messages'   => [
-                        [
-                            'role'    => 'user',
-                            'content' => ($cvContenido && $cvContenido['tipo'] === 'pdf')
-                                ? [
-                                    [
-                                        'type'   => 'document',
-                                        'source' => [
-                                            'type'       => 'base64',
-                                            'media_type' => 'application/pdf',
-                                            'data'       => $cvContenido['data'],
-                                        ],
-                                    ],
-                                    ['type' => 'text', 'text' => $prompt],
-                                ]
-                                : $prompt,
-                        ],
-                    ],
+                    ($cvContenido && $cvContenido['tipo'] === 'pdf')
+                        ? 'anthropic-beta: pdfs-2024-09-25'
+                        : null,
                 ]),
-                CURLOPT_TIMEOUT => 30,
+                CURLOPT_POSTFIELDS => $payload,
+                CURLOPT_TIMEOUT    => 30,
             ]);
     
             $response  = curl_exec($ch);
@@ -699,7 +707,7 @@ class EgresadoController extends Controller
             curl_close($ch);
     
             if ($curlError || $httpCode !== 200) {
-                throw new \Exception("Error al contactar la API: HTTP {$httpCode} - {$curlError}");
+                throw new \Exception("Error al contactar la API: HTTP {$httpCode} - {$curlError} | Body: " . substr($response, 0, 500));
             }
     
             $apiData        = json_decode($response, true);
@@ -754,7 +762,11 @@ class EgresadoController extends Controller
                     $texto = strip_tags($xml);
                     $texto = html_entity_decode($texto, ENT_QUOTES | ENT_XML1, 'UTF-8');
                     $texto = preg_replace('/\s+/', ' ', $texto);
-                    return ['tipo' => 'texto', 'data' => trim($texto)];
+                    $texto = trim($texto);
+                    // Forzar UTF-8 válido para evitar que json_encode falle silenciosamente
+                    $texto = mb_convert_encoding($texto, 'UTF-8', 'UTF-8');
+                    $texto = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $texto);
+                    return ['tipo' => 'texto', 'data' => $texto];
                 }
             }
         }
