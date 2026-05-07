@@ -903,7 +903,7 @@
                     <?php endif; ?>
                     <?php if (!empty($oferta['salario'])): ?>
                     <span style="background:#e8e8d8; border-radius:20px; padding:3px 10px; font-size:12px;">
-                        💰 <?= esc($oferta['salario']) ?>
+                        💰 $<?= esc($oferta['salario']) ?> MXN
                     </span>
                     <?php endif; ?>
                 </div>
@@ -923,7 +923,7 @@
                             <circle cx="11" cy="11" r="8" />
                             <line x1="21" y1="21" x2="16.65" y2="16.65" />
                         </svg>
-                        Más información
+                        Aplicar
                     </a>
                     <button class="btn btn-semaforo"
                         onclick="abrirSemaforo(<?= (int)$oferta['id_oferta'] ?>, '<?= esc((string)($oferta['titulo'] ?? ''), 'js') ?>')">
@@ -1210,7 +1210,7 @@
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                                 </svg>
-                                Más información
+                                Aplicar
                             </a>
                             <button class="btn btn-semaforo" onclick="abrirSemaforo(${o.id_oferta}, '${o.titulo.replace(/'/g,"\\'")}')">
                                 Verificar compatibilidad
