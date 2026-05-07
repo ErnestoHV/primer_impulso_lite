@@ -76,6 +76,63 @@ class EmpresaController extends Controller
                         ->where('empresa_id_empresa', $empresa['id_empresa'])
                         ->findAll();
 
+    // Recibir filtros desde GET
+        $filtros = [
+            'busqueda'      => $this->request->getGet('busqueda'),
+            'estado_oferta' => $this->request->getGet('estado_oferta'),
+            'jornada'       => $this->request->getGet('jornada'),
+            'modalidad'     => $this->request->getGet('modalidad'),
+            'ubicacion'     => $this->request->getGet('ubicacion'),
+            'salario_min'   => $this->request->getGet('salario_min'),
+            'salario_max'   => $this->request->getGet('salario_max'),
+        ];
+
+        // Limpiar filtros vacíos
+        $filtros = array_filter($filtros, fn($v) => $v !== null && $v !== '');
+
+        // Construir consulta
+        $ofertaModel = new OfertaModel();
+        $builder = $ofertaModel->where('empresa_id_empresa', $empresa['id_empresa']);
+
+        // Aplicar filtros
+        if (!empty($filtros['busqueda'])) {
+            $builder->groupStart()
+                    ->like('titulo', $filtros['busqueda'])
+                    ->orLike('descripcion', $filtros['busqueda'])
+                    ->orLike('requisitos', $filtros['busqueda'])
+                    ->orLike('beneficios', $filtros['busqueda'])
+                    ->groupEnd();
+        }
+
+        if (!empty($filtros['estado_oferta'])) {
+            $builder->where('estado_oferta', $filtros['estado_oferta']);
+        }
+
+        if (!empty($filtros['jornada'])) {
+            $builder->where('jornada', $filtros['jornada']);
+        }
+
+        if (!empty($filtros['modalidad'])) {
+            $builder->where('modalidad', $filtros['modalidad']);
+        }
+
+        if (!empty($filtros['ubicacion'])) {
+            $builder->like('ubicacion', $filtros['ubicacion']);
+        }
+
+        if (!empty($filtros['salario_min']) && is_numeric($filtros['salario_min'])) {
+            $builder->where('salario >=', (float)$filtros['salario_min']);
+        }
+
+        if (!empty($filtros['salario_max']) && is_numeric($filtros['salario_max'])) {
+            $builder->where('salario <=', (float)$filtros['salario_max']);
+        }
+
+        // Ordenar
+        $builder->orderBy('fecha_publicacion', 'DESC');
+
+        $ofertas = $builder->findAll();
+
         return view('empresa/aterrizaje', [
             'empresa' => $empresa,
             'ofertas' => $ofertas,

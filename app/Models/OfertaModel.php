@@ -58,4 +58,80 @@ class OfertaModel extends Model
             'hay_mas' => $hayMas,
         ];
     }
+     
+    /**
+     * @param array $filtros
+     * @param int $porPagina
+     * @param int $offset
+     * @return array
+     */
+    public function buscarConFiltros($filtros = [], $porPagina = 10, $offset = 0)
+    {
+        $builder = $this->db->table($this->table);
+        $builder->select('oferta.*, empresa.nombre_e, empresa.foto_perfil');
+        $builder->join('empresa', 'empresa.id_empresa = oferta.empresa_id_empresa', 'left');
+        
+        // 1. Búsqueda por texto (título, descripción, empresa)
+        if (!empty($filtros['busqueda'])) {
+            $builder->groupStart()
+                    ->like('oferta.titulo', $filtros['busqueda'])
+                    ->orLike('oferta.descripcion', $filtros['busqueda'])
+                    ->orLike('oferta.requisitos', $filtros['busqueda'])
+                    ->orLike('oferta.beneficios', $filtros['busqueda'])
+                    ->orLike('empresa.nombre_e', $filtros['busqueda'])
+                    ->groupEnd();
+        }
+        
+        if (!empty($filtros['salario_min']) && is_numeric($filtros['salario_min'])) {
+            $builder->where('oferta.salario >=', $filtros['salario_min']);
+        }
+
+        if (!empty($filtros['salario_max']) && is_numeric($filtros['salario_max'])) {
+            $builder->where('oferta.salario <=', $filtros['salario_max']);
+        }
+
+        if (!empty($filtros['ubicacion'])) {
+            $builder->like('oferta.ubicacion', $filtros['ubicacion']);
+        }
+
+        if (!empty($filtros['jornada'])) {
+            $builder->where('oferta.jornada', $filtros['jornada']);
+        }
+        
+        if (!empty($filtros['modalidad'])) {
+            $builder->where('oferta.modalidad', $filtros['modalidad']);
+        }
+        
+        // 7. Estado de la oferta (por defecto solo activas)
+        if (!empty($filtros['estado_oferta'])) {
+            $builder->where('oferta.estado_oferta', $filtros['estado_oferta']);
+        } else {
+            $builder->where('oferta.estado_oferta', 'activa');
+        }
+        
+        $builder->orderBy('oferta.fecha_publicacion', 'DESC');
+        $total = $builder->countAllResults(false);
+        $builder->limit($porPagina, $offset);
+        
+        $ofertas = $builder->get()->getResultArray();
+        
+        return [
+            'ofertas' => $ofertas,
+            'total'   => $total,
+            'hay_mas' => ($offset + $porPagina) < $total
+        ];
+    }
+    
+    /* Obtener valores únicos para filtros (útil para selects dinámicos)*/
+    public function getOpcionesFiltro($campo)
+    {
+        return $this->select($campo)
+                    ->distinct()
+                    ->where($campo . ' !=', null)
+                    ->where($campo . ' !=', '')
+                    ->where('estado_oferta', 'activa')
+                    ->orderBy($campo, 'ASC')
+                    ->findAll();
+    }
+
 }

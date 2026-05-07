@@ -322,6 +322,227 @@
     .sidebar.collapsed .company-info:hover::after {
         opacity: 1;
     }
+    /* Contenedor de búsqueda */
+    .search-wrapper {
+        flex: 1;
+        max-width: 700px;
+        position: relative;
+    }
+
+    /* Barra de búsqueda principal (siempre visible) */
+    .search-bar {
+        background: #b5b5b5;
+        border-radius: 50px;
+        padding: 12px 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 2px solid transparent;
+    }
+
+    .search-bar:hover {
+        background: #a8a8a8;
+    }
+
+    .search-bar.active {
+        border-color: #f5d832;
+        background: #b5b5b5;
+    }
+
+    .search-bar svg {
+        flex-shrink: 0;
+    }
+
+    .search-bar input {
+        flex: 1;
+        border: none;
+        background: transparent;
+        font-family: 'Outfit', sans-serif;
+        font-size: 15px;
+        outline: none;
+        color: #1a1a1a;
+        cursor: pointer;
+    }
+
+    .search-bar input::placeholder {
+        color: #555;
+    }
+
+    /* Panel de filtros desplegable */
+    .filtros-panel {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        margin-top: 12px;
+        background: #f0f0e8;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        z-index: 200;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        min-width: 280px;
+    }
+
+    .filtros-panel.show {
+        display: block;
+        animation: slideDown 0.25s ease;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .filtros-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    /* Para pantallas más pequeñas, que se pongan en columna */
+    @media (max-width: 768px) {
+        .filtros-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .filtro-grupo {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .filtro-grupo label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #666;
+    }
+
+    .filtro-grupo input,
+    .filtro-grupo select {
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 13px;
+        background: white;
+        outline: none;
+        transition: all 0.2s;
+    }
+
+    .filtro-grupo input:focus,
+    .filtro-grupo select:focus {
+        border-color: #13BD92;
+    }
+
+    .rango-salario {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        width: 100%;
+    }
+
+
+    .rango-salario input {
+        flex: 1;
+        min-width: 0; 
+        padding: 10px 8px;
+    }
+    
+    /* Si quieres que el rango de salario ocupe toda la fila */
+    .filtro-grupo:has(.rango-salario) {
+        grid-column: span 1;
+    }
+
+    /* Para que en pantallas grandes, el rango de salario no ocupe toda la fila */
+    @media (min-width: 769px) {
+        .filtro-grupo:has(.rango-salario) {
+            grid-column: span 1;
+        }
+    }
+
+    .filtros-acciones {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        border-top: 1px solid #ddd;
+        padding-top: 16px;
+    }
+
+    .btn-aplicar {
+        background: #13BD92;
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 30px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-aplicar:hover {
+        background: #0e9e7a;
+        transform: translateY(-1px);
+    }
+
+    .btn-limpiar {
+        background: transparent;
+        border: 1px solid #dc2626;
+        color: #dc2626;
+        padding: 10px 24px;
+        border-radius: 30px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-limpiar:hover {
+        background: #dc2626;
+        color: white;
+    }
+
+    .filtros-activos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .filtro-badge {
+        background: rgba(19, 189, 146, 0.15);
+        color: #13BD92;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .filtro-badge button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #13BD92;
+        font-weight: bold;
+        font-size: 14px;
+    }
+    
+
 
     /* ══════════════════════════════════════
      ÁREA PRINCIPAL
@@ -536,6 +757,88 @@
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
     }
     </style>
+    <script>
+        const BASE_URL = '<?= base_url() ?>';
+
+        // Abrir/cerrar panel de filtros
+        function toggleFiltros(event) {
+            event.stopPropagation();
+            const panel = document.getElementById('filtrosPanel');
+            const overlay = document.getElementById('filtrosOverlay');
+            const searchBar = document.getElementById('searchBar');
+            
+            panel.classList.toggle('show');
+            overlay.classList.toggle('show');
+            searchBar.classList.toggle('active');
+            
+            // Si se abre, enfocar el input de búsqueda dentro del panel
+            if (panel.classList.contains('show')) {
+                document.getElementById('filtroBusqueda').focus();
+            }
+        }
+
+        function cerrarFiltros() {
+            const panel = document.getElementById('filtrosPanel');
+            const overlay = document.getElementById('filtrosOverlay');
+            const searchBar = document.getElementById('searchBar');
+            
+            panel.classList.remove('show');
+            overlay.classList.remove('show');
+            searchBar.classList.remove('active');
+        }
+
+        function aplicarFiltros() {
+            const params = new URLSearchParams();
+            
+            const busqueda = document.getElementById('filtroBusqueda').value;
+            const estado = document.getElementById('filtroEstado').value;
+            const jornada = document.getElementById('filtroJornada').value;
+            const modalidad = document.getElementById('filtroModalidad').value;
+            const ubicacion = document.getElementById('filtroUbicacion').value;
+            const salarioMin = document.getElementById('filtroSalarioMin').value;
+            const salarioMax = document.getElementById('filtroSalarioMax').value;
+            
+            if(busqueda && busqueda.trim() !== '') params.append('busqueda', busqueda.trim());
+            if(estado && estado !== '') params.append('estado_oferta', estado);
+            if(jornada && jornada !== '') params.append('jornada', jornada);
+            if(modalidad && modalidad !== '') params.append('modalidad', modalidad);
+            if(ubicacion && ubicacion.trim() !== '') params.append('ubicacion', ubicacion.trim());
+            if(salarioMin && salarioMin.trim() !== '') params.append('salario_min', salarioMin.trim());
+            if(salarioMax && salarioMax.trim() !== '') params.append('salario_max', salarioMax.trim());
+            
+            window.location.href = BASE_URL + 'empresa/aterrizaje?' + params.toString();
+        }
+
+        function limpiarFiltros() {
+            window.location.href = BASE_URL + 'empresa/aterrizaje';
+        }
+
+        function removerFiltro(campo) {
+            const params = new URLSearchParams(window.location.search);
+            params.delete(campo);
+            window.location.href = BASE_URL + 'empresa/aterrizaje?' + params.toString();
+        }
+
+        // Cerrar filtros con tecla Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                cerrarFiltros();
+            }
+        });
+
+        // Al hacer clic en el input de búsqueda de la barra, abrir filtros
+        document.getElementById('searchInput').addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (!document.getElementById('filtrosPanel').classList.contains('show')) {
+                toggleFiltros(e);
+            }
+        });
+
+        // Sincronizar el campo de búsqueda del panel con el de la barra
+        document.getElementById('filtroBusqueda').addEventListener('input', function() {
+            document.getElementById('searchInput').value = this.value;
+        });
+    </script>
 </head>
 
 <body>
@@ -663,13 +966,101 @@
 
         <!-- NAVBAR -->
         <nav class="navbar">
-            <div class="search-bar">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.5"
-                    stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-                <input type="text" placeholder="Buscar oferta...">
+            <!-- Buscador con filtros desplegables -->
+            <div class="search-wrapper">
+                <div class="search-bar" id="searchBar" onclick="toggleFiltros(event)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b8a200" stroke-width="2.5">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Buscar por título o descripción..." 
+                        value="<?= esc($_GET['busqueda'] ?? '') ?>"
+                        readonly>
+                </div>
+
+                <!-- Panel de filtros desplegable -->
+                <div class="filtros-panel" id="filtrosPanel">
+                    <div class="filtros-grid">
+                        <div class="filtro-grupo">
+                            <label>🔎 Búsqueda</label>
+                            <input type="text" id="filtroBusqueda" placeholder="Título, descripción..." 
+                                value="<?= esc($_GET['busqueda'] ?? '') ?>">
+                        </div>
+
+                        <div class="filtro-grupo">
+                            <label>📊 Estado</label>
+                            <select id="filtroEstado">
+                                <option value="">Todos</option>
+                                <option value="activa" <?= (isset($_GET['estado_oferta']) && $_GET['estado_oferta'] == 'activa') ? 'selected' : '' ?>>Activa</option>
+                                <option value="pausada" <?= (isset($_GET['estado_oferta']) && $_GET['estado_oferta'] == 'pausada') ? 'selected' : '' ?>>Pausada</option>
+                                <option value="cerrada" <?= (isset($_GET['estado_oferta']) && $_GET['estado_oferta'] == 'cerrada') ? 'selected' : '' ?>>Cerrada</option>
+                            </select>
+                        </div>
+
+                        <div class="filtro-grupo">
+                            <label>⏰ Jornada</label>
+                            <select id="filtroJornada">
+                                <option value="">Todas</option>
+                                <option value="Tiempo Completo" <?= (isset($filtros['jornada']) && $filtros['jornada'] == 'Tiempo Completo') ? 'selected' : '' ?>>Tiempo Completo</option>
+                                <option value="Medio Tiempo" <?= (isset($filtros['jornada']) && $filtros['jornada'] == 'Medio tiempo') ? 'selected' : '' ?>>Medio Tiempo</option>
+                                <option value="Por Proyecto" <?= (isset($filtros['jornada']) && $filtros['jornada'] == 'Por Proyecto') ? 'selected' : '' ?>>Por Proyecto</option>
+                            </select>
+                        </div>
+
+                        <div class="filtro-grupo">
+                            <label>💻 Modalidad</label>
+                            <select id="filtroModalidad">
+                                <option value="">Todas</option>
+                                <option value="Presencial" <?= (isset($filtros['modalidad']) && $filtros['modalidad'] == 'Presencial') ? 'selected' : '' ?>>Presencial</option>
+                                <option value="Remoto" <?= (isset($filtros['modalidad']) && $filtros['modalidad'] == 'Remoto') ? 'selected' : '' ?>>Remoto</option>
+                                <option value="Híbrido" <?= (isset($filtros['modalidad']) && $filtros['modalidad'] == 'Híbrido') ? 'selected' : '' ?>>Híbrido</option>
+                            </select>
+                        </div>
+
+                        <div class="filtro-grupo">
+                            <label>📍 Ubicación</label>
+                            <input type="text" id="filtroUbicacion" placeholder="Ciudad, estado..." 
+                                value="<?= esc($_GET['ubicacion'] ?? '') ?>">
+                        </div>
+
+                        <div class="filtro-grupo">
+                            <label>💰 Rango de salario</label>
+                            <div class="rango-salario">
+                                <input type="number" id="filtroSalarioMin" placeholder="Mínimo" 
+                                    value="<?= esc($_GET['salario_min'] ?? '') ?>">
+                                <input type="number" id="filtroSalarioMax" placeholder="Máximo" 
+                                    value="<?= esc($_GET['salario_max'] ?? '') ?>">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filtros-acciones">
+                        <button class="btn-limpiar" onclick="limpiarFiltros()">Limpiar filtros</button>
+                        <button class="btn-aplicar" onclick="aplicarFiltros()">Aplicar filtros</button>
+                    </div>
+                </div>
+
+                <!-- Mostrar filtros activos -->
+                <?php 
+                $filtrosActivos = [];
+                if (!empty($_GET['busqueda'])) $filtrosActivos[] = ['label' => 'Buscar: ' . $_GET['busqueda'], 'campo' => 'busqueda'];
+                if (!empty($_GET['estado_oferta'])) $filtrosActivos[] = ['label' => 'Estado: ' . ucfirst($_GET['estado_oferta']), 'campo' => 'estado_oferta'];
+                if (!empty($_GET['jornada'])) $filtrosActivos[] = ['label' => 'Jornada: ' . $_GET['jornada'], 'campo' => 'jornada'];
+                if (!empty($_GET['modalidad'])) $filtrosActivos[] = ['label' => 'Modalidad: ' . $_GET['modalidad'], 'campo' => 'modalidad'];
+                if (!empty($_GET['ubicacion'])) $filtrosActivos[] = ['label' => 'Ubicación: ' . $_GET['ubicacion'], 'campo' => 'ubicacion'];
+                if (!empty($_GET['salario_min'])) $filtrosActivos[] = ['label' => 'Salario ≥ $' . number_format($_GET['salario_min'], 0, ',', '.'), 'campo' => 'salario_min'];
+                if (!empty($_GET['salario_max'])) $filtrosActivos[] = ['label' => 'Salario ≤ $' . number_format($_GET['salario_max'], 0, ',', '.'), 'campo' => 'salario_max'];
+                ?>
+                <?php if(!empty($filtrosActivos)): ?>
+                <div class="filtros-activos">
+                    <?php foreach($filtrosActivos as $filtro): ?>
+                    <span class="filtro-badge">
+                        <?= esc($filtro['label']) ?>
+                        <button onclick="removerFiltro('<?= $filtro['campo'] ?>')">✕</button>
+                    </span>
+                    <?php endforeach; ?>
+                </div>
+                <?php endif; ?>
             </div>
         </nav>
 
