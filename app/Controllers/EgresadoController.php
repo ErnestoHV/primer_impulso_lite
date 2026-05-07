@@ -65,6 +65,8 @@ class EgresadoController extends Controller
     
     public function detalle($id)
     {
+        $egresado = $this->getEgresadoActual();
+
         $oferta = (new OfertaModel())
             ->select('oferta.*, empresa.nombre_e, empresa.foto_perfil')
             ->join('empresa', 'empresa.id_empresa = oferta.empresa_id_empresa')
@@ -90,6 +92,7 @@ class EgresadoController extends Controller
             : [];
 
         return view('egresado/detalle_oferta', [
+            'egresado'   => $egresado,
             'oferta'     => $oferta,
             'requisitos' => $requisitos,
             'beneficios' => $beneficios,
@@ -221,23 +224,6 @@ class EgresadoController extends Controller
         ]);
     }
     
-
-    public function configuracion()
-    {
-        // if (!session()->get('isLoggedIn')) return redirect()->to(base_url('login'));
-
-        // $egresado = (new \App\Models\EgresadoModel())
-        //                 ->where('usuario_id_usuario', session()->get('id_usuario'))
-        //                 ->first();
-
-        $egresado = $this->getEgresadoActual();
-        if (!$egresado) {
-            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como egresado.');
-            return redirect()->to(base_url('login'));
-        }
-
-        return view('egresado/configuracion', ['egresado' => $egresado]);
-    }
 
     public function perfil()
     {

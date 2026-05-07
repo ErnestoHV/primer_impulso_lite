@@ -317,22 +317,21 @@
         width: 38px;
         height: 38px;
         border-radius: 50%;
+        overflow: hidden;
+        flex-shrink: 0;
+        background: linear-gradient(135deg, #13BD92, #2a5bd4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 700;
+        color: #fff;
     }
 
-    .dot-red {
-        background: #c0392b;
-    }
-
-    .dot-blue {
-        background: #3b82f6;
-    }
-
-    .dot-green {
-        background: #22c55e;
-    }
-
-    .dot-orange {
-        background: #f97316;
+    .status-dot img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
 
     .info-btn {
@@ -620,17 +619,6 @@
                     Mis postulaciones
                 </a>
 
-                <a href="configuracion" class="panel-item">
-                    <div class="panel-item-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="3" />
-                            <path
-                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                        </svg>
-                    </div>
-                    Configuración
-                </a>
             </div>
 
 
@@ -697,10 +685,17 @@
                 data-id="<?= (int)$oferta['id_oferta'] ?>"
                 data-fecha="<?= esc($oferta['fecha_publicacion']) ?>">
 
-                <!-- Encabezado compacto: estado + fecha -->
+                <!-- Encabezado compacto: logo empresa + fecha -->
                 <div class="card-header"
                     style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                    <div class="status-dot dot-green"></div>
+                    <div class="status-dot">
+                        <?php if (!empty($oferta['foto_empresa'])): ?>
+                        <img src="<?= base_url('uploads/fotos/' . esc($oferta['foto_empresa'])) ?>"
+                            alt="<?= esc($oferta['nombre_e'] ?? '') ?>">
+                        <?php else: ?>
+                        <?= strtoupper(mb_substr($oferta['nombre_e'] ?? '?', 0, 1)) ?>
+                        <?php endif; ?>
+                    </div>
                     <span style="font-size:12px; color:#888;">
                         <?= date('d M Y', strtotime($oferta['fecha_publicacion'])) ?>
                     </span>
@@ -1023,7 +1018,10 @@
                     return `
                     <div class="card" data-id="${o.id_oferta}" data-fecha="${o.fecha_publicacion}">
                         <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                            <div class="status-dot dot-green"></div>
+                            <div class="status-dot">${o.foto_empresa
+                                ? `<img src="${BASE_URL}uploads/fotos/${o.foto_empresa}" alt="${(o.nombre_e ?? '').replace(/"/g,'&quot;')}">`
+                                : `${(o.nombre_e ?? '?').charAt(0).toUpperCase()}`
+                            }</div>
                             <span style="font-size:12px;color:#888;">${formatearFecha(o.fecha_publicacion)}</span>
                         </div>
                         <p style="font-size:12px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">${o.nombre_e ?? ''}</p>
