@@ -526,13 +526,37 @@ class EgresadoController extends Controller
         $anioActual       = (int) date('Y');
         $aniosExperiencia = $anioActual - (int) ($egresado['anio_egreso'] ?? $anioActual);
 
+        // Leer contenido real del CV desde disco
+        $cvContenido = null;
+        if (!empty($egresado['cv'])) {
+            $rutaCV = WRITEPATH . 'uploads/cvs/' . $egresado['cv'];
+            if (file_exists($rutaCV)) {
+                $cvContenido = $this->_leerContenidoCv($rutaCV);
+            }
+        }
+
+        $cvEstado = 'No disponible';
+        if ($cvContenido) {
+            if ($cvContenido['tipo'] === 'texto' && !empty($cvContenido['data'])) {
+                $cvEstado = 'Sí (contenido incluido abajo)';
+            } elseif ($cvContenido['tipo'] === 'pdf') {
+                $cvEstado = 'Sí (PDF adjunto al mensaje)';
+            } else {
+                $cvEstado = 'Sí (formato no legible)';
+            }
+        }
+
         $perfilEgresado = "
     Nombre: {$usuario['nombre_u']} {$usuario['apellido_pa']}
     Carrera: " . ($carrera['nombre'] ?? 'No especificada') . "
     Universidad: {$egresado['universidad']}
     Año de egreso: {$egresado['anio_egreso']} (hace {$aniosExperiencia} años)
-    CV disponible: " . (!empty($egresado['cv']) ? 'Sí' : 'No') . "
+    CV: {$cvEstado}
     ";
+
+        if ($cvContenido && $cvContenido['tipo'] === 'texto' && !empty($cvContenido['data'])) {
+            $perfilEgresado .= "\n    CONTENIDO DEL CV:\n    " . mb_substr($cvContenido['data'], 0, 3000) . "\n    ";
+        }
 
         // ── CAMBIO: ahora incluye jornada, modalidad y estado_oferta ──
         $datosOferta = "
@@ -592,7 +616,22 @@ class EgresadoController extends Controller
                     'model'      => 'claude-sonnet-4-5',
                     'max_tokens' => 600,
                     'messages'   => [
-                        ['role' => 'user', 'content' => $prompt]
+                        [
+                            'role'    => 'user',
+                            'content' => ($cvContenido && $cvContenido['tipo'] === 'pdf')
+                                ? [
+                                    [
+                                        'type'   => 'document',
+                                        'source' => [
+                                            'type'       => 'base64',
+                                            'media_type' => 'application/pdf',
+                                            'data'       => $cvContenido['data'],
+                                        ],
+                                    ],
+                                    ['type' => 'text', 'text' => $prompt],
+                                ]
+                                : $prompt,
+                        ],
                     ],
                 ]),
                 CURLOPT_TIMEOUT => 30,
@@ -633,6 +672,38 @@ class EgresadoController extends Controller
                 ->setStatusCode(500)
                 ->setJSON(['error' => 'No se pudo calcular la compatibilidad. Inténtalo de nuevo.']);
         }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // Lee el contenido del CV del egresado desde disco.
+    // Retorna ['tipo' => 'pdf'|'texto'|'no_soportado', 'data' => ...]
+    // ─────────────────────────────────────────────────────────────
+    private function _leerContenidoCv(string $rutaCV): array
+    {
+        $ext = strtolower(pathinfo($rutaCV, PATHINFO_EXTENSION));
+
+        if ($ext === 'pdf') {
+            $datos = file_get_contents($rutaCV);
+            if ($datos !== false) {
+                return ['tipo' => 'pdf', 'data' => base64_encode($datos)];
+            }
+        }
+
+        if ($ext === 'docx') {
+            $zip = new \ZipArchive();
+            if ($zip->open($rutaCV) === true) {
+                $xml = $zip->getFromName('word/document.xml');
+                $zip->close();
+                if ($xml !== false) {
+                    $texto = strip_tags($xml);
+                    $texto = html_entity_decode($texto, ENT_QUOTES | ENT_XML1, 'UTF-8');
+                    $texto = preg_replace('/\s+/', ' ', $texto);
+                    return ['tipo' => 'texto', 'data' => trim($texto)];
+                }
+            }
+        }
+
+        return ['tipo' => 'no_soportado', 'data' => ''];
     }
 
     // ─────────────────────────────────────────────────────────────
