@@ -8,11 +8,10 @@ class LoginController extends Controller
 {
     public function index()
     {
-        // echo 'Route= /LoginController::index || Controller=LoginController';
-        // echo "<h1>LoginController</h1>";
-        // print_r($this->session);
         helper(['form']);
-        return view ('login/login');
+        // Pasar el parámetro ?redirect= a la vista para que el form lo reenvíe
+        $redirect = $this->request->getGet('redirect') ?? '';
+        return view('login/login', ['redirect' => $redirect]);
     }
 
     // public function logIn()
@@ -70,47 +69,55 @@ class LoginController extends Controller
     // }
 
     public function logIn()
-{
-    $session   = session();
-    $userModel = new UserModel();
-    $email     = $this->request->getVar('uEmail');
-    $password  = md5($this->request->getVar('uPassword'));
+    {
+        $session   = session();
+        $userModel = new UserModel();
+        $email     = $this->request->getVar('uEmail');
+        $password  = md5($this->request->getVar('uPassword'));
 
-    $data = $userModel->where('correo', $email)->first();
+        $data = $userModel->where('correo', $email)->first();
 
-    if ($data) {
-        $pass = $data['passwork'];
-        if ($pass == $password) {
+        if ($data) {
+            $pass = $data['passwork'];
+            if ($pass == $password) {
 
-            // ── NUEVO: regenerar sesión antes de grabar la nueva ──
-            $session->regenerate();
+                // regenerar sesión antes de grabar la nueva
+                $session->regenerate();
 
-            $ses_data = [
-                'id_usuario'   => $data['id_usuario'],
-                'nombre_u'     => $data['nombre_u'],
-                'apellido_pa'  => $data['apellido_pa'],
-                'apellido_ma'  => $data['apellido_ma'],
-                'correo'       => $data['correo'],
-                'tipo_usuario' => $data['tipo_usuario'],
-                'isLoggedIn'   => TRUE
-            ];
-            $session->set($ses_data);
+                $ses_data = [
+                    'id_usuario'   => $data['id_usuario'],
+                    'nombre_u'     => $data['nombre_u'],
+                    'apellido_pa'  => $data['apellido_pa'],
+                    'apellido_ma'  => $data['apellido_ma'],
+                    'correo'       => $data['correo'],
+                    'tipo_usuario' => $data['tipo_usuario'],
+                    'isLoggedIn'   => TRUE
+                ];
+                $session->set($ses_data);
 
-            if ($data['tipo_usuario'] == 'Egresado') {
-                return redirect()->to(base_url('egresado/aterrizaje'));
-            } elseif ($data['tipo_usuario'] == 'Empresa') {
-                return redirect()->to(base_url('empresa/aterrizaje'));
+                // ── Soporte de redirect post-login ──
+                // Solo se permite una ruta interna relativa (sin protocolo ni dominio externo)
+                $redirect = trim($this->request->getPost('redirect') ?? '');
+                $safeRedirect = '';
+                if ($redirect !== '' && !preg_match('#^https?://#i', $redirect) && !str_starts_with($redirect, '//')) {
+                    $safeRedirect = base_url(ltrim($redirect, '/'));
+                }
+
+                if ($data['tipo_usuario'] == 'Egresado') {
+                    return redirect()->to($safeRedirect ?: base_url('egresado/aterrizaje'));
+                } elseif ($data['tipo_usuario'] == 'Empresa') {
+                    return redirect()->to($safeRedirect ?: base_url('empresa/aterrizaje'));
+                }
+
+            } else {
+                $session->setFlashdata('msg', 'La contraseña no es válida.');
+                return redirect()->to(base_url('login'));
             }
-
         } else {
-            $session->setFlashdata('msg', 'La contraseña no es válida.');
+            $session->setFlashdata('msg', 'El correo introducido no es válido.');
             return redirect()->to(base_url('login'));
         }
-    } else {
-        $session->setFlashdata('msg', 'El correo introducido no es válido.');
-        return redirect()->to(base_url('login'));
     }
-}
 
     public function logOut()
     {

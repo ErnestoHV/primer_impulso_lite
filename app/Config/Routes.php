@@ -98,3 +98,9 @@ $routes->get('empresa/cv/(:any)',         'EmpresaController::servirCV/$1');
 // Gestión de postulaciones (empresa)
 $routes->post('empresa/postulacion/estado/(:num)', 'EmpresaController::actualizarEstadoPostulacion/$1');
 $routes->post('empresa/oferta/cerrar/(:num)',       'EmpresaController::cerrarConvocatoria/$1');
+
+///////////////////////////////////////////////////////////////
+//////////          Oferta pública (sin sesión)      //////////
+///////////////////////////////////////////////////////////////
+
+$routes->get('oferta/(:num)', 'OfertaPublicaController::ver/$1');
