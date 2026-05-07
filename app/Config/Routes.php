@@ -104,3 +104,11 @@ $routes->post('empresa/oferta/cerrar/(:num)',       'EmpresaController::cerrarCo
 ///////////////////////////////////////////////////////////////
 
 $routes->get('oferta/(:num)', 'OfertaPublicaController::ver/$1');
+
+///////////////////////////////////////////////////////////////
+//////////         Notificaciones (AJAX)             //////////
+///////////////////////////////////////////////////////////////
+
+$routes->get('notificaciones/recientes',    'NotificacionesController::recientes');
+$routes->post('notificaciones/leer/(:num)', 'NotificacionesController::leer/$1');
+$routes->post('notificaciones/leer-todas',  'NotificacionesController::leerTodas');
