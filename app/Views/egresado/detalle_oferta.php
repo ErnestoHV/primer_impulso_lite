@@ -650,21 +650,23 @@
     </script>
 
     <script>
-    function openPanel() {
-        document.getElementById('profilePanel').classList.add('active');
-        document.getElementById('overlay').classList.add('active');
-        document.body.style.overflow = 'hidden';
+    // ── Compartir oferta ──
+    function compartirOferta(id) {
+        var url = BASE_URL + 'oferta/' + id;
+        if (navigator.share) {
+            navigator.share({ title: 'Oferta de empleo — Primer Impulso', url: url })
+                .catch(function () {}); // Usuario canceló
+        } else {
+            navigator.clipboard.writeText(url).then(function () {
+                var t = document.getElementById('shareToast');
+                t.style.opacity = '1';
+                clearTimeout(t._timer);
+                t._timer = setTimeout(function () { t.style.opacity = '0'; }, 2200);
+            }).catch(function () {
+                prompt('Copia el enlace:', url);
+            });
+        }
     }
-
-    function closePannel() {
-        document.getElementById('profilePanel').classList.remove('active');
-        document.getElementById('overlay').classList.remove('active');
-        document.body.style.overflow = '';
-    }
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') closePannel();
-    });
     </script>
 
     <script>
