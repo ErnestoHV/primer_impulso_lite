@@ -510,6 +510,162 @@
   .form-group select:focus { border-color: #f5d832; } */
 
 
+    /* ── Campana de notificaciones ── */
+    .notif-wrapper {
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .notif-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(255, 255, 255, 0.15);
+        color: #fff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        transition: background 0.2s;
+    }
+
+    .notif-btn:hover {
+        background: rgba(255, 255, 255, 0.28);
+    }
+
+    .notif-badge {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        min-width: 17px;
+        height: 17px;
+        background: #ef4444;
+        color: #fff;
+        border-radius: 50px;
+        font-size: 10px;
+        font-weight: 700;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 0 3px;
+        line-height: 1;
+    }
+
+    .notif-panel {
+        display: none;
+        position: absolute;
+        top: calc(100% + 12px);
+        right: 0;
+        width: 310px;
+        background: #f0f0e8;
+        border-radius: 14px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+        z-index: 1000;
+        overflow: hidden;
+    }
+
+    .notif-panel.open {
+        display: block;
+    }
+
+    .notif-panel-hdr {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px 10px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .notif-panel-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #1a1a1a;
+    }
+
+    .notif-leer-btn {
+        font-size: 12px;
+        font-weight: 600;
+        color: #2a5bd4;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        font-family: 'Outfit', sans-serif;
+        display: none;
+    }
+
+    .notif-leer-btn:hover {
+        text-decoration: underline;
+    }
+
+    .notif-lista {
+        max-height: 340px;
+        overflow-y: auto;
+    }
+
+    .notif-item {
+        display: flex;
+        gap: 10px;
+        padding: 11px 16px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        cursor: pointer;
+        transition: background 0.15s;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .notif-item:hover {
+        background: rgba(0, 0, 0, 0.04);
+    }
+
+    .notif-item.no-leida {
+        background: rgba(42, 91, 212, 0.06);
+    }
+
+    .notif-item.no-leida:hover {
+        background: rgba(42, 91, 212, 0.10);
+    }
+
+    .notif-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #2a5bd4;
+        flex-shrink: 0;
+        margin-top: 5px;
+        opacity: 0;
+    }
+
+    .notif-item.no-leida .notif-dot {
+        opacity: 1;
+    }
+
+    .notif-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .notif-msg {
+        font-size: 13px;
+        color: #1a1a1a;
+        line-height: 1.4;
+        margin-bottom: 3px;
+    }
+
+    .notif-time {
+        font-size: 11px;
+        color: #999;
+    }
+
+    .notif-empty {
+        text-align: center;
+        padding: 32px 16px;
+        color: #999;
+        font-size: 14px;
+    }
+
     /* ── FAB ── */
     .fab {
         position: fixed;
@@ -671,6 +827,27 @@
                 </svg>
                 <input type="text" placeholder="Buscar oferta...">
             </div>
+
+            <!-- Campana de notificaciones -->
+            <div class="notif-wrapper" id="notifWrapper">
+                <button class="notif-btn" id="notifBtn" onclick="toggleNotifPanel()" title="Notificaciones" aria-label="Notificaciones">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                    <span class="notif-badge" id="notifBadge"></span>
+                </button>
+                <div class="notif-panel" id="notifPanel">
+                    <div class="notif-panel-hdr">
+                        <span class="notif-panel-title">Notificaciones</span>
+                        <button class="notif-leer-btn" id="btnLeerTodas" onclick="marcarTodasLeidas()">Marcar todas</button>
+                    </div>
+                    <div class="notif-lista" id="notifLista">
+                        <p class="notif-empty">Sin notificaciones</p>
+                    </div>
+                </div>
+            </div>
         </nav>
 
         <!-- CONTENIDO -->
@@ -783,7 +960,8 @@
     <a href="<?= base_url('empresa/oferta/crear') ?>" class="fab" title="Nueva oferta">+</a>
 
     <script>
-    const sidebar = document.getElementById('sidebar');
+    const BASE_URL = '<?= base_url() ?>';
+    const sidebar  = document.getElementById('sidebar');
 
     // Restaurar estado guardado
     if (localStorage.getItem('sidebar_collapsed') === 'true') {
@@ -794,6 +972,123 @@
         sidebar.classList.toggle('collapsed');
         localStorage.setItem('sidebar_collapsed', sidebar.classList.contains('collapsed'));
     }
+    </script>
+
+    <script>
+    // ══════════════════════════════════════════════════════
+    // Sistema de notificaciones — campana + polling
+    // ══════════════════════════════════════════════════════
+    (function () {
+        var POLL_MS = 30000;
+
+        function formatTiempo(fechaStr) {
+            var fecha = new Date(fechaStr.replace(' ', 'T'));
+            var diff  = Math.floor((Date.now() - fecha) / 1000);
+            if (diff < 60)     return 'Ahora';
+            if (diff < 3600)   return Math.floor(diff / 60) + ' min';
+            if (diff < 86400)  return Math.floor(diff / 3600) + 'h';
+            if (diff < 604800) return Math.floor(diff / 86400) + 'd';
+            return fecha.toLocaleDateString('es-MX', {day:'2-digit', month:'short'});
+        }
+
+        function actualizarBadge(count) {
+            var badge   = document.getElementById('notifBadge');
+            var btnLeer = document.getElementById('btnLeerTodas');
+            if (count > 0) {
+                badge.textContent   = count > 99 ? '99+' : count;
+                badge.style.display = 'flex';
+                if (btnLeer) btnLeer.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+                if (btnLeer) btnLeer.style.display = 'none';
+            }
+        }
+
+        function renderizarLista(lista) {
+            var cont = document.getElementById('notifLista');
+            if (!lista || !lista.length) {
+                cont.innerHTML = '<p class="notif-empty">Sin notificaciones</p>';
+                return;
+            }
+            cont.innerHTML = lista.map(function (n) {
+                var url     = n.url_destino ? BASE_URL + n.url_destino : '#';
+                var noLeida = parseInt(n.leida) === 0 ? ' no-leida' : '';
+                return '<a href="' + url + '" class="notif-item' + noLeida + '"' +
+                       ' onclick="marcarLeida(' + n.id + ', event)">' +
+                       '<div class="notif-dot"></div>' +
+                       '<div class="notif-content">' +
+                       '<div class="notif-msg">' + n.mensaje + '</div>' +
+                       '<div class="notif-time">' + formatTiempo(n.fecha_creacion) + '</div>' +
+                       '</div></a>';
+            }).join('');
+        }
+
+        window.cargarNotificaciones = function () {
+            fetch(BASE_URL + 'notificaciones/recientes', {
+                headers: {'X-Requested-With': 'XMLHttpRequest'}
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                actualizarBadge(data.no_leidas || 0);
+                renderizarLista(data.notificaciones || []);
+            })
+            .catch(function () {});
+        };
+
+        window.toggleNotifPanel = function () {
+            var panel = document.getElementById('notifPanel');
+            panel.classList.toggle('open');
+            if (panel.classList.contains('open')) {
+                cargarNotificaciones();
+                setTimeout(function () {
+                    document.addEventListener('click', cerrarAfuera);
+                }, 0);
+            } else {
+                document.removeEventListener('click', cerrarAfuera);
+            }
+        };
+
+        function cerrarAfuera(e) {
+            var wrapper = document.getElementById('notifWrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                document.getElementById('notifPanel').classList.remove('open');
+                document.removeEventListener('click', cerrarAfuera);
+            }
+        }
+
+        window.marcarLeida = function (id, event) {
+            fetch(BASE_URL + 'notificaciones/leer/' + id, {
+                method: 'POST',
+                headers: {'X-Requested-With': 'XMLHttpRequest'}
+            }).catch(function () {});
+            var item = event.currentTarget;
+            if (item) item.classList.remove('no-leida');
+        };
+
+        window.marcarTodasLeidas = function () {
+            fetch(BASE_URL + 'notificaciones/leer-todas', {
+                method: 'POST',
+                headers: {'X-Requested-With': 'XMLHttpRequest'}
+            })
+            .then(function () {
+                actualizarBadge(0);
+                document.querySelectorAll('.notif-item.no-leida')
+                    .forEach(function (el) { el.classList.remove('no-leida'); });
+            })
+            .catch(function () {});
+        };
+
+        // Carga inicial + polling
+        cargarNotificaciones();
+        setInterval(function () {
+            fetch(BASE_URL + 'notificaciones/recientes', {
+                headers: {'X-Requested-With': 'XMLHttpRequest'}
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (d) { actualizarBadge(d.no_leidas || 0); })
+            .catch(function () {});
+        }, POLL_MS);
+    })();
     </script>
 
 </body>

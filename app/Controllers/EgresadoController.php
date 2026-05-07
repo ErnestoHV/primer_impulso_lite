@@ -143,6 +143,7 @@ class EgresadoController extends Controller
                     'fecha_postulacion' => date('Y-m-d'),
                     'estado'            => 'Enviado',
                 ]);
+                $this->_notificarEmpresaPostulacion((int)$ofertaId);
                 session()->setFlashdata('success', 'Postulación reenviada correctamente.');
                 return redirect()->to(base_url('egresado/postulaciones'));
             }
@@ -189,6 +190,8 @@ class EgresadoController extends Controller
             'egresado_id_egresado' => $egresado['id_egresado'],
             'oferta_id_oferta'     => $ofertaId,
         ]);
+
+        $this->_notificarEmpresaPostulacion((int)$ofertaId);
 
         session()->setFlashdata('success', 'Postulación enviada correctamente.');
         return redirect()->to(base_url('egresado/postulaciones'));
@@ -464,6 +467,23 @@ class EgresadoController extends Controller
 
         $postulacionModel->update($idPostulacion, ['estado' => 'Cancelado']);
 
+        // Notificar a la empresa que el egresado retiró su postulación
+        $ofertaInfo = \Config\Database::connect()
+            ->table('oferta o')
+            ->select('o.titulo, e.usuario_id_usuario2')
+            ->join('empresa e', 'e.id_empresa = o.empresa_id_empresa')
+            ->where('o.id_oferta', $postulacion['oferta_id_oferta'])
+            ->get()->getRowArray();
+
+        if ($ofertaInfo) {
+            (new \App\Models\NotificacionModel())->crear(
+                (int)$ofertaInfo['usuario_id_usuario2'],
+                'postulacion_retirada',
+                'Un postulante retiró su aplicación de "' . $ofertaInfo['titulo'] . '"',
+                'empresa/oferta/ver/' . $postulacion['oferta_id_oferta']
+            );
+        }
+
         session()->setFlashdata('success', 'Postulación retirada correctamente.');
         return redirect()->to(base_url('egresado/postulaciones'));
     }
@@ -612,6 +632,29 @@ class EgresadoController extends Controller
             return $this->response
                 ->setStatusCode(500)
                 ->setJSON(['error' => 'No se pudo calcular la compatibilidad. Inténtalo de nuevo.']);
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // Helper interno: notifica al usuario Empresa que tiene una
+    // nueva postulación en la oferta indicada.
+    // ─────────────────────────────────────────────────────────────
+    private function _notificarEmpresaPostulacion(int $ofertaId): void
+    {
+        $info = \Config\Database::connect()
+            ->table('oferta o')
+            ->select('o.titulo, e.usuario_id_usuario2')
+            ->join('empresa e', 'e.id_empresa = o.empresa_id_empresa')
+            ->where('o.id_oferta', $ofertaId)
+            ->get()->getRowArray();
+
+        if ($info) {
+            (new \App\Models\NotificacionModel())->crear(
+                (int)$info['usuario_id_usuario2'],
+                'nueva_postulacion',
+                'Nuevo postulante para "' . $info['titulo'] . '"',
+                'empresa/oferta/ver/' . $ofertaId
+            );
         }
     }
 

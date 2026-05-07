@@ -469,11 +469,13 @@ class EmpresaController extends Controller
             return $this->response->setStatusCode(422)->setJSON(['error' => 'Estado no válido']);
         }
 
-        // Verificar que la postulación pertenece a una oferta de esta empresa
+        // Verificar que la postulación pertenece a una oferta de esta empresa.
+        // También obtenemos el usuario_id del egresado y el título para la notificación.
         $postulacion = \Config\Database::connect()
             ->table('postulaciones p')
-            ->select('p.id_postulaciones, p.estado')
-            ->join('oferta o', 'o.id_oferta = p.oferta_id_oferta')
+            ->select('p.id_postulaciones, p.estado, o.titulo, eg.usuario_id_usuario AS egresado_usuario_id')
+            ->join('oferta o',   'o.id_oferta   = p.oferta_id_oferta')
+            ->join('egresado eg','eg.id_egresado = p.egresado_id_egresado')
             ->where('p.id_postulaciones', $idPostulacion)
             ->where('o.empresa_id_empresa', $empresa['id_empresa'])
             ->where('p.estado !=', 'Cancelado')
@@ -499,6 +501,20 @@ class EmpresaController extends Controller
         }
 
         (new \App\Models\PostulacionModel())->update($idPostulacion, $campos);
+
+        // Notificar al egresado del cambio de estado
+        $etiquetas = [
+            'En revision' => 'en revisión',
+            'Aceptado'    => 'aceptada ✅',
+            'Rechazado'   => 'rechazada',
+        ];
+        $etiqueta = $etiquetas[$nuevoEstado] ?? $nuevoEstado;
+        (new \App\Models\NotificacionModel())->crear(
+            (int)$postulacion['egresado_usuario_id'],
+            'estado_cambiado',
+            'Tu postulación a "' . $postulacion['titulo'] . '" fue ' . $etiqueta,
+            'egresado/postulaciones'
+        );
 
         return $this->response->setJSON(['success' => true, 'estado' => $nuevoEstado]);
     }
