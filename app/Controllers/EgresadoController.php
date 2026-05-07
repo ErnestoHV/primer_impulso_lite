@@ -542,25 +542,25 @@ class EgresadoController extends Controller
         $anioActual       = (int) date('Y');
         $aniosExperiencia = $anioActual - (int) ($egresado['anio_egreso'] ?? $anioActual);
     
-        // ── [NUEVO] Extrae el texto del CV en PDF ─────────────────────
-        $textoCv = '';
+        // ── Lee el CV con el método interno (DOCX via ZipArchive, PDF via base64) ──
+        $cvContenido = null;
         if (!empty($egresado['cv'])) {
             $rutaCv = WRITEPATH . 'uploads/cvs/' . $egresado['cv'];
             if (is_file($rutaCv)) {
-                // pdftotext -q suprime advertencias; 2>/dev/null descarta stderr
-                $cmdOutput = shell_exec('pdftotext -q ' . escapeshellarg($rutaCv) . ' - 2>/dev/null');
-                $textoCv   = trim($cmdOutput ?? '');
+                $cvContenido = $this->_leerContenidoCv($rutaCv);
             }
         }
-    
-        // Limita el texto del CV para no exceder el contexto de la API
-        if (mb_strlen($textoCv) > 4000) {
-            $textoCv = mb_substr($textoCv, 0, 4000) . "\n[...CV truncado por longitud...]";
+
+        if ($cvContenido && $cvContenido['tipo'] === 'texto' && !empty($cvContenido['data'])) {
+            $textoTruncado = mb_strlen($cvContenido['data']) > 4000
+                ? mb_substr($cvContenido['data'], 0, 4000) . "\n[...CV truncado por longitud...]"
+                : $cvContenido['data'];
+            $cvSeccion = "CONTENIDO DEL CV:\n{$textoTruncado}";
+        } elseif ($cvContenido && $cvContenido['tipo'] === 'pdf') {
+            $cvSeccion = "CV: Adjunto en PDF (procesado junto a este mensaje).";
+        } else {
+            $cvSeccion = "CV: No disponible o formato no legible.";
         }
-    
-        $cvSeccion = !empty($textoCv)
-            ? "CONTENIDO DEL CV:\n{$textoCv}"
-            : "CV: No disponible o sin texto extraíble.";
         // ─────────────────────────────────────────────────────────────
     
         $perfilEgresado = "
