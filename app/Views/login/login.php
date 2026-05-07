@@ -293,6 +293,9 @@
 
                 <form method="POST" action="<?= base_url('LoginController/logIn') ?>" onsubmit="return validarLogin()">
                     <?= csrf_field() ?>
+                    <?php if (!empty($redirect)): ?>
+                    <input type="hidden" name="redirect" value="<?= esc($redirect) ?>">
+                    <?php endif; ?>
 
                     <div class="field-group">
                         <label for="uEmail">Correo electrónico</label>
