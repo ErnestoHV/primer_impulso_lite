@@ -6,6 +6,7 @@ use CodeIgniter\Controller;
 
 use App\Models\EgresadoModel;
 use App\Models\OfertaModel;
+use App\Services\CvReaderService;
 
 class EgresadoController extends Controller
 {
@@ -542,25 +543,16 @@ class EgresadoController extends Controller
         $anioActual       = (int) date('Y');
         $aniosExperiencia = $anioActual - (int) ($egresado['anio_egreso'] ?? $anioActual);
     
-        // ── Lee el CV con el método interno (DOCX via ZipArchive, PDF via base64) ──
-        $cvContenido = null;
+        // ── Lee el CV usando CvReaderService (DOCX/PDF, compatible con Windows) ──
+        $cvReader    = new CvReaderService();
+        $cvContenido = ['tipo' => 'no_soportado', 'data' => ''];
         if (!empty($egresado['cv'])) {
             $rutaCv = WRITEPATH . 'uploads/cvs/' . $egresado['cv'];
             if (is_file($rutaCv)) {
-                $cvContenido = $this->_leerContenidoCv($rutaCv);
+                $cvContenido = $cvReader->leer($rutaCv);
             }
         }
-
-        if ($cvContenido && $cvContenido['tipo'] === 'texto' && !empty($cvContenido['data'])) {
-            $textoTruncado = mb_strlen($cvContenido['data']) > 4000
-                ? mb_substr($cvContenido['data'], 0, 4000) . "\n[...CV truncado por longitud...]"
-                : $cvContenido['data'];
-            $cvSeccion = "CONTENIDO DEL CV:\n{$textoTruncado}";
-        } elseif ($cvContenido && $cvContenido['tipo'] === 'pdf') {
-            $cvSeccion = "CV: Adjunto en PDF (procesado junto a este mensaje).";
-        } else {
-            $cvSeccion = "CV: No disponible o formato no legible.";
-        }
+        $cvSeccion = $cvReader->cvSeccionPrompt($cvContenido);
         // ─────────────────────────────────────────────────────────────
     
         $perfilEgresado = "
@@ -658,19 +650,7 @@ class EgresadoController extends Controller
             // ─────────────────────────────────────────────────────────────
     
         try {
-            $contenidoMensaje = ($cvContenido && $cvContenido['tipo'] === 'pdf')
-                ? [
-                    [
-                        'type'   => 'document',
-                        'source' => [
-                            'type'       => 'base64',
-                            'media_type' => 'application/pdf',
-                            'data'       => $cvContenido['data'],
-                        ],
-                    ],
-                    ['type' => 'text', 'text' => $prompt],
-                ]
-                : $prompt;
+            $contenidoMensaje = $cvReader->buildMensajeApi($cvContenido, $prompt);
 
             $payload = json_encode([
                 'model'      => 'claude-sonnet-4-5',
@@ -689,14 +669,14 @@ class EgresadoController extends Controller
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_POST           => true,
                 CURLOPT_SSL_VERIFYPEER => false,
-                CURLOPT_HTTPHEADER     => array_filter([
-                    'Content-Type: application/json',
-                    'x-api-key: ' . getenv('ANTHROPIC_API_KEY'),
-                    'anthropic-version: 2023-06-01',
-                    ($cvContenido && $cvContenido['tipo'] === 'pdf')
-                        ? 'anthropic-beta: pdfs-2024-09-25'
-                        : null,
-                ]),
+                CURLOPT_HTTPHEADER     => array_merge(
+                    [
+                        'Content-Type: application/json',
+                        'x-api-key: ' . getenv('ANTHROPIC_API_KEY'),
+                        'anthropic-version: 2023-06-01',
+                    ],
+                    $cvReader->headersExtra($cvContenido)
+                ),
                 CURLOPT_POSTFIELDS => $payload,
                 CURLOPT_TIMEOUT    => 30,
             ]);
@@ -736,42 +716,6 @@ class EgresadoController extends Controller
                 ->setStatusCode(500)
                 ->setJSON(['error' => 'No se pudo calcular la compatibilidad. Inténtalo de nuevo.']);
         }
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // Lee el contenido del CV del egresado desde disco.
-    // Retorna ['tipo' => 'pdf'|'texto'|'no_soportado', 'data' => ...]
-    // ─────────────────────────────────────────────────────────────
-    private function _leerContenidoCv(string $rutaCV): array
-    {
-        $ext = strtolower(pathinfo($rutaCV, PATHINFO_EXTENSION));
-
-        if ($ext === 'pdf') {
-            $datos = file_get_contents($rutaCV);
-            if ($datos !== false) {
-                return ['tipo' => 'pdf', 'data' => base64_encode($datos)];
-            }
-        }
-
-        if ($ext === 'docx') {
-            $zip = new \ZipArchive();
-            if ($zip->open($rutaCV) === true) {
-                $xml = $zip->getFromName('word/document.xml');
-                $zip->close();
-                if ($xml !== false) {
-                    $texto = strip_tags($xml);
-                    $texto = html_entity_decode($texto, ENT_QUOTES | ENT_XML1, 'UTF-8');
-                    $texto = preg_replace('/\s+/', ' ', $texto);
-                    $texto = trim($texto);
-                    // Forzar UTF-8 válido para evitar que json_encode falle silenciosamente
-                    $texto = mb_convert_encoding($texto, 'UTF-8', 'UTF-8');
-                    $texto = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $texto);
-                    return ['tipo' => 'texto', 'data' => $texto];
-                }
-            }
-        }
-
-        return ['tipo' => 'no_soportado', 'data' => ''];
     }
 
     // ─────────────────────────────────────────────────────────────

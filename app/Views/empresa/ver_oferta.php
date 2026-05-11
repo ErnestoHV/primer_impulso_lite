@@ -517,6 +517,71 @@
         background: #1e40af;
     }
 
+    /* ── Botón Evaluar con IA ── */
+    .btn-evaluar-ia {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 18px;
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        color: #f5d832;
+        border: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity 0.2s, transform 0.1s;
+        letter-spacing: .3px;
+    }
+    .btn-evaluar-ia:hover  { opacity: .88; transform: translateY(-1px); }
+    .btn-evaluar-ia:active { transform: translateY(0); }
+    .btn-evaluar-ia:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    /* ── Tabla ranking IA ── */
+    .tabla-ia {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+    .tabla-ia th {
+        background: #f8f9fa;
+        padding: 9px 12px;
+        text-align: left;
+        font-weight: 700;
+        color: #374151;
+        border-bottom: 2px solid #e5e7eb;
+        white-space: nowrap;
+    }
+    .tabla-ia td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #f3f4f6;
+        vertical-align: top;
+    }
+    .tabla-ia tr:last-child td { border-bottom: none; }
+    .tabla-ia tr:hover td { background: #fafafa; }
+
+    .badge-nivel {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+    }
+    .badge-verde    { background: #d1fae5; color: #065f46; }
+    .badge-amarillo { background: #fef3c7; color: #92400e; }
+    .badge-rojo     { background: #fee2e2; color: #991b1b; }
+
+    .pct-bar-wrap { display:flex; align-items:center; gap:8px; }
+    .pct-bar {
+        flex:1; height:8px; background:#e5e7eb; border-radius:4px; overflow:hidden;
+    }
+    .pct-bar-fill { height:100%; border-radius:4px; transition: width .4s; }
+    .pct-num { font-weight:700; font-size:13px; min-width:34px; text-align:right; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     /* ── Resumen de estados ── */
     .status-summary {
         display: flex;
@@ -906,7 +971,56 @@
             <!-- Postulaciones -->
             <div class="candidates-container">
                 <div class="card">
-                    <h2>Postulaciones Recibidas (<?= count($postulaciones) ?>)</h2>
+                    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+                        <h2 style="margin:0;">Postulaciones Recibidas (<?= count($postulaciones) ?>)</h2>
+                        <?php if (!empty($postulaciones)): ?>
+                        <button id="btnEvaluarIA" class="btn-evaluar-ia"
+                            onclick="evaluarCandidatosIA(<?= (int)$oferta['id_oferta'] ?>)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 8v4l3 3"/>
+                            </svg>
+                            Evaluar con IA
+                        </button>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- Panel de resultados IA (oculto hasta ejecutar la evaluación) -->
+                    <div id="panelIA" style="display:none; margin-top:20px;">
+                        <div id="iaLoading" style="display:none; text-align:center; padding:24px 0; color:#666;">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f5d832"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                style="animation:spin 1s linear infinite; vertical-align:middle; margin-right:8px;">
+                                <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                            </svg>
+                            Analizando CVs con IA… esto puede tardar hasta 2 minutos.
+                        </div>
+                        <div id="iaResultados" style="display:none;">
+                            <h3 style="margin:0 0 4px; font-size:15px; color:#1a1a2e;">
+                                🏆 Top 10 mejores candidatos según la IA
+                            </h3>
+                            <p id="iaSubtitulo" style="margin:0 0 16px; font-size:12px; color:#888;"></p>
+                            <div style="overflow-x:auto;">
+                            <table class="tabla-ia">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Candidato</th>
+                                        <th>Carrera</th>
+                                        <th>Compatibilidad</th>
+                                        <th>Nivel</th>
+                                        <th>Resumen IA</th>
+                                        <th>CV</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="iaTablaBody"></tbody>
+                            </table>
+                            </div>
+                        </div>
+                        <div id="iaError" style="display:none; color:#c0392b; padding:12px;
+                            background:#fdf0f0; border-radius:8px; font-size:13px;"></div>
+                    </div>
 
                     <?php if (empty($postulaciones)): ?>
                     <p style="color:#666; margin-top:12px;">Ningún egresado se ha postulado a esta oferta todavía.</p>
@@ -1238,6 +1352,104 @@
     document.getElementById('modalRetro').addEventListener('click', function(e) {
         if (e.target === this) cancelarModal();
     });
+
+    /* ══════════════════════════════════════════════════════
+       Evaluación de candidatos con IA
+    ══════════════════════════════════════════════════════ */
+    function evaluarCandidatosIA(idOferta) {
+        const btn     = document.getElementById('btnEvaluarIA');
+        const panel   = document.getElementById('panelIA');
+        const loading = document.getElementById('iaLoading');
+        const resDiv  = document.getElementById('iaResultados');
+        const errDiv  = document.getElementById('iaError');
+        const subtitulo = document.getElementById('iaSubtitulo');
+
+        // Mostrar panel y estado de carga
+        btn.disabled   = true;
+        btn.textContent = '⏳ Analizando…';
+        panel.style.display   = 'block';
+        loading.style.display = 'block';
+        resDiv.style.display  = 'none';
+        errDiv.style.display  = 'none';
+
+        fetch(`${BASE_URL}empresa/oferta/evaluar-ia/${idOferta}`, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        })
+        .then(r => r.json())
+        .then(data => {
+            loading.style.display = 'none';
+            btn.disabled  = false;
+            btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> Evaluar con IA`;
+
+            if (!data.success) {
+                errDiv.textContent    = data.error || 'Error desconocido.';
+                errDiv.style.display  = 'block';
+                return;
+            }
+
+            if (!data.resultados || data.resultados.length === 0) {
+                errDiv.textContent   = 'No hay candidatos activos para evaluar.';
+                errDiv.style.display = 'block';
+                return;
+            }
+
+            subtitulo.textContent =
+                `Se evaluaron ${data.evaluados} candidato(s). Se muestran los ${data.resultados.length} con mayor compatibilidad.`;
+
+            const tbody = document.getElementById('iaTablaBody');
+            tbody.innerHTML = '';
+
+            data.resultados.forEach((c, i) => {
+                const colorFill = c.nivel === 'verde' ? '#059669'
+                                : c.nivel === 'amarillo' ? '#d97706' : '#dc2626';
+                const badgeClass = `badge-${c.nivel}`;
+                const cvLink = c.cv
+                    ? `<a href="${BASE_URL}empresa/cv/${encodeURIComponent(c.cv)}" target="_blank"
+                          style="font-size:12px; color:#2a5bd4; text-decoration:none; font-weight:600;">
+                          Ver CV</a>`
+                    : `<span style="font-size:12px; color:#aaa;">Sin CV</span>`;
+
+                tbody.insertAdjacentHTML('beforeend', `
+                    <tr>
+                        <td style="font-weight:700; color:#6b7280; text-align:center;">${i + 1}</td>
+                        <td style="font-weight:600; white-space:nowrap;">${escHTML(c.nombre)}</td>
+                        <td style="color:#374151;">${escHTML(c.carrera)}</td>
+                        <td>
+                            <div class="pct-bar-wrap">
+                                <div class="pct-bar">
+                                    <div class="pct-bar-fill"
+                                         style="width:${c.porcentaje}%; background:${colorFill};"></div>
+                                </div>
+                                <span class="pct-num" style="color:${colorFill};">${c.porcentaje}%</span>
+                            </div>
+                        </td>
+                        <td><span class="badge-nivel ${badgeClass}">${c.nivel}</span></td>
+                        <td style="color:#555; font-size:12px; max-width:260px;">${escHTML(c.resumen)}</td>
+                        <td>${cvLink}</td>
+                    </tr>`);
+            });
+
+            resDiv.style.display = 'block';
+        })
+        .catch(() => {
+            loading.style.display = 'none';
+            btn.disabled  = false;
+            btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg> Evaluar con IA`;
+            errDiv.textContent   = 'Error de conexión. Intenta de nuevo.';
+            errDiv.style.display = 'block';
+        });
+    }
+
+    function escHTML(str) {
+        if (!str) return '';
+        return str.replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                  .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
     </script>
 
 </body>
