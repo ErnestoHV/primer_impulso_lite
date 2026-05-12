@@ -68,7 +68,7 @@ class OfertaModel extends Model
     public function buscarConFiltros($filtros = [], $porPagina = 10, $offset = 0)
     {
         $builder = $this->db->table($this->table);
-        $builder->select('oferta.*, empresa.nombre_e, empresa.foto_perfil');
+        $builder->select('oferta.*, empresa.nombre_e, empresa.foto_perfil AS foto_empresa');
         $builder->join('empresa', 'empresa.id_empresa = oferta.empresa_id_empresa', 'left');
         
         // 1. Búsqueda por texto (título, descripción, empresa)
