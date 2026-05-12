@@ -96,5 +96,20 @@ $routes->get('empresa/oferta/ver/(:num)', 'EmpresaController::verOferta/$1');
 $routes->get('empresa/cv/(:any)',         'EmpresaController::servirCV/$1');
 
 // Gestión de postulaciones (empresa)
-$routes->post('empresa/postulacion/estado/(:num)', 'EmpresaController::actualizarEstadoPostulacion/$1');
-$routes->post('empresa/oferta/cerrar/(:num)',       'EmpresaController::cerrarConvocatoria/$1');
+$routes->post('empresa/postulacion/estado/(:num)',    'EmpresaController::actualizarEstadoPostulacion/$1');
+$routes->post('empresa/oferta/cerrar/(:num)',          'EmpresaController::cerrarConvocatoria/$1');
+$routes->post('empresa/oferta/evaluar-ia/(:num)',      'EmpresaController::evaluarCandidatosIA/$1');
+
+///////////////////////////////////////////////////////////////
+//////////          Oferta pública (sin sesión)      //////////
+///////////////////////////////////////////////////////////////
+
+$routes->get('oferta/(:num)', 'OfertaPublicaController::ver/$1');
+
+///////////////////////////////////////////////////////////////
+//////////         Notificaciones (AJAX)             //////////
+///////////////////////////////////////////////////////////////
+
+$routes->get('notificaciones/recientes',    'NotificacionesController::recientes');
+$routes->post('notificaciones/leer/(:num)', 'NotificacionesController::leer/$1');
+$routes->post('notificaciones/leer-todas',  'NotificacionesController::leerTodas');

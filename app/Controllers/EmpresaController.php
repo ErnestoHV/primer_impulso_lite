@@ -8,6 +8,7 @@ use App\Models\EmpresaModel;
 use App\Models\OfertaModel;
 use App\Models\BeneficioModel;
 use App\Models\RequisitoModel;
+use App\Services\CvReaderService;
  
 class EmpresaController extends Controller
 {
@@ -526,11 +527,13 @@ class EmpresaController extends Controller
             return $this->response->setStatusCode(422)->setJSON(['error' => 'Estado no válido']);
         }
 
-        // Verificar que la postulación pertenece a una oferta de esta empresa
+        // Verificar que la postulación pertenece a una oferta de esta empresa.
+        // También obtenemos el usuario_id del egresado y el título para la notificación.
         $postulacion = \Config\Database::connect()
             ->table('postulaciones p')
-            ->select('p.id_postulaciones, p.estado')
-            ->join('oferta o', 'o.id_oferta = p.oferta_id_oferta')
+            ->select('p.id_postulaciones, p.estado, o.titulo, eg.usuario_id_usuario AS egresado_usuario_id')
+            ->join('oferta o',   'o.id_oferta   = p.oferta_id_oferta')
+            ->join('egresado eg','eg.id_egresado = p.egresado_id_egresado')
             ->where('p.id_postulaciones', $idPostulacion)
             ->where('o.empresa_id_empresa', $empresa['id_empresa'])
             ->where('p.estado !=', 'Cancelado')
@@ -556,6 +559,20 @@ class EmpresaController extends Controller
         }
 
         (new \App\Models\PostulacionModel())->update($idPostulacion, $campos);
+
+        // Notificar al egresado del cambio de estado
+        $etiquetas = [
+            'En revision' => 'en revisión',
+            'Aceptado'    => 'aceptada ✅',
+            'Rechazado'   => 'rechazada',
+        ];
+        $etiqueta = $etiquetas[$nuevoEstado] ?? $nuevoEstado;
+        (new \App\Models\NotificacionModel())->crear(
+            (int)$postulacion['egresado_usuario_id'],
+            'estado_cambiado',
+            'Tu postulación a "' . $postulacion['titulo'] . '" fue ' . $etiqueta,
+            'egresado/postulaciones'
+        );
 
         return $this->response->setJSON(['success' => true, 'estado' => $nuevoEstado]);
     }
@@ -647,5 +664,231 @@ class EmpresaController extends Controller
             ->setHeader('Content-Disposition', 'inline; filename="' . $nombreArchivo . '"')
             ->setContentType($contentType)
             ->setBody(file_get_contents($ruta));
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // POST /empresa/oferta/evaluar-ia/:id
+    // Evalúa con IA los CVs de los postulantes activos de una oferta
+    // y devuelve los 10 mejores candidatos ordenados por compatibilidad.
+    // Límite: 20 candidatos procesados (evita timeouts en XAMPP).
+    // ─────────────────────────────────────────────────────────────
+    public function evaluarCandidatosIA(int $idOferta)
+    {
+        $empresa = $this->getEmpresaActual();
+        if (!$empresa) {
+            return $this->response->setStatusCode(401)->setJSON(['error' => 'No autenticado']);
+        }
+
+        // Verificar que la oferta pertenece a esta empresa
+        $oferta = (new OfertaModel())
+            ->where('id_oferta', $idOferta)
+            ->where('empresa_id_empresa', $empresa['id_empresa'])
+            ->first();
+
+        if (!$oferta) {
+            return $this->response->setStatusCode(404)->setJSON(['error' => 'Oferta no encontrada']);
+        }
+
+        // Recuperar postulantes activos con sus datos de CV y perfil
+        $postulaciones = (new \App\Models\PostulacionModel())
+            ->select('postulaciones.id_postulaciones,
+                      usuario.nombre_u, usuario.apellido_pa,
+                      egresado.cv, egresado.anio_egreso, egresado.universidad,
+                      carrera.nombre AS carrera_nombre')
+            ->join('egresado', 'egresado.id_egresado = postulaciones.egresado_id_egresado')
+            ->join('usuario',  'usuario.id_usuario   = egresado.usuario_id_usuario')
+            ->join('carrera',  'carrera.id_carrera   = egresado.carrera_id_carrera')
+            ->where('postulaciones.oferta_id_oferta', $idOferta)
+            ->whereNotIn('postulaciones.estado', ['Cancelado', 'Rechazado'])
+            ->orderBy('postulaciones.fecha_postulacion', 'ASC')
+            ->findAll();
+
+        if (empty($postulaciones)) {
+            return $this->response->setJSON(['success' => true, 'resultados' => []]);
+        }
+
+        // Limitar a 20 candidatos para evitar timeouts
+        $MAX_CANDIDATOS = 20;
+        $postulaciones  = array_slice($postulaciones, 0, $MAX_CANDIDATOS);
+
+        // Datos de la oferta para el prompt
+        $listaRequisitos = !empty($oferta['requisitos']) ? $oferta['requisitos'] : 'No especificados';
+        $listaBeneficios = !empty($oferta['beneficios']) ? $oferta['beneficios'] : 'No especificados';
+        $datosOferta = "
+        Puesto: {$oferta['titulo']}
+        Descripción: {$oferta['descripcion']}
+        Ubicación: {$oferta['ubicacion']}
+        Salario: {$oferta['salario']}
+        Jornada: " . ($oferta['jornada'] ?? 'No especificada') . "
+        Modalidad: " . ($oferta['modalidad'] ?? 'No especificada') . "
+        Requisitos:\n        - {$listaRequisitos}
+        Beneficios:\n        - {$listaBeneficios}";
+
+        // Ampliar límite de ejecución para múltiples llamadas a la API
+        set_time_limit(300);
+        ignore_user_abort(true);
+
+        $cvReader    = new CvReaderService();
+        $anioActual  = (int) date('Y');
+        $resultados  = [];
+        $apiKey      = getenv('ANTHROPIC_API_KEY');
+
+        foreach ($postulaciones as $p) {
+            // Leer CV del postulante
+            $cvContenido = ['tipo' => 'no_soportado', 'data' => ''];
+            if (!empty($p['cv'])) {
+                $rutaCv = WRITEPATH . 'uploads/cvs/' . $p['cv'];
+                if (is_file($rutaCv)) {
+                    $cvContenido = $cvReader->leer($rutaCv);
+                }
+            }
+
+            $aniosExp    = $anioActual - (int) ($p['anio_egreso'] ?? $anioActual);
+            $cvSeccion   = $cvReader->cvSeccionPrompt($cvContenido);
+            $nombreCand  = trim("{$p['nombre_u']} {$p['apellido_pa']}");
+
+            $perfilCandidato = "
+            Nombre: {$nombreCand}
+            Carrera: " . ($p['carrera_nombre'] ?? 'No especificada') . "
+            Universidad: {$p['universidad']}
+            Año de egreso: {$p['anio_egreso']} (hace {$aniosExp} año(s))
+
+            {$cvSeccion}";
+
+            $prompt = <<<PROMPT
+            Eres un evaluador senior de recursos humanos para una bolsa de trabajo universitaria en México.
+            Evalúa ESTRICTAMENTE la compatibilidad del candidato con la oferta. Devuelve ÚNICAMENTE un JSON válido.
+
+            ════════════════════════════════════════
+            PERFIL DEL CANDIDATO
+            ════════════════════════════════════════
+            {$perfilCandidato}
+
+            ════════════════════════════════════════
+            OFERTA DE TRABAJO
+            ════════════════════════════════════════
+            {$datosOferta}
+
+            ════════════════════════════════════════
+            CRITERIOS OBLIGATORIOS (suma = porcentaje final)
+            ════════════════════════════════════════
+            1. ALINEACIÓN DE ÁREA PROFESIONAL (hasta 40 pts)
+               - Carrera exactamente del área requerida → 40 pts
+               - Carrera afín o indirectamente relacionada → 15–25 pts
+               - Carrera de área DIFERENTE → 0–10 pts MÁXIMO
+               ⚠ REGLA ABSOLUTA: área incompatible → porcentaje total ≤ 30%, sin excepciones.
+
+            2. COBERTURA DE HABILIDADES TÉCNICAS (hasta 35 pts)
+               - Basa en lo que figura en el CV y la carrera únicamente.
+               - Por cada habilidad INDISPENSABLE ausente en el CV → resta 8 pts.
+               - CV no disponible → cobertura baja (máx 10 pts).
+
+            3. EXPERIENCIA Y PROYECTOS RELEVANTES (hasta 15 pts)
+               - Experiencia laboral o prácticas en el área → 10–15 pts
+               - Solo proyectos académicos relacionados → 5–9 pts
+               - Sin evidencia de experiencia relevante → 0–4 pts
+
+            4. FACTORES COMPLEMENTARIOS (hasta 10 pts)
+               - Idiomas, certificaciones, disponibilidad, ubicación, modalidad.
+
+            ════════════════════════════════════════
+            ANTI-INFLACIÓN
+            ════════════════════════════════════════
+            - NO inflés el porcentaje. El resultado debe ser honesto y estricto.
+            - NO otorgues puntos sin evidencia en el CV o la carrera.
+
+            ════════════════════════════════════════
+            FORMATO DE RESPUESTA (sin texto fuera del JSON)
+            ════════════════════════════════════════
+            {
+              "porcentaje": <entero 0–100>,
+              "nivel": <"verde" si >=70 | "amarillo" si >=40 y <70 | "rojo" si <40>,
+              "resumen": <1–2 oraciones justificando el puntaje>
+            }
+            PROMPT;
+
+            $contenidoMensaje = $cvReader->buildMensajeApi($cvContenido, $prompt);
+
+            $payload = json_encode([
+                'model'      => 'claude-sonnet-4-5',
+                'max_tokens' => 300,
+                'messages'   => [['role' => 'user', 'content' => $contenidoMensaje]],
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+            if ($payload === false) {
+                // Si el payload falla, asignar puntuación 0 y continuar
+                $resultados[] = [
+                    'id_postulacion' => $p['id_postulaciones'],
+                    'nombre'         => $nombreCand,
+                    'carrera'        => $p['carrera_nombre'] ?? '—',
+                    'porcentaje'     => 0,
+                    'nivel'          => 'rojo',
+                    'resumen'        => 'No se pudo procesar el CV de este candidato.',
+                    'cv'             => $p['cv'] ?? null,
+                ];
+                continue;
+            }
+
+            $ch = curl_init('https://api.anthropic.com/v1/messages');
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_POST           => true,
+                CURLOPT_SSL_VERIFYPEER => false,
+                CURLOPT_HTTPHEADER     => array_merge(
+                    [
+                        'Content-Type: application/json',
+                        'x-api-key: ' . $apiKey,
+                        'anthropic-version: 2023-06-01',
+                    ],
+                    $cvReader->headersExtra($cvContenido)
+                ),
+                CURLOPT_POSTFIELDS => $payload,
+                CURLOPT_TIMEOUT    => 45,
+            ]);
+
+            $response  = curl_exec($ch);
+            $httpCode  = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlError = curl_error($ch);
+            curl_close($ch);
+
+            $porcentaje = 0;
+            $nivel      = 'rojo';
+            $resumen    = 'No se pudo evaluar a este candidato.';
+
+            if (!$curlError && $httpCode === 200) {
+                $apiData  = json_decode($response, true);
+                $rawText  = $apiData['content'][0]['text'] ?? '';
+                $rawText  = trim(preg_replace('/```json|```/', '', $rawText));
+                $resultado = json_decode($rawText, true);
+
+                if ($resultado && isset($resultado['porcentaje'])) {
+                    $porcentaje = (int) $resultado['porcentaje'];
+                    $nivel      = $resultado['nivel']    ?? 'rojo';
+                    $resumen    = $resultado['resumen']  ?? '';
+                }
+            } else {
+                log_message('error', "EvaluarIA candidato {$nombreCand}: HTTP {$httpCode} - {$curlError}");
+            }
+
+            $resultados[] = [
+                'id_postulacion' => $p['id_postulaciones'],
+                'nombre'         => $nombreCand,
+                'carrera'        => $p['carrera_nombre'] ?? '—',
+                'porcentaje'     => $porcentaje,
+                'nivel'          => $nivel,
+                'resumen'        => $resumen,
+                'cv'             => $p['cv'] ?? null,
+            ];
+        }
+
+        // Ordenar de mayor a menor compatibilidad y devolver top 10
+        usort($resultados, fn($a, $b) => $b['porcentaje'] <=> $a['porcentaje']);
+        $top10 = array_slice($resultados, 0, 10);
+
+        return $this->response->setJSON([
+            'success'     => true,
+            'evaluados'   => count($resultados),
+            'resultados'  => $top10,
+        ]);
     }
 }

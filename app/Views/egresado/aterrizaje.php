@@ -1051,6 +1051,27 @@
             <?php endif; ?>
         </div>
 
+        <!-- Campana de notificaciones -->
+        <div class="notif-wrapper" id="notifWrapper">
+            <button class="notif-btn" id="notifBtn" onclick="toggleNotifPanel()" title="Notificaciones" aria-label="Notificaciones">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <span class="notif-badge" id="notifBadge"></span>
+            </button>
+            <div class="notif-panel" id="notifPanel">
+                <div class="notif-panel-hdr">
+                    <span class="notif-panel-title">Notificaciones</span>
+                    <button class="notif-leer-btn" id="btnLeerTodas" onclick="marcarTodasLeidas()">Marcar todas</button>
+                </div>
+                <div class="notif-lista" id="notifLista">
+                    <p class="notif-empty">Sin notificaciones</p>
+                </div>
+            </div>
+        </div>
+
         <!-- Avatar clickable -->
         <div class="avatar" id="avatarBtn" onclick="openPanel()" title="Ver perfil">
             <?php if (!empty($egresado['foto_perfil'])): ?>
@@ -1118,7 +1139,7 @@
                     <?php endif; ?>
                     <?php if (!empty($oferta['salario'])): ?>
                     <span style="background:#e8e8d8; border-radius:20px; padding:3px 10px; font-size:12px;">
-                        💰 <?= esc($oferta['salario']) ?>
+                        💰 $<?= esc($oferta['salario']) ?> MXN
                     </span>
                     <?php endif; ?>
                 </div>
@@ -1138,11 +1159,19 @@
                             <circle cx="11" cy="11" r="8" />
                             <line x1="21" y1="21" x2="16.65" y2="16.65" />
                         </svg>
-                        Más información
+                        Aplicar
                     </a>
                     <button class="btn btn-semaforo"
                         onclick="abrirSemaforo(<?= (int)$oferta['id_oferta'] ?>, '<?= esc((string)($oferta['titulo'] ?? ''), 'js') ?>')">
                         Verificar compatibilidad
+                    </button>
+                    <button class="btn btn-share" onclick="compartirOferta(<?= (int)$oferta['id_oferta'] ?>)" title="Compartir oferta">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                        </svg>
                     </button>
                 </div>
 
@@ -1417,10 +1446,17 @@
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                                 </svg>
-                                Más información
+                                Aplicar
                             </a>
                             <button class="btn btn-semaforo" onclick="abrirSemaforo(${o.id_oferta}, '${o.titulo.replace(/'/g,"\\'")}')">
                                 Verificar compatibilidad
+                            </button>
+                            <button class="btn btn-share" onclick="compartirOferta(${o.id_oferta})" title="Compartir oferta">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                                </svg>
                             </button>
                         </div>
                     </div>`;
@@ -1484,6 +1520,145 @@
             document.addEventListener('keydown', function(e) {
                 if (e.key === 'Escape') closePannel();
             });
+            </script>
+
+            <script>
+            // ── Compartir oferta ──
+            function compartirOferta(id) {
+                const url = BASE_URL + 'oferta/' + id;
+                if (navigator.share) {
+                    navigator.share({ title: 'Oferta de empleo — Primer Impulso', url: url })
+                        .catch(() => {}); // El usuario canceló
+                } else {
+                    navigator.clipboard.writeText(url).then(function () {
+                        var t = document.getElementById('shareToast');
+                        t.style.opacity = '1';
+                        clearTimeout(t._timer);
+                        t._timer = setTimeout(function () { t.style.opacity = '0'; }, 2200);
+                    }).catch(function () {
+                        prompt('Copia el enlace:', url);
+                    });
+                }
+            }
+            </script>
+
+            <div id="shareToast">¡Enlace copiado al portapapeles!</div>
+
+            <script>
+            // ══════════════════════════════════════════════════════
+            // Sistema de notificaciones — campana + polling
+            // ══════════════════════════════════════════════════════
+            (function () {
+                const POLL_MS = 30000; // 30 segundos
+
+                function formatTiempo(fechaStr) {
+                    var fecha = new Date(fechaStr.replace(' ', 'T'));
+                    var diff  = Math.floor((Date.now() - fecha) / 1000);
+                    if (diff < 60)     return 'Ahora';
+                    if (diff < 3600)   return Math.floor(diff / 60) + ' min';
+                    if (diff < 86400)  return Math.floor(diff / 3600) + 'h';
+                    if (diff < 604800) return Math.floor(diff / 86400) + 'd';
+                    return fecha.toLocaleDateString('es-MX', {day:'2-digit', month:'short'});
+                }
+
+                function actualizarBadge(count) {
+                    var badge = document.getElementById('notifBadge');
+                    var btnLeer = document.getElementById('btnLeerTodas');
+                    if (count > 0) {
+                        badge.textContent   = count > 99 ? '99+' : count;
+                        badge.style.display = 'flex';
+                        if (btnLeer) btnLeer.style.display = 'block';
+                    } else {
+                        badge.style.display = 'none';
+                        if (btnLeer) btnLeer.style.display = 'none';
+                    }
+                }
+
+                function renderizarLista(lista) {
+                    var cont = document.getElementById('notifLista');
+                    if (!lista || !lista.length) {
+                        cont.innerHTML = '<p class="notif-empty">Sin notificaciones</p>';
+                        return;
+                    }
+                    cont.innerHTML = lista.map(function (n) {
+                        var url       = n.url_destino ? BASE_URL + n.url_destino : '#';
+                        var noLeida   = parseInt(n.leida) === 0 ? ' no-leida' : '';
+                        return '<a href="' + url + '" class="notif-item' + noLeida + '"' +
+                               ' onclick="marcarLeida(' + n.id + ', event)">' +
+                               '<div class="notif-dot"></div>' +
+                               '<div class="notif-content">' +
+                               '<div class="notif-msg">' + n.mensaje + '</div>' +
+                               '<div class="notif-time">' + formatTiempo(n.fecha_creacion) + '</div>' +
+                               '</div></a>';
+                    }).join('');
+                }
+
+                window.cargarNotificaciones = function () {
+                    fetch(BASE_URL + 'notificaciones/recientes', {
+                        headers: {'X-Requested-With': 'XMLHttpRequest'}
+                    })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        actualizarBadge(data.no_leidas || 0);
+                        renderizarLista(data.notificaciones || []);
+                    })
+                    .catch(function () {});
+                };
+
+                window.toggleNotifPanel = function () {
+                    var panel = document.getElementById('notifPanel');
+                    panel.classList.toggle('open');
+                    if (panel.classList.contains('open')) {
+                        cargarNotificaciones();
+                        setTimeout(function () {
+                            document.addEventListener('click', cerrarAfuera);
+                        }, 0);
+                    } else {
+                        document.removeEventListener('click', cerrarAfuera);
+                    }
+                };
+
+                function cerrarAfuera(e) {
+                    var wrapper = document.getElementById('notifWrapper');
+                    if (wrapper && !wrapper.contains(e.target)) {
+                        document.getElementById('notifPanel').classList.remove('open');
+                        document.removeEventListener('click', cerrarAfuera);
+                    }
+                }
+
+                window.marcarLeida = function (id, event) {
+                    fetch(BASE_URL + 'notificaciones/leer/' + id, {
+                        method: 'POST',
+                        headers: {'X-Requested-With': 'XMLHttpRequest'}
+                    }).catch(function () {});
+                    var item = event.currentTarget;
+                    if (item) item.classList.remove('no-leida');
+                };
+
+                window.marcarTodasLeidas = function () {
+                    fetch(BASE_URL + 'notificaciones/leer-todas', {
+                        method: 'POST',
+                        headers: {'X-Requested-With': 'XMLHttpRequest'}
+                    })
+                    .then(function () {
+                        actualizarBadge(0);
+                        document.querySelectorAll('.notif-item.no-leida')
+                            .forEach(function (el) { el.classList.remove('no-leida'); });
+                    })
+                    .catch(function () {});
+                };
+
+                // Carga inicial + polling
+                cargarNotificaciones();
+                setInterval(function () {
+                    fetch(BASE_URL + 'notificaciones/recientes', {
+                        headers: {'X-Requested-With': 'XMLHttpRequest'}
+                    })
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) { actualizarBadge(d.no_leidas || 0); })
+                    .catch(function () {});
+                }, POLL_MS);
+            })();
             </script>
 
 </body>
