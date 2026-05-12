@@ -32,19 +32,138 @@ class EgresadoController extends Controller
 
     public function aterrizaje()
     {
-        $egresado = $this->getEgresadoActual();
+            $model = new OfertaModel();
 
-        if (!$egresado) {
-            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como egresado.');
-            return redirect()->to(base_url('login'));
+             $filtros = [
+            'busqueda'      => $this->request->getGet('busqueda'),
+            'salario_min'   => $this->request->getGet('salario_min'),
+            'salario_max'   => $this->request->getGet('salario_max'),
+            'ubicacion'     => $this->request->getGet('ubicacion'),
+            'jornada'       => $this->request->getGet('jornada'),
+            'modalidad'     => $this->request->getGet('modalidad'),
+            'estado_oferta' => $this->request->getGet('estado_oferta'),
+            ];
+        
+        // Limpiar filtros vacíos
+        $filtros = array_filter($filtros, function($value) {
+            return $value !== null && $value !== '';
+        });
+        
+        // Paginación (offset para carga infinita)
+        $page = (int)$this->request->getGet('page');
+        $offset = $page > 0 ? ($page - 1) * 10 : 0;
+        
+        // Realizar búsqueda
+        $resultado = $model->buscarConFiltros($filtros, 10, $offset);
+        
+        // Si es solicitud AJAX, devolver JSON
+        if ($this->request->isAJAX()) {
+            return $this->response->setJSON([
+                'ofertas' => $resultado['ofertas'],
+                'hay_mas' => $resultado['hay_mas']
+            ]);
         }
-
-        $resultado = (new \App\Models\OfertaModel())->getFeedOfertas(5);
-
-        return view('egresado/aterrizaje', [
-            'egresado' => $egresado,
-            'ofertas'  => $resultado['ofertas'],
-            'hay_mas'  => $resultado['hay_mas'],
+        
+        $egresadoModel = new \App\Models\EgresadoModel();
+        $egresado = $egresadoModel->where('usuario_id_usuario', session()->get('id_usuario'))->first();
+      
+        $data = [
+            'ofertas'       => $resultado['ofertas'],
+            'hay_mas'       => $resultado['hay_mas'],
+            'filtros'       => $filtros,
+            'egresado'      => $egresado,
+            'jornadas'      => ['Tiempo Completo', 'Medio Tiempo', 'Por Proyecto'],
+            'modalidades'   => ['Presencial', 'Remoto', 'Híbrido'],
+            'ubicaciones'   => $model->getOpcionesFiltro('ubicacion')
+        ];
+        
+        return view('egresado/aterrizaje', $data);
+    }
+    
+    // Método para carga infinita (ya lo tienes)
+    public function feed_cargar_mas()
+    {
+        if (!$this->request->isAJAX()) {
+            return $this->response->setStatusCode(403);
+        }
+        
+        $model = new OfertaModel();
+        
+        $cursorId = $this->request->getPost('cursor_id');
+        $cursorFecha = $this->request->getPost('cursor_fecha');
+        
+        // Construir filtros desde GET (mantener filtros activos)
+        $filtros = [
+            'busqueda'      => $this->request->getGet('busqueda'),
+            'salario_min'   => $this->request->getGet('salario_min'),
+            'salario_max'   => $this->request->getGet('salario_max'),
+            'ubicacion'     => $this->request->getGet('ubicacion'),
+            'jornada'       => $this->request->getGet('jornada'),
+            'modalidad'     => $this->request->getGet('modalidad'),
+        ];
+        
+        $filtros = array_filter($filtros);
+        
+        $builder = $this->db->table('oferta');
+        $builder->select('oferta.*, empresa.nombre_e, empresa.foto_perfil');
+        $builder->join('empresa', 'empresa.id_empresa = oferta.empresa_id_empresa', 'left');
+        
+        if (!empty($filtros['busqueda'])) {
+            $builder->groupStart()
+                    ->like('oferta.titulo', $filtros['busqueda'])
+                    ->orLike('oferta.descripcion', $filtros['busqueda'])
+                    ->orLike('oferta.requisitos', $filtros['busqueda'])
+                    ->orLike('oferta.beneficios', $filtros['busqueda'])
+                    ->orLike('empresa.nombre_e', $filtros['busqueda'])
+                    ->groupEnd();
+        }
+        
+        if (!empty($filtros['salario_min'])) {
+            $builder->where('oferta.salario >=', $filtros['salario_min']);
+        }
+        
+        if (!empty($filtros['salario_max'])) {
+            $builder->where('oferta.salario <=', $filtros['salario_max']);
+        }
+        
+        if (!empty($filtros['ubicacion'])) {
+            $builder->like('oferta.ubicacion', $filtros['ubicacion']);
+        }
+        
+        if (!empty($filtros['jornada'])) {
+            $builder->where('oferta.jornada', $filtros['jornada']);
+        }
+        
+        if (!empty($filtros['modalidad'])) {
+            $builder->where('oferta.modalidad', $filtros['modalidad']);
+        }
+        
+        $builder->where('oferta.estado_oferta', 'activa');
+        
+        // Cursor-based pagination
+        if ($cursorFecha && $cursorId) {
+            $builder->groupStart()
+                    ->where('oferta.fecha_publicacion <', $cursorFecha)
+                    ->orGroupStart()
+                        ->where('oferta.fecha_publicacion', $cursorFecha)
+                        ->where('oferta.id_oferta <', $cursorId)
+                    ->groupEnd()
+                    ->groupEnd();
+        }
+        
+        $builder->orderBy('oferta.fecha_publicacion', 'DESC')
+                ->orderBy('oferta.id_oferta', 'DESC')
+                ->limit(10);
+        
+        $ofertas = $builder->get()->getResultArray();
+        
+        // Verificar si hay más
+        $hayMas = count($ofertas) >= 10;
+        
+        return $this->response->setJSON([
+            'ofertas' => $ofertas,
+            'hay_mas' => $hayMas
+        
         ]);
     }
 
