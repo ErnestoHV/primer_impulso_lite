@@ -64,9 +64,13 @@ class EgresadoController extends Controller
             ]);
         }
         
-        $egresadoModel = new \App\Models\EgresadoModel();
-        $egresado = $egresadoModel->where('usuario_id_usuario', session()->get('id_usuario'))->first();
-      
+        $egresado = $this->getEgresadoActual();
+
+        if (!$egresado) {
+            session()->setFlashdata('msg', 'Sesión inválida. Inicia sesión como egresado.');
+            return redirect()->to(base_url('login'));
+        }
+
         $data = [
             'ofertas'       => $resultado['ofertas'],
             'hay_mas'       => $resultado['hay_mas'],
