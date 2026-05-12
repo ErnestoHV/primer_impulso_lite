@@ -1458,7 +1458,6 @@
             </style>
 
             <script>
-            const BASE_URL = '<?= base_url() ?>';
             const COLORES = {
                 verde: {
                     bg: '#16a34a'
