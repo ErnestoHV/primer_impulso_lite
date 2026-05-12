@@ -324,7 +324,8 @@
     }
     /* Contenedor de búsqueda */
     .search-wrapper {
-        flex: 1;
+        width: 65%;
+        min-width: 280px;
         max-width: 700px;
         position: relative;
     }
@@ -560,7 +561,7 @@
         padding: 14px 24px;
         display: flex;
         align-items: center;
-        gap: 16px;
+        justify-content: center;
         position: sticky;
         top: 0;
         z-index: 100;
@@ -733,8 +734,10 @@
 
     /* ── Campana de notificaciones ── */
     .notif-wrapper {
-        position: relative;
-        flex-shrink: 0;
+        position: absolute;
+        right: 24px;
+        top: 50%;
+        transform: translateY(-50%);
     }
 
     .notif-btn {
@@ -779,10 +782,11 @@
         position: absolute;
         top: calc(100% + 12px);
         right: 0;
-        width: 310px;
-        background: #f0f0e8;
+        width: 320px;
+        background: #ffffff;
         border-radius: 14px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
         z-index: 1000;
         overflow: hidden;
     }
@@ -796,7 +800,8 @@
         align-items: center;
         justify-content: space-between;
         padding: 14px 16px 10px;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        background: #f8f8f8;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
     }
 
     .notif-panel-title {
